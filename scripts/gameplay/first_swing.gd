@@ -1,0 +1,677 @@
+extends Node3D
+
+const Graybox := preload("res://scripts/gameplay/graybox.gd")
+const Crane := preload("res://scripts/machines/crane.gd")
+const TargetWall := preload("res://scripts/destruction/target_wall.gd")
+const TouchControls := preload("res://scripts/ui/touch_controls.gd")
+const ImpactEffects := preload("res://scripts/gameplay/impact_effects.gd")
+const CollapseMetrics := preload("res://scripts/gameplay/collapse_metrics.gd")
+const ContractAttempt := preload("res://scripts/gameplay/contract_attempt.gd")
+const ContractRules := preload("res://scripts/gameplay/contract_rules.gd")
+const ContractSave := preload("res://scripts/gameplay/contract_save.gd")
+const ContractResult := preload("res://scripts/ui/contract_result.gd")
+const CareerBoard := preload("res://scripts/ui/career_board.gd")
+const CareerProgress := preload("res://scripts/gameplay/career_progress.gd")
+const MedalBanner := preload("res://scripts/ui/medal_banner.gd")
+const CameraGestures := preload("res://scripts/gameplay/camera_gestures.gd")
+const GestureSettings := preload("res://scripts/ui/gesture_settings.gd")
+const GESTURE_CUE := preload("res://assets/audio/crane_gesture.wav")
+const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
+
+@export var site := 0
+@export var brief_on_open := false
+var _restricted_breach := false
+var _reported_protection := false
+var _last_clock_second := -1
+
+@onready var crane: Crane = $Crane
+@onready var wall: TargetWall = $TargetWall
+
+var _readout: Label
+var _hint: Label
+var _restart_pending := false
+var _touch: TouchControls
+var _pause: Button
+var _reset: Button
+var _next: Button
+var _end: Button
+var _career_button: Button
+var _backdrop: ColorRect
+var _board: CareerBoard
+var _banner: MedalBanner
+var _board_was_paused := false
+var _chain_tier := 0
+var _combo := 0
+var _latest_hit := 0
+var _unannounced: Dictionary = {}
+var _diagnostics: Label
+var _wallet: Label
+var _pause_notice: Label
+var _result: ContractResult
+var _attempt := ContractAttempt.new()
+var _career := ContractSave.new()
+var _result_saved := false
+var _camera_focus := Vector3(0, 1.65, 0.7)
+var _camera_offset: Vector3
+var _camera_gestures := CameraGestures.new()
+var _mobile := false
+var _header: VBoxContainer
+var _drive_hint: Label
+var _tool_hint: Label
+var _settings: GestureSettings
+var _gesture_voice: AudioStreamPlayer3D
+var _last_display := ""
+var _safe_area_timer := 0.0
+var _metrics := CollapseMetrics.new()
+
+
+func _enter_tree() -> void:
+	$TargetWall.layout = site
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	crane.process_mode = Node.PROCESS_MODE_PAUSABLE
+	wall.process_mode = Node.PROCESS_MODE_PAUSABLE
+	var spec := Catalog.SPECS[site]
+	$Camera.position += spec.camera_offset
+	_camera_focus = spec.camera_focus
+	_place_restricted_markings(spec.restricted)
+	if spec.recovery_zone.has_area():
+		var zone := spec.recovery_zone
+		Graybox.box($Site, Vector3(zone.get_center().x, 0.014, zone.get_center().y),
+			Vector3(zone.size.x, 0.025, zone.size.y), Color("#438e7e"))
+	_camera_offset = ($Camera.position - _camera_focus) * 0.83
+	_camera_gestures.place($Camera, _camera_focus, _camera_offset, 0.0)
+	_site_box(Vector3(0, -0.25, 0), Vector3(12, 0.5, 14), spec.ground)
+	for side: float in [-1.0, 1.0]:
+		_site_box(Vector3(side * 5.9, 0.17, 0), Vector3(0.2, 0.34, 14), Color("#e5b44b"))
+		_site_box(Vector3(0, 0.17, side * 6.9), Vector3(12, 0.34, 0.2), Color("#e5b44b"))
+	var overlay := Control.new()
+	$HUD.add_child(overlay)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$HUD.process_mode = Node.PROCESS_MODE_ALWAYS
+	_mobile = OS.has_feature("mobile")
+	_header = VBoxContainer.new()
+	overlay.add_child(_header)
+	_readout = _label(_header, "", 40)
+	var instruction: String = spec.tutorial
+	if not _mobile:
+		instruction += "\nSpace swing   IJKL drive   A/D aim   Q/E height"
+	_hint = _label(_header, instruction, 28)
+	_wallet = _label(_header, "", 25)
+	_pause_notice = _label(_header, "", 25)
+	_pause_notice.hide()
+	_pause = Button.new()
+	_pause.text = "Pause"
+	_pause.add_theme_font_size_override("font_size", 29)
+	overlay.add_child(_pause)
+	_pause.pressed.connect(func() -> void: _set_paused(not get_tree().paused))
+	_reset = Button.new()
+	_reset.text = "Retry"
+	_reset.add_theme_font_size_override("font_size", 29)
+	overlay.add_child(_reset)
+	_reset.hide()
+	_reset.pressed.connect(_restart)
+	_next = Button.new()
+	_next.text = "Next site"
+	_next.add_theme_font_size_override("font_size", 29)
+	overlay.add_child(_next)
+	_next.hide()
+	_next.pressed.connect(_next_site)
+	_end = Button.new()
+	_end.text = "End attempt"
+	_end.add_theme_font_size_override("font_size", 29)
+	overlay.add_child(_end)
+	_end.hide()
+	_end.pressed.connect(_end_attempt)
+	_career_button = Button.new()
+	_career_button.text = "Career"
+	_career_button.add_theme_font_size_override("font_size", 29)
+	overlay.add_child(_career_button)
+	_career_button.pressed.connect(_open_board)
+	_result = ContractResult.new()
+	overlay.add_child(_result)
+	_result.primary_pressed.connect(_result_primary)
+	_result.secondary_pressed.connect(_result_secondary)
+	_result.celebration_finished.connect(_announce_unlocks)
+	if _mobile:
+		_mount_gestures(overlay)
+	_result.preferences.load_settings()
+	_backdrop = ColorRect.new()
+	_backdrop.color = Color("#101a23ba")
+	_backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_child(_backdrop)
+	_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_backdrop.hide()
+	_board = CareerBoard.new()
+	_board.preferences = _result.preferences
+	overlay.add_child(_board)
+	_board.closed.connect(_close_board)
+	_board.site_chosen.connect(_open_site)
+	_banner = MedalBanner.new()
+	_banner.preferences = _result.preferences
+	overlay.add_child(_banner)
+	_diagnostics = _label(overlay, "", 24)
+	_diagnostics.hide()
+	_layout_hud()
+	var effects := ImpactEffects.new()
+	effects.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(effects)
+	crane.contact.connect(wall.receive_contact)
+	crane.swing_released.connect(_record_swing)
+	wall.progress_changed.connect(_update_readout)
+	wall.piece_detached.connect(_score_feedback)
+	wall.impact_feedback.connect(effects.play)
+	if OS.is_debug_build():
+		wall.impact_feedback.connect(_start_metrics)
+	if brief_on_open and _career.open():
+		_set_controls_visible(false)
+		_update_wallet()
+		_update_readout(0)
+		get_tree().paused = true
+		_backdrop.show()
+		_board.show_career(_career)
+		_board.show_briefing(site)
+	else:
+		_begin_attempt()
+
+
+func _record_swing() -> void:
+	_attempt.record_swing()
+	var limit := Catalog.SPECS[site].swing_limit
+	if limit > 0 and _attempt.swings == limit:
+		crane.block_swing = true
+	_update_readout(wall.detached_count)
+
+
+func _place_restricted_markings(rect: Rect2) -> void:
+	if not rect.has_area():
+		return
+	var start := Vector3(rect.position.x, 0.012, rect.position.y + 3.16)
+	Graybox.box($Site, start + Vector3(rect.size.x * 0.5, 0, rect.size.y * 0.5),
+		Vector3(rect.size.x, 0.018, rect.size.y), Color("#30383a"))
+	for i in range(6):
+		Graybox.box($Site, start + Vector3(rect.size.x * 0.5, 0.016, (i + 0.5) * rect.size.y / 6.0),
+			Vector3(rect.size.x, 0.016, 0.10), Color("#e4b94b"))
+
+
+func _process(delta: float) -> void:
+	_safe_area_timer -= delta
+	if _safe_area_timer <= 0.0:
+		_safe_area_timer = 0.25
+		_layout_hud()
+	if _diagnostics.visible:
+		_diagnostics.text = crane.physics_readout() + "\n%d active debris · %.2f ms physics" % [
+			wall.debris.active_count(), Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0]
+	if get_tree().paused:
+		return
+	var spec := Catalog.SPECS[site]
+	var offset := crane.travel_offset()
+	if not _restricted_breach and spec.restricted.has_point(Vector2(offset.x, offset.z)):
+		_restricted_breach = true
+		_update_readout(wall.detached_count)
+	if wall.protected_damage and not _reported_protection:
+		_reported_protection = true
+		_update_readout(wall.detached_count)
+	var seconds_left := ceili(maxf(0.0, spec.time_limit - _attempt.elapsed))
+	if spec.time_limit > 0.0 and seconds_left != _last_clock_second:
+		_last_clock_second = seconds_left
+		_update_readout(wall.detached_count)
+	var subject := spec.camera_focus + offset * 0.5
+	_camera_focus = _camera_focus.lerp(subject, 1.0 - exp(-5.5 * delta))
+	_camera_gestures.place($Camera, _camera_focus, _camera_offset, delta)
+	if OS.is_debug_build():
+		_metrics.sample(Catalog.SPECS[site].title.to_upper(), wall)
+	if _attempt.tick(delta, wall.pending_count(), wall.debris.active_count(), wall.direct_hits,
+			{"cascade": wall.peak_cascade, "breach": wall.protected_damage or _restricted_breach,
+				"recovered": wall.recovered}):
+		_show_result()
+
+
+func _mount_gestures(overlay: Control) -> void:
+	_drive_hint = _label(overlay, "Drive  ·  Swipe here", 28)
+	_tool_hint = _label(overlay, "Swipe ↔ to swing · ↕ for height\nTwo fingers to orbit or pinch", 25)
+	for hint: Label in [_drive_hint, _tool_hint]:
+		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		hint.add_theme_color_override("font_color", Color("#f5f7fa"))
+		hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color("#17232cbb")
+		style.set_corner_radius_all(12)
+		hint.add_theme_stylebox_override("normal", style)
+	_touch = TouchControls.new()
+	_touch.hud_buttons.assign([_pause, _career_button])
+	overlay.add_child(_touch)
+	_touch.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_gesture_voice = AudioStreamPlayer3D.new()
+	_gesture_voice.bus = &"Machinery"
+	_gesture_voice.stream = GESTURE_CUE
+	_gesture_voice.unit_size = 20.0
+	_gesture_voice.process_mode = Node.PROCESS_MODE_PAUSABLE
+	crane.add_child(_gesture_voice)
+	_touch.swung.connect(_swipe_swing)
+	_touch.lifted.connect(_swipe_height)
+	_touch.driven.connect(_swipe_drive)
+	_touch.camera_moved.connect(_camera_gestures.move)
+	_touch.camera_finished.connect(func() -> void: _trace_gesture("camera"))
+	_touch.reset_requested.connect(func(point: Vector2) -> void: _reset_camera.call_deferred(point))
+	_settings = GestureSettings.new()
+	overlay.add_child(_settings)
+	var sensitivity := _settings.values()
+	_touch.sensitivity = sensitivity.x
+	_camera_gestures.sensitivity = sensitivity.y
+	_settings.changed.connect(func(control: float, camera: float) -> void:
+		_touch.sensitivity = control
+		_camera_gestures.sensitivity = camera)
+
+
+func _layout_hud() -> void:
+	var size := get_viewport().get_visible_rect().size
+	var physical := Vector2(DisplayServer.window_get_size())
+	var safe := DisplayServer.get_display_safe_area() if _mobile else Rect2i()
+	var key := "%s %s %s" % [size, physical, safe]
+	if key == _last_display:
+		return
+	if not _last_display.is_empty() and is_instance_valid(_touch):
+		_touch.clear_touches()
+	_last_display = key
+	var scale := size / physical if physical.x > 0 and physical.y > 0 else Vector2.ONE
+	var start := Vector2.ZERO
+	var end := size
+	if safe.has_area():
+		start = (Vector2(safe.position) * scale).clamp(Vector2.ZERO, size)
+		end = (Vector2(safe.end) * scale).clamp(Vector2.ZERO, size)
+	var margin := Vector2(36.0, 27.0)
+	start += margin
+	end -= margin
+	_header.position = start
+	_place(_pause, Vector2(end.x - 152, start.y), Vector2(152, 88))
+	_place(_career_button, Vector2(end.x - 323, start.y), Vector2(152, 88))
+	var board_width := minf(1180.0, end.x - start.x)
+	_place(_board, Vector2((start.x + end.x - board_width) * 0.5, start.y + 12),
+		Vector2(board_width, end.y - start.y - 24))
+	_place(_banner, Vector2((start.x + end.x - 670.0) * 0.5, start.y + 10), Vector2(670.0, 85.0))
+	_diagnostics.position = start + Vector2(0, 170)
+	_place(_reset, Vector2(end.x - 224, start.y + 104), Vector2(224, 81))
+	_place(_next, Vector2(end.x - 224, start.y + 197), Vector2(224, 81))
+	_place(_end, Vector2(end.x - 224, start.y + 290), Vector2(224, 81))
+	var result_width := minf(880.0, end.x - start.x)
+	_place(_result, Vector2((start.x + end.x - result_width) * 0.5, end.y - 393),
+		Vector2(result_width, 393.0))
+	if is_instance_valid(_touch):
+		_place(_drive_hint, Vector2(start.x, end.y - 88), Vector2(264, 88))
+		_place(_tool_hint, Vector2(end.x - 442, end.y - 88), Vector2(442, 88))
+		_touch.drive_area = _drive_hint.get_global_rect()
+		_settings.position = Vector2(end.x - 584, start.y + 104)
+		_trace_gesture("layout", {"safe": str(safe), "viewport": str(size)})
+
+
+func _place(control: Control, point: Vector2, dimensions: Vector2) -> void:
+	control.position = point
+	control.size = dimensions
+
+
+func _swipe_swing(strength: float, sideways: float) -> void:
+	crane.swipe_swing(strength, sideways)
+	_tool_hint.text = "Two fingers  ·  Orbit or pinch\nDouble-tap open space to reset"
+	_play_gesture(lerpf(0.88, 1.23, strength))
+	_trace_gesture("swing", {"power": strength, "direction": sideways})
+
+
+func _swipe_height(amount: float) -> void:
+	crane.swipe_height(amount)
+	_play_gesture(1.27 if amount < 0.0 else 0.9)
+	_trace_gesture("height", {"amount": amount})
+
+
+func _swipe_drive(offset: Vector2) -> void:
+	crane.swipe_drive(_camera_gestures.drive_direction($Camera, offset))
+	_play_gesture(0.76)
+	_trace_gesture("drive")
+
+
+func _play_gesture(pitch: float) -> void:
+	_gesture_voice.pitch_scale = pitch
+	_gesture_voice.play()
+
+
+func _reset_camera(point: Vector2) -> void:
+	if _attempt.state != ContractAttempt.State.ACTIVE or _attempt.paused:
+		return
+	var camera := $Camera as Camera3D
+	var origin := camera.project_ray_origin(point)
+	var target := origin + camera.project_ray_normal(point) * 55.0
+	var ray := PhysicsRayQueryParameters3D.create(origin, target, Graybox.TARGET | Graybox.TOOL | Graybox.DEBRIS)
+	if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+		_camera_gestures.reset()
+		_trace_gesture("reset")
+
+
+func _trace_gesture(kind: String, extra: Dictionary = {}) -> void:
+	if OS.is_debug_build():
+		var record := {"kind": kind, "yaw": _camera_gestures.yaw, "tilt": _camera_gestures.tilt,
+			"zoom": _camera_gestures.zoom, "swings": _attempt.swings, "detached": wall.detached_count}
+		record.merge(extra)
+		print("LANDSCAPE_GESTURE ", JSON.stringify(record))
+
+
+func _start_metrics(_point: Vector3, _intensity: float, direct: bool) -> void:
+	if direct:
+		_metrics.start()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("restart_site") and not event.is_echo():
+		_restart()
+
+
+func _restart() -> void:
+	if not _can_leave():
+		return
+	_save_gesture_settings()
+	_restart_pending = true
+	_attempt.state = ContractAttempt.State.EXITING
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+
+func _next_site() -> void:
+	if _can_leave():
+		_open_board()
+		_board.show_briefing(Catalog.next(site))
+
+
+func _open_site(index: int) -> void:
+	if not _can_leave() and not (brief_on_open and _attempt.state == ContractAttempt.State.READY):
+		return
+	_save_gesture_settings()
+	_restart_pending = true
+	_attempt.state = ContractAttempt.State.EXITING
+	get_tree().paused = false
+	get_tree().change_scene_to_file(Catalog.SPECS[index].scene_path)
+
+
+func _can_leave() -> bool:
+	return not _restart_pending and (_attempt.state == ContractAttempt.State.ACTIVE
+		or (_attempt.state == ContractAttempt.State.RESULTS and _result_saved))
+
+
+func _open_board() -> void:
+	if not _can_leave():
+		return
+	_board_was_paused = get_tree().paused
+	_result.silence()
+	_result.hide()
+	_banner.hide()
+	_backdrop.show()
+	_board.show_career(_career)
+	_career_button.hide()
+	_set_paused(true)
+
+
+func _close_board() -> void:
+	if brief_on_open and _attempt.state == ContractAttempt.State.READY:
+		_board.show_career(_career)
+		return
+	_board.hide()
+	_backdrop.hide()
+	if _attempt.state == ContractAttempt.State.RESULTS:
+		_result.show()
+		_career_button.show()
+	else:
+		_set_paused(_board_was_paused)
+
+
+func _score_feedback(id: StringName, direct: bool) -> void:
+	if direct:
+		var now := Time.get_ticks_msec()
+		_combo = _combo + 1 if now - _latest_hit <= 2200 else 1
+		_latest_hit = now
+		if _combo >= 3:
+			_banner.announce("Combo ×%d" % _combo, "Consecutive direct strikes", 2)
+		elif ContractRules.precise(site, wall.direct_hits) or (site == 1 and id in [&"LeftSupport", &"RightSupport"]):
+			_banner.announce("Perfect hit", "Critical support struck", 1)
+	if wall.peak_cascade >= 4 and _chain_tier < 1:
+		_chain_tier = 1
+		_banner.announce("Chain reaction", "Connected sections giving way", 3)
+	if wall.peak_cascade >= 10 and _chain_tier < 2:
+		_chain_tier = 2
+		_banner.announce("Major collapse", "Ten connected sections released", 4)
+
+
+func _input(event: InputEvent) -> void:
+	if OS.is_debug_build() and event is InputEventKey and event.physical_keycode == KEY_F8 and event.pressed and not event.echo:
+		_diagnostics.visible = not _diagnostics.visible
+	if is_instance_valid(_pause) and event.is_action_pressed("ui_cancel") and not event.is_echo():
+		if _board.visible:
+			_close_board()
+		else:
+			_set_paused(not get_tree().paused)
+		get_viewport().set_input_as_handled()
+
+
+func _notification(what: int) -> void:
+	if not is_instance_valid(_result):
+		return
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		_result.silence()
+		_banner.hide()
+		if _board.visible:
+			_board_was_paused = true
+		_set_paused(true)
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if _board.visible:
+			_close_board()
+		else:
+			_set_paused(not get_tree().paused)
+
+
+func _set_paused(value: bool) -> void:
+	if _attempt.state != ContractAttempt.State.ACTIVE and _attempt.state != ContractAttempt.State.RESOLVING:
+		return
+	if value:
+		_metrics.discard()
+		_clear_controls()
+	else:
+		_save_gesture_settings()
+	_attempt.paused = value
+	get_tree().paused = value
+	_pause.text = "Resume" if value else "Pause"
+	var can_abandon := value and _attempt.state == ContractAttempt.State.ACTIVE
+	_pause.visible = not _board.visible
+	_career_button.visible = not _board.visible
+	can_abandon = can_abandon and not _board.visible
+	_reset.visible = can_abandon
+	_next.visible = can_abandon
+	_end.visible = can_abandon
+	_pause_notice.visible = can_abandon
+	_pause_notice.text = "Leaving ends this attempt."
+	if is_instance_valid(_settings):
+		_settings.visible = can_abandon
+		_drive_hint.visible = not value and _attempt.state == ContractAttempt.State.ACTIVE
+		_tool_hint.visible = _drive_hint.visible
+		_touch.set_process_input(not value)
+
+
+func _save_gesture_settings() -> void:
+	if is_instance_valid(_settings) and _settings.visible:
+		_settings.save()
+
+
+func _clear_controls() -> void:
+	for action: StringName in [&"swing", &"slew_left", &"slew_right", &"raise_ball", &"lower_ball",
+			&"drive_left", &"drive_right", &"drive_forward", &"drive_back"]:
+		Input.action_release(action)
+	crane.clear_input()
+	if is_instance_valid(_touch):
+		_touch.clear_touches()
+
+
+func _begin_attempt() -> void:
+	var started := _career.open() and _attempt.start(_career.begin(Catalog.SPECS[site].id), site)
+	_update_wallet()
+	_update_readout(wall.detached_count)
+	_set_controls_visible(started)
+	crane.set_physics_process(started)
+	get_tree().paused = not started
+	if not started:
+		_result.present("Career unavailable", _career.error, "Retry save")
+		return
+	var xp := int(_career.career().xp)
+	crane.hoist_rate = 1.65 if xp >= CareerProgress.HOIST_XP else 1.2
+	if xp >= CareerProgress.PAINT_XP:
+		crane.apply_foundry_finish()
+	_result.hide()
+
+
+func _update_wallet() -> void:
+	_wallet.text = "%d coins · Best %d/3 stars" % [_career.coins(), _career.best(Catalog.SPECS[site].id)]
+	if not _career.notice.is_empty():
+		_wallet.text += "\n" + _career.notice
+
+
+func _set_controls_visible(value: bool) -> void:
+	_pause.visible = value
+	_career_button.visible = value
+	if is_instance_valid(_touch):
+		_touch.visible = value
+		_touch.set_process_input(value)
+		_drive_hint.visible = value
+		_tool_hint.visible = value
+		if not value:
+			_settings.hide()
+
+
+func _end_attempt() -> void:
+	if _attempt.abort():
+		_show_result()
+
+
+func _show_result() -> void:
+	_clear_controls()
+	crane.set_physics_process(false)
+	_set_controls_visible(false)
+	_reset.hide()
+	_next.hide()
+	_end.hide()
+	_pause_notice.hide()
+	get_tree().paused = true
+	_update_readout(wall.detached_count)
+
+	var payment := _career.settle(_attempt.id, Catalog.SPECS[site].id, _attempt.stars,
+		{"progress": _attempt.progress, "swings": _attempt.swings, "cascade": wall.peak_cascade})
+	var status := int(payment.status)
+	if status == ContractSave.Status.STALE:
+		_result_saved = true
+		_career_button.show()
+		_attempt.outcome = ContractAttempt.Outcome.UNSETTLED
+		_update_wallet()
+		_result.present("Attempt unavailable", "This attempt has closed. Your saved balance is shown above.",
+			"Retry", "Next contract")
+		return
+	_result_saved = status == ContractSave.Status.APPLIED or status == ContractSave.Status.DUPLICATE
+	if not _result_saved:
+		var reason := _career.error if not _career.error.is_empty() else "The attempt receipt no longer matches."
+		_result.present("Reward not saved", reason, "Retry save")
+		return
+	_career_button.show()
+	_update_wallet()
+	var receipt: Dictionary = payment.receipt
+	if _attempt.outcome == ContractAttempt.Outcome.CLEARED:
+		_result.set_award(_attempt.stars, int(receipt.earned), int(receipt.get("xp", 0)))
+		var mark := "Mastery earned" if _attempt.precision else "Mastery missed"
+		if receipt.improved:
+			mark += " · New best"
+		var details := "%d%% demolished   /   %d of %d par swings   /   %s" % [
+			_attempt.progress, _attempt.swings, Catalog.SPECS[site].par, mark]
+		if status == ContractSave.Status.APPLIED:
+			_unannounced = receipt
+		_result.present("Contract complete", details,
+			"Next contract" if Catalog.next(site) != 0 else "First contract", "Replay", true)
+	else:
+		var outcome := "Collapse incomplete"
+		if _attempt.outcome == ContractAttempt.Outcome.ABORTED:
+			outcome = "Attempt ended"
+		elif _attempt.outcome == ContractAttempt.Outcome.LIMIT:
+			outcome = "Contract limit reached"
+		_result.present(outcome, "%d%% demolished · 0 coins" % _attempt.progress, "Retry", "Next contract")
+
+
+func _announce_unlocks() -> void:
+	var receipt := _unannounced
+	_unannounced = {}
+	var medals: Array = receipt.get("medals", [])
+	var gear: Array = receipt.get("equipment", [])
+	if not medals.is_empty():
+		for medal: Dictionary in CareerProgress.MEDALS:
+			if medal.id == medals.back():
+				var detail: String = "%s · %s" % [medal.tier, medal.name]
+				if medals.size() > 1:
+					detail += "  +%d in Trophy Room" % (medals.size() - 1)
+				_banner.announce("Achievement unlocked", detail, 10, CareerBoard.ART[medal.tier])
+				break
+	elif not gear.is_empty():
+		_banner.announce("Equipment unlocked", String(gear[0]), 9)
+
+
+func _result_primary() -> void:
+	if _attempt.state == ContractAttempt.State.READY:
+		_begin_attempt()
+	elif not _result_saved:
+		_show_result()
+	elif _attempt.outcome == ContractAttempt.Outcome.CLEARED:
+		_next_site()
+	else:
+		_restart()
+
+
+func _result_secondary() -> void:
+	if _attempt.outcome == ContractAttempt.Outcome.CLEARED:
+		_restart()
+	else:
+		_next_site()
+
+
+func _update_readout(detached: int) -> void:
+	_readout.text = "%s   %d / %d" % [Catalog.SPECS[site].title.to_upper(), detached, wall.piece_count()]
+	if _attempt.update_progress(wall.detached_weight, wall.total_weight, wall.recovered):
+		_clear_controls()
+		crane.set_physics_process(false)
+		if is_instance_valid(_touch):
+			_touch.hide()
+			_touch.set_process_input(false)
+			_drive_hint.hide()
+			_tool_hint.hide()
+	var spec := Catalog.SPECS[site]
+	var percent := ContractRules.percent(wall.detached_weight, wall.total_weight)
+	var objective := "Waiting for debris to settle…" if _attempt.state == ContractAttempt.State.RESOLVING \
+		else "%d%% / %d%% required" % [percent, Catalog.SPECS[site].target_percent]
+	if spec.swing_limit > 0 and _attempt.state == ContractAttempt.State.ACTIVE:
+		objective += " · %d swings left" % maxi(0, spec.swing_limit - _attempt.swings)
+	if spec.time_limit > 0.0 and _attempt.state == ContractAttempt.State.ACTIVE:
+		objective += " · %ds left" % ceili(maxf(0.0, spec.time_limit - _attempt.elapsed))
+	if wall.protected_damage or _restricted_breach:
+		objective += " · Site protection breached"
+	_hint.text = "%s\n%s" % [objective, spec.tutorial]
+
+
+func _site_box(at: Vector3, dimensions: Vector3, color: Color) -> void:
+	var body := StaticBody3D.new()
+	body.position = at
+	body.collision_layer = Graybox.SITE
+	body.collision_mask = 0
+	Graybox.collider(body, dimensions)
+	Graybox.box(body, Vector3.ZERO, dimensions, color)
+	$Site.add_child(body)
+
+
+func _label(parent: Control, content: String, font_size: int) -> Label:
+	var label := Label.new()
+	label.text = content
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", Color("#151b22"))
+	parent.add_child(label)
+	return label

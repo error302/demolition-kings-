@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/contract_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "service_lane"
+title = "Service Lane"
+district = "Industrial"
+category = 6
+scene_path = "res://scenes/contracts/service_lane.tscn"
+primary = "Remove every marked obstruction from the service lane."
+efficiency = "Complete in two swings or fewer."
+mastery_label = "Use one swing, keep the utility cabinet intact and stay outside the striped zone."
+tutorial = "The teal cabinet is protected. Keep the crane outside the striped area and strike the orange barrier."
+mastery = 2
+protected_objects = [{"id": "UtilityCabinet", "position": Vector3(2.46, 0.65, -1.47), "size": Vector3(0.65, 1.3, 0.65), "tint": "#427f82"}]
+restricted = Rect2(1.55, -0.7, 0.96, 1.81)
+ground = Color(0.3058823529411765, 0.3843137254901961, 0.403921568627451, 1)
+pieces = Array[Dictionary]([
+{"id": "BarrierKey", "position": Vector3(0.31, 0.69, -1.2), "size": Vector3(1.02, 1.35, 0.55), "tint": "#d79141", "weight": 5, "supports": [], "resistance": 2.3, "roll": 0},
+{"id": "LaneMarker", "position": Vector3(0.31, 1.47, -1.47), "size": Vector3(1.18, 0.18, 0.46), "tint": "#edd083", "weight": 2, "supports": ["BarrierKey"], "resistance": 2, "roll": 0},
+{"id": "LaneBlock", "position": Vector3(-0.67, 0.48, -1.71), "size": Vector3(0.7, 0.92, 0.66), "tint": "#b2a89a", "weight": 3, "supports": ["BarrierKey"], "resistance": 2.9, "roll": 0},
+])

@@ -1,0 +1,47 @@
+config_version=5
+
+[application]
+config/name="Demolition King"
+config/version="0.7.0"
+config/icon="res://assets/branding/launcher-safe.png"
+run/main_scene="res://scenes/contracts/dispatch.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/quit_on_go_back=false
+
+[display]
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/window_width_override=1152
+window/size/window_height_override=648
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[input]
+slew_left={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":65),Object(InputEventKey,"physical_keycode":4194319),Object(InputEventJoypadMotion,"axis":2,"axis_value":-1.0)]}
+slew_right={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":68),Object(InputEventKey,"physical_keycode":4194321),Object(InputEventJoypadMotion,"axis":2,"axis_value":1.0)]}
+raise_ball={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":81),Object(InputEventJoypadButton,"button_index":9)]}
+lower_ball={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":69),Object(InputEventJoypadButton,"button_index":10)]}
+swing={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":32),Object(InputEventJoypadButton,"button_index":0)]}
+restart_site={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":82)]}
+drive_left={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":74),Object(InputEventJoypadMotion,"axis":0,"axis_value":-1.0)]}
+drive_right={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":76),Object(InputEventJoypadMotion,"axis":0,"axis_value":1.0)]}
+drive_forward={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":73),Object(InputEventJoypadMotion,"axis":1,"axis_value":-1.0)]}
+drive_back={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":75),Object(InputEventJoypadMotion,"axis":1,"axis_value":1.0)]}
+
+[layer_names]
+3d_physics/layer_1="Site"
+3d_physics/layer_2="Intact target"
+3d_physics/layer_3="Tool"
+3d_physics/layer_4="Debris"
+3d_physics/layer_5="Queued structural pieces"
+
+[physics]
+common/physics_ticks_per_second=60
+3d/physics_engine="GodotPhysics3D"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.66, 0.85, 0.93, 1)

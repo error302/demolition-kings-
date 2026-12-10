@@ -1,0 +1,239 @@
+extends Node3D
+
+signal progress_changed(detached: int)
+signal piece_detached(id: StringName, direct_hit: bool)
+signal impact_feedback(point: Vector3, intensity: float, direct: bool)
+
+const Graybox := preload("res://scripts/gameplay/graybox.gd")
+const StructureGraph := preload("res://scripts/destruction/structure_graph.gd")
+const DebrisBudget := preload("res://scripts/destruction/debris_budget.gd")
+const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
+const PIECE_COUNT := 8
+const RELEASES_PER_TICK := 4
+
+class Strike:
+	var impulse: Vector3
+	var offset: Vector3
+	var point: Vector3
+	var intensity: float
+
+var layout := 0
+var detached_count := 0
+var last_intensity := 0.0
+var detached_weight := 0
+var total_weight := 0
+var peak_pending := 0
+var peak_releases := 0
+var cap_wait_ticks := 0
+var peak_graph_usec := 0
+var direct_hits: Array[StringName] = []
+var peak_cascade := 0
+var protected_damage := false
+var recovered := false
+var _salvage_dwell := 0.0
+var _cascade_releases := 0
+var debris := DebrisBudget.new()
+
+var _graph := StructureGraph.new()
+var _pieces: Dictionary[StringName, RigidBody3D] = {}
+var _weights: Dictionary[StringName, int] = {}
+var _thresholds: Dictionary[StringName, float] = {}
+var _materials: Dictionary[Color, StandardMaterial3D] = {}
+var _strikes: Dictionary[StringName, Strike] = {}
+var _pending: Array[StringName] = []
+var _structure_dirty := false
+var _cascade_delay := 0.0
+var _cooldown := 0.0
+var _damage: Dictionary[StringName, float] = {}
+
+
+func _ready() -> void:
+	var spec := Catalog.SPECS[layout]
+	for piece in spec.pieces:
+		add_panel(StringName(piece.id), piece.position, piece.size, Color(piece.tint),
+			piece.supports, piece.weight, piece.resistance)
+		_pieces[StringName(piece.id)].rotation.z = piece.roll
+	for item in spec.protected_objects:
+		_add_protected(item)
+
+
+func _add_protected(item: Dictionary) -> void:
+	var prop := StaticBody3D.new()
+	prop.name = item.id
+	prop.position = item.position
+	prop.collision_layer = Graybox.SITE
+	prop.collision_mask = 0
+	prop.set_meta(&"protected", true)
+	Graybox.collider(prop, item.size)
+	Graybox.box(prop, Vector3.ZERO, item.size, Color(item.tint))
+	add_child(prop)
+	var sensor := Area3D.new()
+	sensor.collision_layer = 0
+	sensor.collision_mask = Graybox.DEBRIS
+	Graybox.collider(sensor, item.size + Vector3.ONE * 0.16)
+	prop.add_child(sensor)
+	sensor.body_entered.connect(func(body: Node3D) -> void:
+		if body is RigidBody3D and body.linear_velocity.length() >= 1.0:
+			protected_damage = true)
+
+
+
+func add_panel(id: StringName, at: Vector3, size: Vector3, tint: Color,
+		supports: Array, weight: int, threshold := 2.45) -> void:
+	var block := RigidBody3D.new()
+	block.name = id
+	block.position = at
+	block.mass = 1.5 + weight * 0.9
+	block.freeze = true
+	block.collision_layer = Graybox.TARGET
+	block.collision_mask = 0
+	block.linear_damp = 0.45
+	block.angular_damp = 0.85
+	Graybox.collider(block, size)
+	var visual := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	visual.mesh = mesh
+	if not _materials.has(tint):
+		var material := StandardMaterial3D.new()
+		material.albedo_color = tint
+		_materials[tint] = material
+	visual.material_override = _materials[tint]
+	block.add_child(visual)
+	add_child(block)
+	_pieces[id] = block
+	_weights[id] = weight
+	_thresholds[id] = threshold
+	total_weight += weight
+	var stable_supports: Array[StringName] = []
+	stable_supports.assign(supports)
+	_graph.add_piece(id, stable_supports.is_empty(), stable_supports)
+
+
+func piece_count() -> int:
+	return _pieces.size()
+
+
+func pending_count() -> int:
+	return _pending.size() + _strikes.size()
+
+
+func _physics_process(delta: float) -> void:
+	_track_salvage(delta)
+	debris.step(delta)
+	_cooldown = maxf(0.0, _cooldown - delta)
+	_cascade_delay = maxf(0.0, _cascade_delay - delta)
+	var released := 0
+	for id in _strikes.keys():
+		if released >= RELEASES_PER_TICK or debris.available() <= 0:
+			break
+		var strike := _strikes[id]
+		_strikes.erase(id)
+		var block := _pieces[id]
+		if block.collision_layer != Graybox.TARGET:
+			continue
+		last_intensity = strike.intensity
+		_detach(block, strike.impulse, strike.offset, true)
+		_structure_dirty = true
+		_cascade_delay = 0.075
+		impact_feedback.emit(strike.point, strike.intensity, true)
+		released += 1
+	if _structure_dirty:
+		var before := Time.get_ticks_usec()
+		_pending = _graph.unsupported()
+		_pending.sort_custom(_lower_first)
+		for id in _pending:
+			# Keep visible queued modules solid to the ball while allowing rubble below to fall.
+			_pieces[id].collision_layer = Graybox.PENDING
+			_strikes.erase(id)
+		_cascade_releases = 0
+		peak_graph_usec = maxi(peak_graph_usec, Time.get_ticks_usec() - before)
+		_structure_dirty = false
+	peak_pending = maxi(peak_pending, pending_count())
+	if debris.available() <= 0 and pending_count() > 0:
+		cap_wait_ticks += 1
+	if _cascade_delay <= 0.0:
+		while released < RELEASES_PER_TICK and debris.available() > 0 and not _pending.is_empty():
+			var id: StringName = _pending.pop_front()
+			var block := _pieces[id]
+			var direction := -1.0 if (roundi(block.position.y * 10) + roundi(block.position.x * 10)) % 2 == 0 else 1.0
+			var lateral := clampf(block.position.x * 0.68, -1.35, 1.35)
+			var drift := Vector3(lateral, 0.0, direction * 1.82)
+			_detach(block, drift * block.mass, Vector3.UP * 0.23, false)
+			if _cooldown <= 0.0:
+				impact_feedback.emit(block.global_position, last_intensity, false)
+				_cooldown = 0.18
+			released += 1
+	peak_releases = maxi(peak_releases, released)
+
+
+func _track_salvage(delta: float) -> void:
+	var spec := Catalog.SPECS[layout]
+	if spec.salvage_piece.is_empty() or recovered:
+		return
+	var piece := _pieces.get(spec.salvage_piece) as RigidBody3D
+	if not is_instance_valid(piece) or piece.collision_layer != Graybox.DEBRIS:
+		return
+	var point := Vector2(piece.position.x, piece.position.z)
+	if spec.recovery_zone.has_point(point) and piece.linear_velocity.length() < 0.42 and piece.position.y < 1.0:
+		_salvage_dwell += delta
+		if _salvage_dwell >= 0.25:
+			recovered = true
+			progress_changed.emit(detached_count)
+	else:
+		_salvage_dwell = 0.0
+
+
+func _lower_first(left: StringName, right: StringName) -> bool:
+	var left_y := _pieces[left].position.y
+	var right_y := _pieces[right].position.y
+	return String(left) < String(right) if is_equal_approx(left_y, right_y) else left_y < right_y
+
+
+func receive_contact(target: Object, velocity: Vector3, normal: Vector3, point: Vector3) -> void:
+	if is_instance_valid(target) and target.has_meta(&"protected") and -velocity.dot(normal) >= 1.25:
+		protected_damage = true
+	var block := target as RigidBody3D
+	if not block or block.get_parent() != self or block.collision_layer != Graybox.TARGET:
+		return
+	var speed := -velocity.dot(normal)
+	if not is_finite(speed) or not point.is_finite() or speed < 1.25 or _strikes.has(block.name):
+		return
+	var energy := 0.5 * speed * speed
+	var threshold: float = _thresholds[block.name]
+	var accumulated := float(_damage.get(block.name, 0.0)) + energy
+	if accumulated < 0.5 * threshold * threshold:
+		_damage[block.name] = accumulated
+		var surface := block.get_child(1) as MeshInstance3D
+		var cracked := surface.material_override.duplicate() as StandardMaterial3D
+		cracked.albedo_color = cracked.albedo_color.darkened(0.19)
+		surface.material_override = cracked
+		impact_feedback.emit(point, energy, true)
+		return
+	var strike := Strike.new()
+	strike.intensity = minf(0.5 * speed * speed, 24.0)
+	strike.impulse = (velocity.normalized() + Vector3.UP * 0.11) * minf(speed * block.mass * 0.95, 48.0)
+	strike.offset = (point - block.global_position).limit_length(0.65)
+	strike.point = point
+	_strikes[block.name] = strike
+
+
+func _detach(block: RigidBody3D, impulse: Vector3, offset: Vector3, direct_hit: bool) -> void:
+	block.collision_layer = Graybox.DEBRIS
+	block.collision_mask = Graybox.SITE | Graybox.DEBRIS | Graybox.TARGET
+	block.freeze = false
+	block.apply_impulse(impulse, offset)
+	# Released modules tip into their travel instead of sliding upright like a stack.
+	var roll := signf(impulse.z) * block.mass * (0.54 if direct_hit else 0.31)
+	block.apply_torque_impulse(Vector3(roll, 0.0, roll * 0.22))
+	debris.track(block)
+	_graph.detach(block.name)
+	detached_count += 1
+	detached_weight += _weights[block.name]
+	if direct_hit:
+		direct_hits.append(block.name)
+	else:
+		_cascade_releases += 1
+		peak_cascade = maxi(peak_cascade, _cascade_releases)
+	piece_detached.emit(block.name, direct_hit)
+	progress_changed.emit(detached_count)

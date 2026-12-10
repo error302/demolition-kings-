@@ -1,0 +1,136 @@
+# Testing
+
+## Baseline
+
+Before implementation, this directory contained only the master plan. There was no existing game or test runner to execute. Godot CLI and MCP both reported `4.7.2.stable.official.ed1daf0bf`. Blender CLI reported 5.3.0. The installed SDK has platforms 31, 34, 35, 36 and 36.1. Godot used OpenJDK 21.0.13.1 and SDK Build Tools 36.0.0 for debug export.
+
+## Reproduction
+
+Run these from the project root with the Godot 4.7.2 console executable. This machine stores it at `C:/Users/user/Desktop/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe`.
+
+```powershell
+& $godot --headless --path . --editor --import --quit
+& $godot --path . --quit-after 100
+& $godot --headless --path . --script res://tests/first_swing_smoke.gd
+& $godot --headless --path . --export-debug 'Android Debug' build/demolition-king-debug.apk
+```
+
+The sandboxed runs used project-local APPDATA and LOCALAPPDATA overrides inside `.godot/` for writable logs and caches. Android export used a project-local editor settings file and matching Android templates extracted from the official archive. Keep those settings and SDK paths local.
+
+- Desktop graphical boot reported OpenGL 3.3 Compatibility on AMD Radeon Graphics.
+- Desktop physics smoke passed all eight checks, covering idle, charging, cancellation, qualified contact, body activation, collision layer transition, finite moving debris, and scene reset.
+- ARM64 Android debug export exited 0. Godot reported a missing custom launcher icon and used the debug template icon.
+- The 0.1.0 baseline APK SHA-256 was `28A8944C4793DD4A93E37B317B4C8AF8866229526B5A38DBC048CC7D650BC87C`.
+- Installed via `adb install -r build/demolition-king-debug.apk` on a Galaxy S22 (SM-S901U, Android 15, 1080 × 2340) and launched via `adb shell am start -W -n com.nurheli.demolitionking.debug/com.godot.game.GodotAppLauncher`. The final cold launch reported 1,706 ms. This is Activity launch timing, not measured time to interaction.
+- Device touch checks used `adb shell input swipe 910 2205 910 2205 1100` on the fresh scene. The HUD advanced from 0/8 to 1/8 with a missing panel and one debris body. Separate touch drags and holds rotated the crane and raised the ball. Android Back showed Resume and Reset site. Reset returned 1/8 to 0/8 and restored the wall. Returning from Home showed the paused site. Evidence is in local `build/s22-verification.jpg` and `build/s22-controls.jpg`.
+- Runtime benchmarking, sustained thermal testing and low-end device coverage remain pending.
+
+## M1 completion
+
+- Ran five headless trials each with `res://tests/pendulum_comparison.gd` on the original wall. Assisted recorded first contact at tick 88, peak cable radius error 0.0001 Godot units and one detached panel in each trial. The fixed-axis PinJoint3D recorded tick 91, error 0.0197 and two detached panels in each trial. Both hit all five times. The comparison measured a centered release on desktop, with a stationary anchor and fixed cable length for the joint. It did not measure Android solver cost.
+- Two simultaneous Android touch events on the physical S22 confirmed that raising the aim finger kept the original Swing finger charged at 0/8. Raising Swing then detached one panel. Home mid-charge paused the game and resuming returned the ball without a strike at 0/8. Evidence is in local `build/s22-touch-gate.jpg`.
+
+## 0.2.0 crawler and collapse
+
+```powershell
+& $godot --headless --path . --script res://tests/structure_graph_smoke.gd
+& $godot --headless --path . --script res://tests/first_swing_smoke.gd
+```
+
+- All four graph checks and thirteen integrated checks passed. The integrated fixture uses a real ball strike and checks that one base and one unsupported cap are counted, the cap falls, reset restores the scene, a neutralized gesture cannot strike, and a quick pull can trigger collapse.
+- The crawler was generated in Blender 5.3 and imported into Godot. To regenerate, run Blender with `--background --factory-startup --python-exit-code 1 --python source_art/build_crawler_crane.py`. A writable local `BLENDER_USER_RESOURCES` directory keeps Blender's own cache operations separate from the normal user profile. The authoring script writes an editable `.blend` and three material-batched GLBs.
+- `tests/device/S22Touch.java` is a shell-only fixture. Compile with `javac --release 8 -classpath <SDK>/platforms/android-35/android.jar`, use SDK D8 to produce `classes.dex`, push under `/data/local/tmp/dk-s22-touch.dex`, then run `adb shell 'CLASSPATH=/data/local/tmp/dk-s22-touch.dex app_process /system/bin S22Touch'` with First Swing foreground on the S22. Add `background` to interrupt a charged pull with Home. Coordinates target the recorded 1080 × 2340 layout.
+- The physical S22 showed the new crane, a charged swing held while the other finger drove and then released, and a subsequent two-panel collapse at 2/8. Home mid-pull paused the attempt and manual resume ended at 0/8. See `build/s22-verification-v020.jpg` for the frame sequence.
+- Final S22 build `0.2.0`, SHA-256 `06AAD004F02171F075F032F48F9A63D844AEF665809B2FE4C35C50FC28A5D4D7`, installed and launched. From default position, `adb shell input swipe 910 2150 910 2270 550` advanced the HUD from 0/8 to 2/8 with one base and one cap detached. The wall start is offset 0.38 Godot units so a centered swipe meets a panel face.
+- Local screenshots, QA logs, test sources and the original supplied logo duplicate are excluded from APK packaging. The chosen logo is loaded from the runtime branding folder.
+
+## M2 acceptance, 2026-12-11
+
+Godot 4.7.2, Compatibility renderer, GodotPhysics3D at 60 Hz, ARM64 debug build 0.3.0. Final APK SHA-256 `84C3972B60C1801C83C47CDD1F26285D98682377D0241184083B1786557209EC`.
+
+The desktop graph fixture passed four checks. First Swing passed thirteen integrated checks. The bridge and tower fixture passed seven reported checks and also asserted finite transforms and unique releases. It verified a clean restart after cap saturation.
+
+Installed with `adb install --no-streaming -r build/demolition-king-debug.apk`. Run the physical profile in PowerShell 7.4 or newer with the S22 unlocked and its authorized ADB connection active:
+
+```powershell
+./tests/device/profile_m2_s22.ps1 -Device <adb-device> -ServerPort 5039
+```
+
+The script uses actual Android touch gestures on the S22 (SM-S901U, Android 15, 1080 × 2340). Each window records in-game inter-frame intervals from the strike through about six seconds. The windows contained 714 intervals each. Peak physics processing is Godot's monitor; frame interval is separate and is not GPU-only time.
+
+| Run | Released | p95 frame | Worst frame | Peak physics | Peak active | Peak queued | Releases/tick |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| First Swing, one strike | 2/8 | 11.42 ms | 18.54 ms | 4.67 ms | 2 | 1 | 1 |
+| Loading Bay, first support | 1/13 | 11.27 ms | 13.70 ms | 3.31 ms | 1 | 0 | 1 |
+| Loading Bay, second support | 13/13 | 12.31 ms | 15.45 ms | 4.90 ms | 12 | 11 | 4 |
+| Stack Yard, plinth strike | 37/37 | 11.67 ms | 14.92 ms | 6.37 ms | 24 | 36 | 4 |
+
+All final windows met the master-plan 16.7 ms p95 target on this S22 run. Stack Yard waited at the cap for 90 physics ticks and ended with zero queued or dynamic bodies, 37 retired and zero escaped. Its peak reported collision pairs were 78, and peak graph processing was 2.857 ms. Loading Bay recorded `RightSupport` and then `LeftSupport` as the two direct strikes. The deck held after the first.
+
+The first pre-tuning profile recorded a 1,245.68 ms frame at the first impact. After adding dust warm-up the hitch did not recur during the follow-up profiles. The device's existing shader cache was preserved, so the retest does not isolate the cause or establish behavior on a freshly cleared graphics cache. The short tests did not measure thermal endurance or other phones.
+
+Raw device windows are in `build/m2-s22-frames.log`. Earlier measurements are retained in `build/m2-s22-before-tuning.log`, and final device screenshots are in `build/m2-s22-contact-sheet.jpg`.
+
+## M3 acceptance, 2026-12-11
+
+Tested Godot 4.7.2 with the 0.4.0 ARM64 debug APK on the Galaxy S22. Final SHA-256 `A6103FA94CB1210CA96D5ABF27B385EB096540906C0B79159DBF803A5974383B`. The APK manifest listed no permissions, including no Internet permission. Wi-Fi stayed enabled for wireless ADB.
+
+```powershell
+& $godot --headless --path . --script res://tests/m3_contract_smoke.gd
+& $godot --headless --path . --script res://tests/structure_graph_smoke.gd
+& $godot --headless --path . --script res://tests/first_swing_smoke.gd
+& $godot --headless --path . --script res://tests/m2_sites_smoke.gd
+./tests/device/verify_m3_s22.ps1 -Device <adb-device> -ServerPort 5039
+```
+
+All 47 desktop checks passed across the four fixtures. They include duplicate and stale settlements, checking that an uncommitted staging file is ignored, simulating a blocked save write with an unchanged wallet, retrying the same write successfully, recovering a truncated latest slot, rejecting a newer schema, and waiting for the collapse queue.
+
+The physical S22 runner passed all 18 checks. A first-launch swipe completed First Swing at three stars and saved 220 coins. Result taps left the same receipt and balance. Rapid Replay taps issued one new attempt, and clearing it earned 64 more coins. The next contract opened Loading Bay without issuing a reward. Force-stop and relaunch preserved 284 coins, the paid receipt and best stars. Ending an unfinished attempt saved a zero-reward result, and Retry opened a fresh attempt. Ten subsequent retries advanced the attempt number exactly once each while preserving the balance and last receipt.
+
+This run used the portrait debug layout. It verified process restart after a committed reward; the failed-write and corrupted-slot cases were exercised in the desktop fixture. The dedicated achievement bus and synthesized completion cue are in this build. Audible quality, landscape, and the proposed gesture overhaul need their own physical playtest.
+
+Device evidence is in `build/m3-s22-verification.log` and `build/m3-s22-contact-sheet.jpg`. Manifest output is in `build/m3-apk-permissions.txt`.
+
+## Landscape and gesture acceptance, 2026-12-11
+
+Tested the 0.5.0 ARM64 debug APK on the S22 at 2340 × 1080. Final SHA-256 `F9D9D765CEE70D46C2D89548938E6031012009FFEFBD99B98280FB88062F8D78`. Installed in place under the existing package and signing identity.
+
+```powershell
+& $godot --headless --path . --script res://tests/landscape_gesture_smoke.gd
+./tests/device/verify_landscape_s22.ps1 -Device <adb-device> -ServerPort 5039
+```
+
+Compile and push the `S22Touch.java` fixture using the earlier device instructions. The runner applies Android display rotations 90° and 270° after app startup and restores the prior preferences. The cutout inset moved from 81 px on the left to 81 px on the right. The captured HUD cleared both insets. This is a physical device render test using Android rotation controls.
+
+All nine Android checks passed. A second finger took over a drag already started in Drive. It moved the camera and changed zoom to 0.68 without a drive, height, swing or detachment event. Moving the final finger alone before lifting still dispatched no crane action. Double-tap reset orbit and zoom. A canceled Android swipe committed no swing. Up and down moved the cable targets in opposite directions without adding swings. A fast horizontal swipe released exactly one Loading Bay support. Its short debug measurement window was 10.35 ms p95 and 13.34 ms worst frame.
+
+The initial upgraded launch showed 712 coins, matching the pre-install snapshot. The subsequent controlled run started and ended at 904 coins with the same best stars and latest paid receipt. It used a partial demolition to avoid a test payout. The career schema remains version 1. Gesture sensitivities use a separate local configuration.
+
+All 56 desktop checks passed across the gesture fixture, career, site, First Swing and structure fixtures. The gesture fixture covers signed diagonal bias, fast versus slow input, physical hits from both horizontal directions, camera takeover through final lift, cancellation and reset. Device evidence is in `build/landscape-s22-verification.log`, `build/landscape-s22-gestures.json`, `build/landscape-s22-collapse.log` and `build/landscape-s22-contact-sheet.jpg`.
+
+## 0.6.0 awards and collision acceptance
+
+- Run `--headless --script tests/pendulum_ccd_smoke.gd --fixed-fps N` for N = 20, 30 and 60. Each run registered 120/120 maximum-speed contacts, zero samples beyond intact or pending static boxes and at most 0.027 m cable deviation. This fixture is scoped to static primitives at three thicknesses, including edge strikes. It does not cover moving debris, low/medium material calibration or device thermal soak.
+- `m3_contract_smoke.gd` covers precision, atomic XP/coin/medal/best updates, duplicate and stale receipts, write retry and corrupt-slot recovery. `landscape_gesture_smoke.gd` and `m2_sites_smoke.gd` passed with the rigid-body constraint. The former confirms left and right swipes physically strike and two-finger camera motion leaves the crane alone.
+- Use the S22 setup in the landscape test, install the new APK in place, read both save slots with `run-as` and compare the highest valid revisions. One rear-area horizontal swipe from (1270,670) to (1700,670) in 240 ms on First Swing earned three stars. Cold relaunch retained the paid receipt, 968 coins and 320 XP. The app data stayed on the phone.
+- For Stack Yard, enter Career → Contracts → Stack Yard. Repeat the same swipe at default crane position. The final S22 build released 37/37 pieces and displayed Major Collapse, three stars and the Gold Chain Reaction banner. The receipt granted 64 coins, 40 XP and Foundry Gold. The S22 screenshots are in `build/awards-s22-final-review.jpg`.
+- Installed debug APK SHA-256 `9FFB351AC2C9CEC1A31103AC5537363C68461DD68CDB5494087E610C6FB1F385`. The package declares VIBRATE and has no INTERNET permission. The manifest uses the adaptive launcher icon. Award dates in this build use UTC.
+- Physical S22 checks toggled reduced motion and vibration on and audio off, cold-launched into the persisted settings, and restored the previous defaults. Both equipment unlocks displayed as equipped and the crane showed its gold finish after relaunch. Vibrator strength and listening quality still need a hands-on playtest.
+- The desktop career fixture reached the top rank and all five medal tiers using valid settlements. No duplicate callbacks advanced XP or medal counts.
+- Loading Bay held at 1/13 after the first swipe. After a left Drive swipe from (310,1010) to (133,1010) in 285 ms and a second swing, the device reached 13/13 in two swings. The new three-star record granted 84 coins, 40 XP and Platinum Site Master. The saved profile reached 1,116 coins, 400 XP and three perfect sites.
+
+## 0.7.0 contract audit and playtest
+
+The catalog replaced layout and scoring switches with five `ContractSpec` resources. The live briefing displays the authored geometry and supports touch orbit without issuing an attempt. The desktop rendered preview changed orientation without claiming an attempt. The playtest used the real crane, cable constraint, solid contacts, queued structural releases and offline settlement.
+
+| Contract | Scored pieces detached | Swings | Stars | Verified interaction |
+|---|---:|---:|---:|---|
+| First Swing | 2/8 | 1 | 3 | Base hit and one dependent drop |
+| Cedar House | 7/7 | 1 | 3 | Wooden sill and six dependent pieces |
+| Loading Bay | 13/13 | 2 | 3 | Deck holds after one support, then falls after repositioning |
+| Stack Yard | 37/37 | 1 | 3 | 36 dependent pieces in one tower chain |
+| Service Lane | 3/3 | 1 | 3 | Orange barrier hit, two dependent pieces, cabinet intact |
+
+The first Service Lane run struck the high marker for 20% progress. Moving the marker behind the barrier changed the initial physical contact to the intended barrier. Desktop constraint fixtures exercised restricted-zone mastery loss, the three-swing limit, paused deadlines and salvage settlement. The content validator, save tests, keyboard and gesture smoke tests, debris-budget tests and 120-contact CCD rerun passed. Timed and salvage need their first playtested jobs.
+
+The 0.7.0 APK installed in place on the Galaxy S22. Its SHA-256 is `BC9ED077DA7D5F35520502476EAC8807CB7FDED876B8562B6986DA6AB667D8A1`. The Android lock screen blocked this build's touch playtest. Preserve app data and validate briefing orbit, rewards and all five solutions on the phone once unlocked. The 0.6.0 Android test above is historical evidence for the shared controls and first three structures.

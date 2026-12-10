@@ -1,0 +1,12 @@
+.godot/
+.gradle/
+/build/*
+!/build/.gdignore
+/android/
+*.apk
+*.aab
+*.keystore
+*.jks
+.env
+.env.*
+local.properties

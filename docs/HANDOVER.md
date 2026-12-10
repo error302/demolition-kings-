@@ -1,0 +1,36 @@
+# Handover
+
+The project is connected to the owner’s GitHub repository at `origin`. The canonical design lives in the master plan.
+
+## Implementation
+
+- `project.godot` and `export_presets.cfg` configure landscape, the Compatibility renderer, input, collision layers and debug export.
+- `scenes/contracts/first_swing.tscn` owns the site, wall, crane, camera, lighting and HUD.
+- `scripts/machines/crane.gd` applies bounded swipe momentum, drive, slew and cable adjustment using the CCD rigid body in `pendulum_ball.gd`. Its custom integrator maintains cable length and limits input acceleration. `scripts/ui/touch_controls.gd` commits single-finger swipes on release and quarantines a camera sequence until every finger lifts.
+- `assets/contracts/*.tres` author scored pieces, geometry, resistance, supports, objective text and mastery. `contract_catalog.gd` registers stable IDs and onboarding order. Preserve the existing IDs when changing titles or moving jobs. `target_wall.gd` qualifies hits, scores unique weighted releases and drains unsupported panels bottom-first. `structure_graph.gd` finds disconnected pieces through anchor reachability. `debris_budget.gd` retires settled bodies and removes escaped rubble.
+- `scripts/gameplay/impact_effects.gd` pools dust and positional crack/thud audio, and warms the dust render path on site entry. `collapse_metrics.gd` logs bounded debug profiling windows after qualified strikes.
+- `source_art/crawler_crane.blend` and the generator feed three lightweight visual GLBs. The preferred logo is in `assets/branding/`.
+- `tests/first_swing_smoke.gd` drives the main scene through contact, collapse and reset. `tests/m2_sites_smoke.gd` covers the bridge and tower budget. `tests/device/profile_m2_s22.ps1` replays real swipes for device profiling. See [TESTING.md](TESTING.md).
+- `scripts/gameplay/contract_attempt.gd` owns attempt phases and waits for the collapse queue. `contract_rules.gd` owns stable IDs, thresholds, swing pars and reward rules. `contract_save.gd` writes checksummed, versioned career snapshots in alternating slots under `user://`.
+- `scripts/ui/contract_result.gd` presents saved results, replay, retry and the next contract. Tweens stage three original star slots and the coin and XP counters. A reusable sparkle emitter and original ascending cues run from the committed receipt. `medal_banner.gd` uses AnimationPlayer for the shared light sweep.
+- Read the owner's [gameplay and audio brief](GAMEPLAY_DIRECTION.md). `camera_gestures.gd` smooths bounded orbit and zoom. `gesture_settings.gd` keeps sensitivities in a separate local config.
+
+- `career_progress.gd` derives operator ranks and equipment unlocks and supplies medal definitions. `contract_save.gd` migrates v1 on open and commits career progress, personal bests and reward receipts together. Existing stars seed 40 XP each. Existing medal criteria are recognized on the next paid clear and dated at recognition.
+- `career_board.gd` shows Contracts, Trophy Room and Career in a safe-area modal. `reward_preferences.gd` persists audio, vibration and reduced motion separately. Precision Hoist increases cable-height response, and Foundry Gold equips the new finish when entering a site.
+- F8 in debug builds toggles ball speed, mass, rope error, active debris and physics time. `tests/pendulum_ccd_smoke.gd` runs repeated maximum-speed intact/queued contacts independently of save and reward logic.
+
+## Remaining
+
+M2 passed on 2026-12-11. First Swing released 2/8 on the baseline strike. Loading Bay reached 1/13 with the deck still supported, then 13/13 when the second support fell. Stack Yard queued at the 24-body cap and released and retired all 37 pieces. The M2 profile runner targets the 0.3.0 baseline because 0.4.0 opens a result after the objective settles.
+
+M3 passed on the 0.4.0 portrait build. Its first clear and replay left 284 saved QA coins, which persisted through force-stop, relaunch and ten consecutive retries. The M3 procedure is in [TESTING.md](TESTING.md).
+
+The 0.5.0 landscape APK is installed on the S22. The update loaded the existing version-1 career, and the controlled follow-up kept its wallet, best stars and last paid receipt unchanged. Physical QA exercised both landscape directions, camera takeover from the Drive zone, double-tap reset, canceled swipes, height and a real Loading Bay hit. The run restored the prior Android rotation settings.
+
+The 0.6.0 in-place update preserved the S22 legacy career, then awarded and persisted coins, XP and medal unlocks through real gameplay and cold relaunch. All three sites earned three stars on the S22, including Platinum Site Master after the two-support Loading Bay clear. The verified career reached 1,116 coins and 400 XP. The Android rotation and feedback preferences were restored after testing. See [TESTING.md](TESTING.md) for commands. Keep M4 open while completing the remaining coverage in [the physics reliability brief](PHYSICS_RELIABILITY.md), material-sensitive secondary impact cues, motion-dependent machinery audio and the five-contract content gate. Keep new scopes compatible with stable contract IDs, the alternating save slots and bounded debris release.
+
+## 0.7.0 campaign handover
+
+The opening scene is `scenes/contracts/dispatch.tscn`. Dispatch shows the First Swing briefing and opens the existing gameplay scene only after confirmation. Contract selection and next-job navigation reuse the briefing. `site_preview.gd` renders the same modular data in a separate viewport. Medal banners now fade at the edges and the Trophy Room uses divider rows.
+
+The first five pass the base-crane physics regression. Run `tests/validate_contract_content.gd` after editing a resource and `tests/contract_campaign_smoke.gd` before changing the order or publishing content. The next gate is touch playtesting the installed S22 build, followed by deliberate failure-path testing before jobs 06–30. Hold the finite campaign expansion until those checks and the remaining physics reliability work pass.
