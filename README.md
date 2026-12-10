@@ -1,6 +1,6 @@
 # Demolition King
 
-An offline demolition puzzle game and contractor career simulator. The debug build opens in the First Swing briefing. Drag the 3D site preview to inspect the structure, then choose **Begin contract** or **Replay contract**. **Career → Contracts** lists all five playable jobs, their districts and your best stars.
+An offline demolition puzzle game and contractor career simulator. The debug build opens in the First Swing briefing. Drag the 3D site preview to inspect the structure, then choose **Begin contract** or **Replay contract**. **Career → Contracts** lists all five playable jobs, their districts and your best stars. Open **Career → Career → Screen orientation** to follow the device or choose Portrait or Landscape.
 
 Open `project.godot` with Godot 4.7.2 and press F6 with the contract scene open or F5 from anywhere.
 

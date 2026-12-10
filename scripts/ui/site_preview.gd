@@ -36,6 +36,7 @@ func _ready() -> void:
 	light.light_energy = 1.4
 	_view.add_child(light)
 	_view.add_child(_camera)
+	_view.size_changed.connect(_refresh_after_resize)
 	_camera.fov = 39
 
 
@@ -65,6 +66,12 @@ func _gui_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and _mouse_drag:
 		_rotate(event.relative)
 		accept_event()
+
+
+func _refresh_after_resize() -> void:
+	_finger = -1
+	_mouse_drag = false
+	_view.set_deferred("render_target_update_mode", SubViewport.UPDATE_ONCE)
 
 
 func _rotate(delta: Vector2) -> void:

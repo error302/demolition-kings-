@@ -100,6 +100,7 @@ func _ready() -> void:
 	if not _mobile:
 		instruction += "\nSpace swing   IJKL drive   A/D aim   Q/E height"
 	_hint = _label(_header, instruction, 28)
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_wallet = _label(_header, "", 25)
 	_pause_notice = _label(_header, "", 25)
 	_pause_notice.hide()
@@ -269,8 +270,12 @@ func _mount_gestures(overlay: Control) -> void:
 
 
 func _layout_hud() -> void:
-	var size := get_viewport().get_visible_rect().size
 	var physical := Vector2(DisplayServer.window_get_size())
+	var portrait := physical.x > 0 and physical.y > physical.x
+	var reference := Vector2i(1080, 1600) if portrait else Vector2i(1920, 1080)
+	if get_window().content_scale_size != reference:
+		get_window().content_scale_size = reference
+	var size := get_viewport().get_visible_rect().size
 	var safe := DisplayServer.get_display_safe_area() if _mobile else Rect2i()
 	var key := "%s %s %s" % [size, physical, safe]
 	if key == _last_display:
@@ -281,19 +286,23 @@ func _layout_hud() -> void:
 	var scale := size / physical if physical.x > 0 and physical.y > 0 else Vector2.ONE
 	var start := Vector2.ZERO
 	var end := size
-	if safe.has_area():
+	if safe.has_area() and safe.size.x >= physical.x * 0.70 and safe.size.y >= physical.y * 0.70:
 		start = (Vector2(safe.position) * scale).clamp(Vector2.ZERO, size)
 		end = (Vector2(safe.end) * scale).clamp(Vector2.ZERO, size)
 	var margin := Vector2(36.0, 27.0)
 	start += margin
 	end -= margin
-	_header.position = start
+	_board.set_compact(portrait)
+	$Camera.keep_aspect = Camera3D.KEEP_WIDTH if portrait else Camera3D.KEEP_HEIGHT
+	_header.position = start + (Vector2(0, 105) if portrait else Vector2.ZERO)
+	_header.size.x = end.x - start.x - (235.0 if portrait else 385.0)
 	_place(_pause, Vector2(end.x - 152, start.y), Vector2(152, 88))
 	_place(_career_button, Vector2(end.x - 323, start.y), Vector2(152, 88))
 	var board_width := minf(1180.0, end.x - start.x)
 	_place(_board, Vector2((start.x + end.x - board_width) * 0.5, start.y + 12),
 		Vector2(board_width, end.y - start.y - 24))
-	_place(_banner, Vector2((start.x + end.x - 670.0) * 0.5, start.y + 10), Vector2(670.0, 85.0))
+	_place(_banner, Vector2((start.x + end.x - 670.0) * 0.5, start.y + (270.0 if portrait else 10.0)),
+		Vector2(670.0, 85.0))
 	_diagnostics.position = start + Vector2(0, 170)
 	_place(_reset, Vector2(end.x - 224, start.y + 104), Vector2(224, 81))
 	_place(_next, Vector2(end.x - 224, start.y + 197), Vector2(224, 81))
@@ -305,7 +314,7 @@ func _layout_hud() -> void:
 		_place(_drive_hint, Vector2(start.x, end.y - 88), Vector2(264, 88))
 		_place(_tool_hint, Vector2(end.x - 442, end.y - 88), Vector2(442, 88))
 		_touch.drive_area = _drive_hint.get_global_rect()
-		_settings.position = Vector2(end.x - 584, start.y + 104)
+		_settings.position = Vector2(end.x - 584, start.y + (386 if portrait else 104))
 		_trace_gesture("layout", {"safe": str(safe), "viewport": str(size)})
 
 

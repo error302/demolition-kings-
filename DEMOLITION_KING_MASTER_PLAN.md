@@ -10,7 +10,7 @@
 **Delivery model:** Offline-first, free-to-play, optional advertising and optional direct purchases
 **Relationship to other projects:** Independent of Turbo World, Untangle Master and Bridge Genius.
 
-The owner supplied a [gameplay and audio brief](docs/GAMEPLAY_DIRECTION.md) on 11 December 2026. Its landscape, gesture, feedback, audio and accessibility requirements take precedence over earlier defaults in those areas. M3 closes the offline contract and save loop on the verified portrait baseline. Landscape and the gesture overhaul need a new device validation pass before the vertical slice gate.
+The owner supplied a [gameplay and audio brief](docs/GAMEPLAY_DIRECTION.md) on 11 December 2026. Its gesture, feedback, audio and accessibility requirements govern the vertical slice. The owner subsequently requested both portrait and landscape with a persistent player preference.
 
 ---
 
@@ -42,7 +42,7 @@ A task is done only when its acceptance criteria pass, the relevant UI and mecha
 - Start with free tooling and no recurring infrastructure expense. No paid server, AI API, physics middleware, asset subscription or paid acquisition without owner approval. Revenue and approval are not guaranteed.
 - Use original or properly licensed assets. No cloned commercial game identity or misleading screenshots.
 - Use Google AdMob as the initial ad integration target and evaluate Meta Audience Network through AdMob mediation after baseline validation. Approval, adapter compatibility and fill rate are external dependencies.
-- Design choices such as hybrid destruction, economy numbers, proposed names, launch level count, cosmetic shop and visual palette are implementation defaults. Validate them before locking expensive content production. The owner has selected landscape as the primary gameplay orientation.
+- Design choices such as hybrid destruction, economy numbers, proposed names, launch contract count, cosmetic shop and visual palette are implementation defaults. Validate them before locking expensive content production. Gameplay supports portrait and landscape at the player’s preference.
 
 ---
 
@@ -110,7 +110,7 @@ Avoid forced account setup, splash advertising, long cinematics, obligatory shop
 
 ### 2.3 Screen orientation and camera
 
-**Primary gameplay orientation:** landscape with both left and right rotations supported. Frame the machine and target together with a three-quarter elevated view. Validate cutouts, safe areas, gesture zones and different landscape aspect ratios on a physical phone. The current portrait debug builds are the historical verification baseline.
+**Gameplay orientation:** follow the device by default. Players can choose Portrait or Landscape in Career settings. Reflow the briefing from two columns to a stacked preview in portrait. Keep the machine and target in frame in either layout. Rotation must preserve the current attempt and cancel incomplete gestures. Validate both orientations, safe areas, touch zones and relaunch on a physical phone.
 
 Camera: perspective, initial 40–50° vertical FOV, approximately 35–50° downward view; keep whole contract target in frame, widen based on site bounds. Fixed authored orbit during normal control, with a gentle pan/follow to the active tool. Optional two-finger camera orbit/pinch only in safe non-conflicting gestures; provide reset view. Avoid free camera control during tutorial. Impact shake should be brief and modest; disable via settings. Use smooth spring interpolation, clamp zoom, avoid clipping the ground or passing through large objects. No excessive motion blur.
 
@@ -198,7 +198,7 @@ Audio layers: idling engine, load/RPM, track movement, cable/metal strain, concr
 
 ## 4. UI/UX specification — every screen
 
-Use Godot `Control` scenes, anchored containers, reusable components and a single `Theme` resource with type variations. Prefer responsive layout over hard-coded absolute positioning. Use a landscape gameplay reference canvas of 1920 × 1080 logical units and adapt to the actual aspect ratio, safe area and DPI. Text and controls must scale correctly at 16:9, 19.5:9, 20:9 and tablet sizes. The wireframes describe the content hierarchy. Keep UI separately rendered from the 3D world. No persistent ads on gameplay HUD.
+Use Godot `Control` scenes, anchored containers, reusable components and a single `Theme` resource with type variations. Prefer responsive layout over hard-coded absolute positioning. Use 1920 × 1080 logical units in landscape and 1080 × 1600 in portrait, expanding to the actual safe area and aspect ratio. Text and controls must scale correctly at 16:9, 19.5:9, 20:9 and tablet sizes. The wireframes describe the content hierarchy. Keep UI separately rendered from the 3D world. No persistent ads on gameplay HUD.
 
 ### 4.1 Boot / first launch
 

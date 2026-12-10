@@ -26,6 +26,10 @@ var _tabs: TabBar
 var _scroll: ScrollContainer
 var _summary: Label
 var _briefing := false
+var _compact := false
+var _briefing_body: BoxContainer
+var _briefing_preview: SitePreview
+var _briefing_objectives: VBoxContainer
 
 
 func _ready() -> void:
@@ -88,7 +92,19 @@ func show_career(save: Save) -> void:
 	_draw_tab(_tabs.current_tab)
 
 
+func set_compact(value: bool) -> void:
+	_compact = value
+	if not is_instance_valid(_briefing_body):
+		return
+	_briefing_body.vertical = value
+	_briefing_preview.custom_minimum_size = Vector2(0, 515) if value else Vector2(440, 320)
+	_briefing_objectives.custom_minimum_size.x = 0 if value else 510
+
+
 func _reset_list() -> void:
+	_briefing_body = null
+	_briefing_preview = null
+	_briefing_objectives = null
 	for child in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
@@ -135,18 +151,21 @@ func show_briefing(index: int) -> void:
 	_reset_list()
 	_label(_list, spec.title, 44, Color("#ffda85"))
 	_label(_list, "%s   /   %s   /   %s" % [spec.district, spec.category_name(), spec.machine], 24)
-	var body := HBoxContainer.new()
+	var body := BoxContainer.new()
+	_briefing_body = body
 	body.add_theme_constant_override("separation", 24)
 	_list.add_child(body)
 	var inspect := VBoxContainer.new()
 	inspect.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(inspect)
 	var preview := SitePreview.new()
+	_briefing_preview = preview
 	inspect.add_child(preview)
 	preview.present(spec)
 	_label(inspect, "Drag to inspect the site", 21, Color("#b9c6ce"))
 	var objectives := _copy(body)
-	objectives.custom_minimum_size.x = 510
+	_briefing_objectives = objectives
+	set_compact(_compact)
 	objectives.add_theme_constant_override("separation", 11)
 	var tasks := [spec.primary, spec.efficiency, spec.mastery_label]
 	for index_in_tasks in range(tasks.size()):
@@ -207,6 +226,19 @@ func _career(profile: Dictionary) -> void:
 	_option(options, "Reduce motion", preferences.reduced, func(value: bool) -> void: preferences.reduced = value)
 	_option(options, "Vibration", preferences.vibration, func(value: bool) -> void: preferences.vibration = value)
 	_option(options, "Audio", preferences.audio, func(value: bool) -> void: preferences.audio = value)
+	if OS.has_feature("mobile"):
+		var display := _row()
+		var title_label := _label(display, "Screen orientation", 25)
+		title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var picker := OptionButton.new()
+		picker.custom_minimum_size = Vector2(240, 65)
+		picker.add_theme_font_size_override("font_size", 25)
+		for choice in ["Follow device", "Portrait", "Landscape"]:
+			picker.add_item(choice)
+		display.add_child(picker)
+		picker.get_popup().add_theme_font_size_override("font_size", 25)
+		picker.select(preferences.orientation)
+		picker.item_selected.connect(preferences.set_orientation)
 
 
 func _option(row: HBoxContainer, title: String, enabled: bool, apply: Callable) -> void:
@@ -233,7 +265,7 @@ func _row() -> HBoxContainer:
 	return row
 
 
-func _copy(row: HBoxContainer) -> VBoxContainer:
+func _copy(row: BoxContainer) -> VBoxContainer:
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(column)

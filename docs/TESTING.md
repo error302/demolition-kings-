@@ -134,3 +134,15 @@ The catalog replaced layout and scoring switches with five `ContractSpec` resour
 The first Service Lane run struck the high marker for 20% progress. Moving the marker behind the barrier changed the initial physical contact to the intended barrier. Desktop constraint fixtures exercised restricted-zone mastery loss, the three-swing limit, paused deadlines and salvage settlement. The content validator, save tests, keyboard and gesture smoke tests, debris-budget tests and 120-contact CCD rerun passed. Timed and salvage need their first playtested jobs.
 
 The 0.7.0 APK installed in place on the Galaxy S22. Its SHA-256 is `BC9ED077DA7D5F35520502476EAC8807CB7FDED876B8562B6986DA6AB667D8A1`. The Android lock screen blocked this build's touch playtest. Preserve app data and validate briefing orbit, rewards and all five solutions on the phone once unlocked. The 0.6.0 Android test above is historical evidence for the shared controls and first three structures.
+
+## 0.7.1 orientation and S22 campaign pass
+
+The S22 followed requested Android portrait and landscape rotations at 1080 × 2340 and 2340 × 1080. Dragging the live preview changed its view without issuing an attempt or altering coins. The desktop renderer also passed a portrait–landscape–portrait resize without dragging. Android rotation settings were restored after the run.
+
+The S22 player workflow opened each briefing, started each job via its real UI and used swipe controls to earn three stars on all five. Swing counts matched the desktop table. Loading Bay's first swing removed a single support, Drive moved the crane across the bay, and the second swing completed the objective. The resulting save recorded 1,748 coins, 920 XP and all five three-star ratings. No game script errors appeared in the captured log. The existing save format remains version 2.
+
+The final signed 0.7.1 APK with preview redraw is `build/demolition-king-0.7.1-rotation.apk`, SHA-256 `5B8ED156429F7B9AD51F70E26DD4A1FBFEC1FE9684C2763B177A1846E48B381F`.
+
+The final APK also completed a separate portrait First Swing replay by touch. It earned three stars and one normal replay grant of 64 coins and 40 XP, for 1,812 coins and 960 XP after the test.
+
+The S22 saved the in-game Portrait choice across a force-stop and cold relaunch. Follow device was then restored, and the game was relaunched into the briefing.

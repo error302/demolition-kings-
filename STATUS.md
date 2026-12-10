@@ -1,6 +1,6 @@
 # Demolition King current status
 
-Updated 2026-12-11 against Godot 4.7.2. The current contract build is 0.7.0.
+Updated 2026-12-11 against Godot 4.7.2. The current contract build is 0.7.1.
 
 | ID | State | Evidence / gate |
 |---|---|---|
@@ -26,4 +26,4 @@ The next physics gate is the remaining [collision and feedback brief](docs/PHYSI
 
 The five-contract build loads site geometry, material resistance, support links and objectives from Godot resources. The content validator passed. The base crane earned three stars on all five jobs: First Swing 2/8 in one swing, Cedar House 7/7 in one, Loading Bay 13/13 in two, Stack Yard 37/37 in one, and Service Lane 3/3 in one with the cabinet intact. Jobs 06–30 remain gated on early campaign playtesting. Timed and salvage rules have focused desktop checks; their first player-facing jobs are in the backlog.
 
-The 0.7.0 debug APK installed over the existing Galaxy S22 data. Android required the owner to unlock the phone before touch playtesting. The live briefing rendered and responded to orbit on desktop. See [the five-contract test results](docs/TESTING.md).
+The 0.7.1 build follows the phone’s orientation by default and offers Portrait and Landscape in Career settings. The Galaxy S22 displayed both live briefing layouts and completed the five-contract touch playtest with three stars on every job. Going through all five briefings left the existing save intact and advanced it through normal settlements. See [the five-contract test results](docs/TESTING.md).
