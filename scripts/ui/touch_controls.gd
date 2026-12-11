@@ -12,8 +12,8 @@ enum Action { DRIVE, SWING, HOIST, CAMERA }
 const RADIUS := 78.0
 const SWING_RANGE := 164.0
 const SWING_DEADZONE := 22.0
-const GOLD := Color("#f9c566")
-const INK := Color("#16212de6")
+const GOLD := Color("#eab83f")
+const INK := Color("#182129df")
 
 var sensitivity := 1.0
 var drive_area := Rect2()
@@ -29,6 +29,7 @@ var _camera_moved := false
 var _last_tap_time := -1000
 var _last_tap := Vector2.ZERO
 var _height := 0.15
+var _rail := _hoist_rail()
 
 
 func _ready() -> void:
@@ -40,7 +41,8 @@ func layout(rect: Rect2) -> void:
 	var end := rect.end
 	var bottom := end.y - 18.0
 	drive_area = Rect2(rect.position.x, bottom - 240.0, 295.0, 240.0)
-	swing_area = Rect2(end.x - 435.0, bottom - 255.0, 265.0, 255.0)
+	swing_area = Rect2(rect.position + rect.size * Vector2(0.50, 0.23),
+		rect.size * Vector2(0.50, 0.77))
 	hoist_area = Rect2(end.x - 137.0, bottom - 249.0, 128.0, 249.0)
 	queue_redraw()
 
@@ -68,6 +70,15 @@ func touch(index: int, point: Vector2, pressed: bool, cancelled: bool, blocked: 
 		if blocked or _owners.has(index):
 			return false
 		var action := _area_at(point)
+		if action in [Action.SWING, Action.CAMERA]:
+			var had_world_touch := not _cameras.is_empty()
+			for finger in _owners:
+				if _owners[finger] == Action.SWING:
+					_owners[finger] = Action.CAMERA
+					_cameras.append(finger)
+					had_world_touch = true
+			if had_world_touch:
+				action = Action.CAMERA
 		if action != Action.CAMERA and action in _owners.values():
 			return true
 		_owners[index] = action
@@ -154,10 +165,10 @@ func clear_touches() -> void:
 func _area_at(point: Vector2) -> Action:
 	if drive_area.has_point(point):
 		return Action.DRIVE
-	if swing_area.has_point(point):
-		return Action.SWING
 	if hoist_area.has_point(point):
 		return Action.HOIST
+	if swing_area.has_point(point):
+		return Action.SWING
 	return Action.CAMERA
 
 
@@ -175,32 +186,35 @@ func _draw() -> void:
 			stick_origin = _origins[index]
 			stick_tip = stick_origin + (_points[index] - stick_origin).limit_length(RADIUS)
 	draw_circle(stick_origin, RADIUS, INK, true, -1.0, true)
-	draw_circle(stick_origin, RADIUS, GOLD.darkened(0.25), false, 2.0, true)
-	draw_circle(stick_tip, 35.0, GOLD, true, -1.0, true)
-	_caption("DRIVE", drive_area.get_center().x, drive_area.end.y - 6)
-	var swing_center := swing_area.get_center() - Vector2(0, 24)
-	draw_circle(swing_center, 64.0, INK, true, -1.0, true)
-	draw_circle(swing_center, 64.0, GOLD, false, 3.0, true)
-	draw_line(swing_center - Vector2(0, 21), swing_center + Vector2(0, 17), GOLD, 4.0, true)
-	draw_polyline(PackedVector2Array([swing_center + Vector2(-11, 7), swing_center + Vector2(0, 20), swing_center + Vector2(11, 7)]), GOLD, 3.5, true)
-	_caption("PULL TO SWING", swing_center.x, swing_area.end.y - 6)
+	draw_circle(stick_origin, RADIUS, Color("#eab83f88"), false, 2.0, true)
+	draw_circle(stick_origin, RADIUS * 0.72, Color("#c4b69460"), false, 1.0, true)
+	for step in range(4):
+		var tick := Vector2.RIGHT.rotated(PI * 0.5 * step)
+		draw_line(stick_origin + tick * 61.0, stick_origin + tick * 72.0, GOLD, 2.0, true)
+	draw_circle(stick_tip, 29.0, GOLD, true, -1.0, true)
 	for index in _owners:
 		if _owners[index] == Action.SWING:
 			var origin := _origins[index]
 			var tip := _points[index]
 			var charge := _power(tip - origin)
-			draw_line(origin, tip, GOLD, 6.0, true)
-			draw_arc(swing_center, 78.0, -PI * 0.5, -PI * 0.5 + TAU * charge, 48, GOLD, 8.0, true)
+			var direction := (tip - origin).normalized()
+			draw_line(origin, tip, GOLD.lerp(Color("#e97625"), charge), 5.0, true)
+			draw_circle(origin, 26.0, INK, true, -1.0, true)
+			draw_arc(origin, 25.0, -PI * 0.5, -PI * 0.5 + TAU * charge, 32, GOLD, 4.0, true)
+			if not direction.is_zero_approx():
+				draw_polyline(PackedVector2Array([tip - direction.rotated(0.55) * 22.0, tip,
+					tip - direction.rotated(-0.55) * 22.0]), GOLD, 4.0, true)
 	var lift_center := hoist_area.get_center() - Vector2(0, 12)
-	draw_rect(Rect2(lift_center - Vector2(30, 77), Vector2(60, 154)), INK)
+	draw_style_box(_rail, Rect2(lift_center - Vector2(24, 75), Vector2(48, 150)))
 	draw_line(lift_center - Vector2(0, 53), lift_center + Vector2(0, 53), GOLD.darkened(0.45), 3.0, true)
 	draw_circle(lift_center + Vector2(0, lerpf(53.0, -53.0, _height)), 15.0, GOLD, true, -1.0, true)
-	_caption("HOIST", lift_center.x, hoist_area.end.y - 6)
+	var hook := lift_center + Vector2(0, 96)
+	draw_line(hook - Vector2(0, 12), hook, GOLD, 3.0, true)
+	draw_arc(hook + Vector2(-4, 1), 5.0, 0.0, PI * 1.25, 12, GOLD, 3.0, true)
 
 
-func _caption(message: String, x: float, y: float) -> void:
-	var font := ThemeDB.fallback_font
-	var width := font.get_string_size(message, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x
-	var at := Vector2(x - width * 0.5, y)
-	draw_string(font, at + Vector2(1, 2), message, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 25, INK)
-	draw_string(font, at, message, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 25, Color.WHITE)
+func _hoist_rail() -> StyleBoxFlat:
+	var rail := StyleBoxFlat.new()
+	rail.bg_color = INK
+	rail.set_corner_radius_all(24)
+	return rail

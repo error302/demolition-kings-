@@ -8,6 +8,7 @@ signal briefing_changed
 const Progress := preload("res://scripts/gameplay/career_progress.gd")
 const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
 const Briefing := preload("res://scripts/ui/contract_briefing.gd")
+const SitePreview := preload("res://scripts/ui/site_preview.gd")
 const Rules := preload("res://scripts/gameplay/contract_rules.gd")
 const Save := preload("res://scripts/gameplay/contract_save.gd")
 const Preferences := preload("res://scripts/ui/reward_preferences.gd")
@@ -23,20 +24,28 @@ const ART := {
 var preferences: Preferences
 var _save: Save
 var _list: VBoxContainer
-var _tabs: TabBar
+const TABS := ["Contracts", "Trophy Room", "Career", "Garage", "Settings"]
+var _tabs: HFlowContainer
+var _selected_tab := 0
+var _tab_buttons: Array[Button] = []
+var _close: Button
 var _scroll: ScrollContainer
 var _summary: Label
-const CONTRACTS_PER_PAGE := 4
 var _contract_page := 0
+var _page_size := 4
+var _district := ""
 var _catalog: VBoxContainer
 var _briefing_page: Briefing
 var _safe: Rect2
 var _portrait := false
 var _catalog_style: StyleBoxFlat
+var _home_preview: SitePreview
+var _panel_size := Vector2(1400, 930)
+var return_to_home := false
 
 
 func _ready() -> void:
-	_catalog_style = _surface("#141e25", "#c49a52", 28)
+	_catalog_style = _surface("#182129", "#ad863c", 30)
 	add_theme_stylebox_override("panel", _catalog_style)
 	var column := VBoxContainer.new()
 	_catalog = column
@@ -45,43 +54,29 @@ func _ready() -> void:
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 20)
 	column.add_child(header)
-	var plate := PanelContainer.new()
-	plate.add_theme_stylebox_override("panel", _surface("#ffffff", "#dcc17b", 10))
-	header.add_child(plate)
-	var logo := _texture(BRAND, Vector2(88, 88))
-	plate.add_child(logo)
+	header.add_child(_texture(BRAND, Vector2(100, 100)))
 	var headings := VBoxContainer.new()
 	headings.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(headings)
-	_label(headings, "DEMOLITION KING", 37, Color("#ffda85"))
+	_label(headings, "DEMOLITION KING", 38, Color("#eab83f"))
 	_summary = _label(headings, "", 24)
-	var close := Button.new()
-	close.text = "Back to site"
-	close.custom_minimum_size = Vector2(177, 64)
-	close.add_theme_font_size_override("font_size", 26)
-	header.add_child(close)
-	close.pressed.connect(func() -> void: closed.emit())
-	_tabs = TabBar.new()
-	_tabs.add_theme_font_size_override("font_size", 29)
-	for state: String in ["selected", "unselected", "hovered"]:
-		var active := state != "unselected"
-		var style := _surface("#293b46" if active else "#18242c", "#b99252" if active else "#34434d", 17)
-		style.content_margin_left = 27
-		style.content_margin_right = 27
-		_tabs.add_theme_stylebox_override("tab_" + state, style)
-	_tabs.add_theme_color_override("font_selected_color", Color("#ffda85"))
-	for title in ["Contracts", "Trophy Room", "Career"]:
-		_tabs.add_tab(title)
+	_close = _button(header, "Back to site", func() -> void: closed.emit())
+	_tabs = HFlowContainer.new()
+	_tabs.add_theme_constant_override("h_separation", 10)
+	_tabs.add_theme_constant_override("v_separation", 8)
+	for index in range(TABS.size()):
+		var tab := _button(_tabs, TABS[index], _draw_tab.bind(index))
+		_tab_buttons.append(tab)
 	column.add_child(_tabs)
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.resized.connect(_layout_scroll)
 	column.add_child(_scroll)
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_theme_constant_override("separation", 8)
 	_scroll.add_child(_list)
-	_tabs.tab_changed.connect(_draw_tab)
 	hide()
 
 
@@ -90,7 +85,53 @@ func show_career(save: Save) -> void:
 	var profile := save.career()
 	_summary.text = "%s   /   %d XP   /   %d coins" % [Progress.rank(int(profile.xp)), int(profile.xp), save.coins()]
 	show()
-	_draw_tab(_tabs.current_tab)
+	_draw_tab(_selected_tab)
+
+
+func show_home(initial_site: int) -> void:
+	_reset_list()
+	_tabs.hide()
+	_close.hide()
+	var resume := initial_site
+	for index in Catalog.ORDER:
+		if _save.best(Catalog.SPECS[index].id) == 0:
+			resume = index
+			break
+	var preview := SitePreview.new()
+	_home_preview = preview
+	preview.size_flags_vertical = Control.SIZE_FILL
+	preview.custom_minimum_size = Vector2(300, 405)
+	_list.add_child(preview)
+	preview.present_machine(preferences.foundry_gold and int(_save.career().xp) >= Progress.PAINT_XP)
+	var title := _label(_list, Catalog.SPECS[resume].title, 48)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var district := _label(_list, Catalog.SPECS[resume].district + " district", 23, Color("#eab83f"))
+	district.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var actions := HFlowContainer.new()
+	actions.alignment = FlowContainer.ALIGNMENT_CENTER
+	actions.add_theme_constant_override("h_separation", 14)
+	_list.add_child(actions)
+	_button(actions, "Continue career", show_briefing.bind(resume), true).grab_focus()
+	_button(actions, "Contracts", display_contracts)
+	_button(actions, "Garage", _draw_tab.bind(3))
+	_button(actions, "Settings", _draw_tab.bind(4))
+	_layout_scroll.call_deferred()
+
+
+func _layout_scroll() -> void:
+	if is_instance_valid(_home_preview):
+		_home_preview.custom_minimum_size.y = clampf(_panel_size.y * 0.56, 280.0, 1130.0)
+	elif _selected_tab == 0 and _catalog.visible and _save:
+		var available := clampi(floori((_panel_size.y - 330.0) / 137.0), 4, 13)
+		if available != _page_size:
+			_contract_page = floori(float(_contract_page * _page_size) / available)
+			_page_size = available
+			_draw_tab(0)
+
+
+func layout_catalog(bounds: Vector2) -> void:
+	_panel_size = bounds
+	_layout_scroll.call_deferred()
 
 
 func is_briefing() -> bool:
@@ -105,11 +146,11 @@ func layout_briefing(safe: Rect2, portrait: bool) -> void:
 
 
 func display_contracts() -> void:
-	_tabs.current_tab = 0
 	_draw_tab(0)
 
 
 func _reset_list() -> void:
+	_home_preview = null
 	for child in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
@@ -124,6 +165,12 @@ func _draw_tab(tab: int) -> void:
 		_briefing_page.queue_free()
 		_briefing_page = null
 	_catalog.show()
+	_tabs.show()
+	_close.show()
+	_close.text = "Home" if return_to_home else "Back to site"
+	_selected_tab = tab
+	for index in range(_tab_buttons.size()):
+		_tab_buttons[index].theme_type_variation = &"PrimaryButton" if index == tab else &"Button"
 	add_theme_stylebox_override("panel", _catalog_style)
 	briefing_changed.emit()
 	_reset_list()
@@ -131,14 +178,25 @@ func _draw_tab(tab: int) -> void:
 	match tab:
 		1: _trophies(profile)
 		2: _career(profile)
+		3: _garage(profile)
+		4: _settings()
 		_: _contracts(profile)
+	_layout_scroll.call_deferred()
 
 
 func _contracts(profile: Dictionary) -> void:
-	var first := _contract_page * CONTRACTS_PER_PAGE
-	var last := mini(first + CONTRACTS_PER_PAGE, Catalog.ORDER.size())
+	var ordered := Catalog.ORDER.filter(func(index: int) -> bool:
+		return _district.is_empty() or Catalog.SPECS[index].district == _district)
+	var first := _contract_page * _page_size
+	var last := mini(first + _page_size, ordered.size())
+	var districts := HFlowContainer.new()
+	districts.add_theme_constant_override("h_separation", 9)
+	_list.add_child(districts)
+	for district: String in ["", "Residential", "Commercial", "Industrial"]:
+		_button(districts, "All districts" if district.is_empty() else district,
+			_open_district.bind(district), district == _district)
 	for row_index in range(first, last):
-		var index := Catalog.ORDER[row_index]
+		var index: int = ordered[row_index]
 		var spec := Catalog.SPECS[index]
 		var row := _row()
 		var copy := _copy(row)
@@ -161,11 +219,17 @@ func _contracts(profile: Dictionary) -> void:
 	pages.add_theme_constant_override("separation", 12)
 	_list.add_child(pages)
 	_page_button(pages, "Previous", _contract_page - 1, first > 0)
-	var range_label := _label(pages, "%d–%d of %d" % [first + 1, last, Catalog.ORDER.size()], 23)
+	var range_label := _label(pages, "%d–%d of %d" % [first + 1, last, ordered.size()], 23)
 	range_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	range_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	range_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_page_button(pages, "More contracts", _contract_page + 1, last < Catalog.ORDER.size())
+	_page_button(pages, "More contracts", _contract_page + 1, last < ordered.size())
+
+
+func _open_district(district: String) -> void:
+	_district = district
+	_contract_page = 0
+	_draw_tab(0)
 
 
 func _page_button(row: HBoxContainer, label: String, target: int, enabled: bool) -> void:
@@ -226,12 +290,43 @@ func _career(profile: Dictionary) -> void:
 			break
 	_label(title, "%s · %d / %d XP" % [Progress.rank(xp), xp, next] if next > 0 else
 		"%s · %d XP" % [Progress.rank(xp), xp], 25)
-	var gear := _copy(_row())
-	_label(gear, "Precision Hoist   /   %s" % ("Equipped" if xp >= Progress.HOIST_XP else "180 XP"), 27)
-	_label(gear, "Faster cable height adjustments.", 22, Color("#c0cbd1"))
-	_label(gear, "Foundry Gold finish   /   %s" % ("Equipped" if xp >= Progress.PAINT_XP else "360 XP"), 27)
-	_label(gear, "Polished gold crane body finish.", 22, Color("#c0cbd1"))
-	var options := _row()
+	var rank := ProgressBar.new()
+	rank.max_value = float(next if next > 0 else maxi(xp, 1))
+	rank.value = xp
+	rank.show_percentage = false
+	rank.custom_minimum_size.y = 14
+	title.add_child(rank)
+	var stats := _copy(_row())
+	_label(stats, "Career record", 30, Color("#eab83f"))
+	_label(stats, "%d clears   ·   %d perfect contracts   ·   %d coins" % [
+		int(profile.clears), int(profile.perfect_sites), _save.coins()], 24)
+	_button(_list, "Open garage", _draw_tab.bind(3))
+
+
+func _garage(profile: Dictionary) -> void:
+	var xp := int(profile.xp)
+	_label(_list, "Crawler crane", 39, Color("#eab83f"))
+	var machine := SitePreview.new()
+	machine.custom_minimum_size.y = 365
+	_list.add_child(machine)
+	machine.present_machine(xp >= Progress.PAINT_XP and preferences.foundry_gold)
+	var tools := _copy(_row())
+	var hoist := _option(tools, "Precision Hoist", xp >= Progress.HOIST_XP and preferences.precision_hoist,
+		func(value: bool) -> void: preferences.precision_hoist = value)
+	hoist.disabled = xp < Progress.HOIST_XP
+	_label(tools, "Faster cable adjustment  ·  %d XP" % Progress.HOIST_XP, 22, Color("#bac9ca"))
+	var finish := _copy(_row())
+	var paint := _option(finish, "Foundry Gold", xp >= Progress.PAINT_XP and preferences.foundry_gold,
+		func(value: bool) -> void:
+			preferences.foundry_gold = value
+			machine.set_finish(value))
+	paint.disabled = xp < Progress.PAINT_XP
+	_label(finish, "Polished gold body finish  ·  %d XP" % Progress.PAINT_XP, 22, Color("#bac9ca"))
+
+
+func _settings() -> void:
+	var options := _copy(_row())
+	_label(options, "Feedback", 31, Color("#eab83f"))
 	_option(options, "Reduce motion", preferences.reduced, func(value: bool) -> void: preferences.reduced = value)
 	_option(options, "Vibration", preferences.vibration, func(value: bool) -> void: preferences.vibration = value)
 	_option(options, "Audio", preferences.audio, func(value: bool) -> void: preferences.audio = value)
@@ -242,7 +337,7 @@ func _career(profile: Dictionary) -> void:
 		var picker := OptionButton.new()
 		picker.custom_minimum_size = Vector2(240, 65)
 		picker.add_theme_font_size_override("font_size", 25)
-		for choice in ["Follow device", "Portrait", "Landscape"]:
+		for choice in ["Follow device", "Portrait", "Landscape", "Reverse landscape"]:
 			picker.add_item(choice)
 		display.add_child(picker)
 		picker.get_popup().add_theme_font_size_override("font_size", 25)
@@ -250,7 +345,7 @@ func _career(profile: Dictionary) -> void:
 		picker.item_selected.connect(preferences.set_orientation)
 
 
-func _option(row: HBoxContainer, title: String, enabled: bool, apply: Callable) -> void:
+func _option(row: BoxContainer, title: String, enabled: bool, apply: Callable) -> CheckButton:
 	var toggle := CheckButton.new()
 	toggle.text = title
 	toggle.button_pressed = enabled
@@ -262,11 +357,23 @@ func _option(row: HBoxContainer, title: String, enabled: bool, apply: Callable) 
 		apply.call(value)
 		preferences.save_settings()
 		settings_changed.emit())
+	return toggle
+
+
+func _button(parent: Control, title: String, action: Callable, primary := false) -> Button:
+	var button := Button.new()
+	button.text = title
+	button.custom_minimum_size.y = 64
+	if primary:
+		button.theme_type_variation = &"PrimaryButton"
+	parent.add_child(button)
+	button.pressed.connect(action)
+	return button
 
 
 func _row() -> HBoxContainer:
 	var plate := PanelContainer.new()
-	plate.add_theme_stylebox_override("panel", _surface("#23303a", "#384650", 12))
+	plate.add_theme_stylebox_override("panel", _surface("#213039", "#3e535b", 15))
 	_list.add_child(plate)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
@@ -286,6 +393,8 @@ func _label(parent: Control, title: String, size: int, tint := Color("#edf2f5"))
 	label.text = title
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", tint)
+	if parent is VBoxContainer:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	parent.add_child(label)
 	return label
 

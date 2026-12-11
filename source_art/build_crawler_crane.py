@@ -44,10 +44,10 @@ def material(name, rgb, metallic, roughness):
     return mat
 
 
-YELLOW = material("Painted construction yellow", (250, 179, 48), 0.18, 0.42)
+YELLOW = material("Painted construction yellow", (234, 184, 63), 0.22, 0.36)
 RUBBER = material("Matte charcoal", (39, 45, 49), 0.08, 0.73)
 TRACK = material("Track and counterweight steel", (76, 80, 80), 0.4, 0.62)
-STEEL = material("Machined steel", (145, 153, 150), 0.55, 0.40)
+STEEL = material("Machined steel", (164, 172, 170), 0.69, 0.32)
 GLASS = material("Blue cab glazing", (65, 102, 121), 0.28, 0.22)
 LIGHT = material("Work lamp lens", (249, 222, 156), 0.1, 0.26)
 
@@ -178,6 +178,10 @@ def turret():
     for x in (-0.48, -0.03):
         tube("boom_ram", group, (x, 0.41, 0.56), (x, 1.43, -0.53), 0.083, TRACK)
         tube("boom_ram_piston", group, (x, 1.28, -0.36), (x + 0.06, 1.91, -0.88), 0.044, STEEL)
+        junction = (x - .105, .68, .32)
+        tube("hydraulic_hose_manifold", group, (x - .105, .50, .62), junction, .020, RUBBER, 8)
+        tube("hydraulic_hose_return", group, junction, (x - .095, .95, .02), .020, RUBBER, 8)
+        tube("hydraulic_fitting", group, (x - .095, .95, .02), (x - .068, 1.01, -.04), .029, STEEL, 8)
     tube("boom_head_pin", group, (-0.149, 3.80, -2.16), (0.149, 3.80, -2.16), 0.112, TRACK, 16)
 
 
@@ -201,6 +205,9 @@ def export(group, collection):
     bpy.ops.object.select_all(action="DESELECT")
     parts = {}
     for obj in collection.objects:
+        if group == "chassis" and obj.name.startswith(("VIS_DK_Crane_chassis_track_shoe",
+                                                      "VIS_DK_Crane_chassis_curved_track_shoe")):
+            continue
         bpy.context.view_layer.objects.active = obj
         for modifier in list(obj.modifiers):
             bpy.ops.object.modifier_apply(modifier=modifier.name)

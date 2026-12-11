@@ -215,3 +215,17 @@ The signed 0.13.0 APK installed on the S22. The device test used the saved 1080 
 Split-Level Store saved three stars in two swings. Its recorded hoist fraction increased from 0.15 to 0.37 before the second swing. Deadline Depot saved three stars in one swing and its idle replay expired with zero payout. The best, coins and XP survived the expired replay. The before and after orientation and feedback settings matched. The S22 career finished at 5,660 coins, 4,420 XP and 22 perfect contracts.
 
 The final APK SHA-256 is `C20C77F37B4CA5496329E164157412D5262F81472AEBE6AD86A27C1F4C09C24F`.
+
+## 0.14.0 Industrial and commercial visual verification
+
+The thumbnail and results captures in `build/v014-comparison` are actual S22 screenshots. The 0.13.0 Deadline Depot reference shows the raised, walled platform and bottom popup. The 0.14.0 captures show the continuous street, the crane at larger scale, a smaller active HUD and an objectives-based results sheet. The comparison covers the shared presentation systems across representative contracts.
+
+Use the readable machinery silhouettes and distinct work locations in [Construction Simulator 4](https://apps.apple.com/us/app/construction-simulator-4/id1607511516) as a reference for site legibility. The Industrial sites now have recognizable gates, a sorting conveyor and an extraction annex. Across legacy contracts, more structures still need individually modeled facades. For reward feedback, the [Candy Crush completion flow](https://community.king.com/en/candy-crush-saga/discussion/comment/351126) provides a reference for staged scoring and immediate onward navigation. Demolition King uses its own beveled stars, short chimes and actual contract criteria, with Replay and Next available through the reveal.
+
+Godot's desktop campaign cleared all 25 contracts at three stars. The isolated portrait fixture cleared Factory Gatehouse at 7/7 in one swing, Sorting Yard at 4/4 with bin recovery in one swing, and Machinery Annex at 10/10 in two swings with an eight-piece structural chain. The S22 saved the same three-star outcomes in Portrait without modifying its feedback or orientation settings during those runs. Content validation and the offline save and gesture regressions passed.
+
+The shared Blender streetscape uses eight material batches and 2,696 triangles. The new authored sites use 576, 880 and 648 triangles respectively. Godot imports mesh LODs and shadow meshes. The crane chassis uses 1,588 Blender triangles plus two MultiMesh track belts. These scenery changes add no dynamic bodies.
+
+Landscape and Reverse landscape rendered on the S22 at Android rotations 90° and 270°. The 81 px cutout inset moved sides, and both layouts kept controls inside their safe areas. An open-site pinch started over the swing zone and reported zero swings and zero detached pieces. Stack Yard then cleared 37/37 pieces with one direct plinth strike. The reverse-landscape capture measured 416 frames over 4.33 seconds, p95 13.90 ms, p99 17.17 ms and max 25.23 ms. The 24-body cap held, the entire queue drained, all 37 pieces retired and zero escaped.
+
+The Android debug build is 0.14.0, version code 15. The signed branded APK SHA-256 is `7A51833B3F46F3942B1DE35258D6E146553D2595B9677424A2252539F17CCCCB`. Orientation testing used the app's own choices while the system rotation lock remained in place.

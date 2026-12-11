@@ -21,6 +21,13 @@ var preferences := Preferences.new()
 var _star_row: HBoxContainer
 var _stars: Array[TextureRect] = []
 var _rewards: Label
+var _evaluation: VBoxContainer
+var _evaluation_text: Array[Label] = []
+var _evaluation_badge: Array[Label] = []
+var _personal_best: Label
+var _skip: Button
+var _bounds := Rect2()
+var _portrait := false
 var _particles: CPUParticles2D
 var _sequence: Tween
 var _pop: Tween
@@ -31,11 +38,11 @@ var _xp := 0
 
 func _ready() -> void:
 	var panel := StyleBoxFlat.new()
-	panel.bg_color = Color("#182228")
+	panel.bg_color = Color("#182129f7")
 	panel.border_width_left = 1
 	panel.border_width_right = 1
-	panel.border_color = Color("#eabe60")
-	panel.border_width_top = 5
+	panel.border_color = Color("#eab83f")
+	panel.border_width_top = 4
 	panel.border_width_bottom = 2
 	panel.set_corner_radius_all(7)
 	panel.content_margin_left = 34
@@ -45,16 +52,26 @@ func _ready() -> void:
 	panel.shadow_color = Color(0, 0, 0, 0.43)
 	panel.shadow_size = 15
 	add_theme_stylebox_override("panel", panel)
-	grow_vertical = Control.GROW_DIRECTION_BEGIN
+	grow_vertical = Control.GROW_DIRECTION_END
 
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)
 	add_child(column)
+	var masthead := HBoxContainer.new()
+	masthead.add_theme_constant_override("separation", 10)
+	column.add_child(masthead)
 	_title = Label.new()
-	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title.add_theme_font_size_override("font_size", 49)
-	_title.add_theme_color_override("font_color", Color("#ffce58"))
-	column.add_child(_title)
+	_title.add_theme_color_override("font_color", Color("#eab83f"))
+	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	masthead.add_child(_title)
+	_skip = Button.new()
+	_skip.text = "Skip"
+	_skip.custom_minimum_size = Vector2(102, 58)
+	_skip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	masthead.add_child(_skip)
+	_skip.pressed.connect(_finish_early)
 	_star_row = HBoxContainer.new()
 	_star_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_star_row.add_theme_constant_override("separation", 20)
@@ -62,7 +79,7 @@ func _ready() -> void:
 	for index in range(3):
 		var icon := TextureRect.new()
 		icon.texture = STAR_OFF
-		icon.custom_minimum_size = Vector2(100, 100)
+		icon.custom_minimum_size = Vector2(111, 111)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		_star_row.add_child(icon)
@@ -77,8 +94,33 @@ func _ready() -> void:
 	_details.add_theme_color_override("font_color", Color("#ebf1f4"))
 	_details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_details.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(_details)
+	_personal_best = Label.new()
+	_personal_best.text = "New personal best"
+	_personal_best.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_personal_best.add_theme_color_override("font_color", Color("#65c993"))
+	_personal_best.hide()
+	column.add_child(_personal_best)
+	_evaluation = VBoxContainer.new()
+	_evaluation.add_theme_constant_override("separation", 6)
+	column.add_child(_evaluation)
+	for title in ["Contract", "Efficiency", "Mastery"]:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 16)
+		_evaluation.add_child(row)
+		var objective := Label.new()
+		objective.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		objective.add_theme_font_size_override("font_size", 22)
+		objective.text = title
+		row.add_child(objective)
+		_evaluation_text.append(objective)
+		var badge := Label.new()
+		badge.custom_minimum_size.x = 86
+		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		badge.add_theme_font_size_override("font_size", 22)
+		row.add_child(badge)
+		_evaluation_badge.append(badge)
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 16)
 	column.add_child(actions)
@@ -105,6 +147,7 @@ func _ready() -> void:
 	_particles.scale_amount_min = 0.012
 	_particles.scale_amount_max = 0.027
 	add_child(_particles)
+	minimum_size_changed.connect(_fit_layout, CONNECT_DEFERRED)
 	hide()
 
 
@@ -116,10 +159,30 @@ func present(title: String, details: String, primary: String, secondary := "", c
 	_secondary.visible = not secondary.is_empty()
 	_star_row.visible = celebrate
 	_rewards.visible = celebrate
+	_evaluation.visible = celebrate
+	_personal_best.visible = _personal_best.visible and celebrate
+	_skip.visible = celebrate and not preferences.reduced
 	show()
+	_fit_layout.call_deferred()
 	if celebrate and not _played_cue:
 		_played_cue = true
 		_celebrate.call_deferred()
+
+
+func layout(bounds: Rect2, portrait: bool) -> void:
+	_bounds = bounds
+	_portrait = portrait
+	_fit_layout()
+
+
+func _fit_layout() -> void:
+	if not _bounds.has_area():
+		return
+	var width := minf(884.0 if _portrait else 910.0, _bounds.size.x)
+	size = Vector2(width, 0)
+	var x := _bounds.get_center().x - width * 0.5 if _portrait else _bounds.end.x - width
+	var space := maxf(0.0, _bounds.size.y - size.y)
+	position = Vector2(x, _bounds.position.y + space * (0.68 if _portrait else 0.5))
 
 
 func set_award(stars: int, coins: int, xp: int) -> void:
@@ -128,11 +191,25 @@ func set_award(stars: int, coins: int, xp: int) -> void:
 	_xp = xp
 
 
+func set_evaluation(objectives: Array[String], passed: Array[bool], new_best: bool) -> void:
+	var titles := ["Demolition", "Efficiency", "Mastery"]
+	for index in range(titles.size()):
+		_evaluation_text[index].text = "%s  ·  %s" % [titles[index], objectives[index]]
+		_evaluation_badge[index].text = "Met" if passed[index] else "Missed"
+		_evaluation_badge[index].add_theme_color_override("font_color",
+			Color("#65c993") if passed[index] else Color("#e97625"))
+	_personal_best.visible = new_best
+
+
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		if _sequence and _sequence.is_running():
-			silence()
-			celebration_finished.emit()
+		_finish_early()
+
+
+func _finish_early() -> void:
+	if _sequence and _sequence.is_running():
+		silence()
+		celebration_finished.emit()
 
 
 func _draw() -> void:
@@ -167,7 +244,9 @@ func _celebrate() -> void:
 		_cue.play()
 		preferences.pulse(48))
 	_sequence.tween_interval(0.32)
-	_sequence.finished.connect(func() -> void: celebration_finished.emit())
+	_sequence.finished.connect(func() -> void:
+		_skip.hide()
+		celebration_finished.emit())
 
 
 func _reveal(index: int) -> void:
@@ -182,6 +261,7 @@ func _reveal(index: int) -> void:
 	_particles.emitting = true
 	_cue.stream = NOTES[index]
 	_cue.play()
+	preferences.pulse(22 + index * 8)
 
 
 func _counter(part: float) -> void:
@@ -200,6 +280,7 @@ func silence() -> void:
 	for icon in _stars:
 		icon.scale = Vector2.ONE
 	_particles.emitting = false
+	_skip.hide()
 
 
 func _button(container: HBoxContainer, primary: bool) -> Button:
@@ -207,19 +288,7 @@ func _button(container: HBoxContainer, primary: bool) -> Button:
 	button.custom_minimum_size.y = 88
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.add_theme_font_size_override("font_size", 30)
-	for state: String in ["normal", "hover", "pressed"]:
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color("#efbe5e") if primary else Color("#253641")
-		if state == "hover":
-			style.bg_color = style.bg_color.lightened(0.12)
-		elif state == "pressed":
-			style.bg_color = style.bg_color.darkened(0.12)
-		style.border_width_bottom = 3
-		style.border_color = Color("#8e632a") if primary else Color("#405866")
-		style.set_corner_radius_all(5)
-		button.add_theme_stylebox_override(state, style)
 	if primary:
-		for color: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-			button.add_theme_color_override(color, Color("#242015"))
+		button.theme_type_variation = &"PrimaryButton"
 	container.add_child(button)
 	return button

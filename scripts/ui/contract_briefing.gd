@@ -6,7 +6,7 @@ signal confirmed
 const SitePreview := preload("res://scripts/ui/site_preview.gd")
 const Spec := preload("res://scripts/gameplay/contract_spec.gd")
 const STAR := preload("res://assets/awards/star-earned.png")
-const GOLD := Color("#ffd183")
+const GOLD := Color("#eab83f")
 
 var _preview: SitePreview
 var _header := VBoxContainer.new()
@@ -39,7 +39,7 @@ func present(spec: Spec, earned: String, replay: bool) -> void:
 	go_back.add_theme_font_size_override("font_size", 27)
 	top.add_child(go_back)
 	go_back.pressed.connect(func() -> void: back.emit())
-	_text(_header, spec.machine + "   ·   Drag the site to inspect", 25, Color("#d0dce3"))
+	_text(_header, spec.machine + "   ·   Drag to inspect", 24, Color("#f2efe6"))
 	add_child(_details)
 	_details.add_theme_constant_override("separation", 13)
 	_details.mouse_filter = MOUSE_FILTER_IGNORE
@@ -55,21 +55,14 @@ func present(spec: Spec, earned: String, replay: bool) -> void:
 		star.custom_minimum_size = Vector2(36, 36)
 		star.mouse_filter = MOUSE_FILTER_IGNORE
 		line.add_child(star)
-		_text(line, objective, 29)
+		_text(line, objective, 27)
 	_text(_details, spec.tutorial, 23, Color("#bdcbd3"))
 	_text(_details, earned, 26, GOLD)
 	var start := Button.new()
 	start.text = "Replay contract" if replay else "Begin contract"
 	start.custom_minimum_size.y = 82
 	start.add_theme_font_size_override("font_size", 30)
-	start.add_theme_color_override("font_color", Color("#221c13"))
-	start.add_theme_color_override("font_hover_color", Color("#221c13"))
-	start.add_theme_color_override("font_focus_color", Color("#221c13"))
-	var button_style := StyleBoxFlat.new()
-	button_style.bg_color = Color("#ecc071")
-	button_style.set_corner_radius_all(5)
-	for state: String in ["normal", "hover", "pressed"]:
-		start.add_theme_stylebox_override(state, button_style)
+	start.theme_type_variation = &"PrimaryButton"
 	_details.add_child(start)
 	start.pressed.connect(func() -> void: confirmed.emit())
 	_details.minimum_size_changed.connect(_position_details, CONNECT_DEFERRED)

@@ -3,6 +3,7 @@ extends SubViewportContainer
 const Crane := preload("res://scripts/machines/crane.gd")
 const Spec := preload("res://scripts/gameplay/contract_spec.gd")
 const Graybox := preload("res://scripts/gameplay/graybox.gd")
+const STREET := preload("res://assets/models/environment/worksite_street.glb")
 
 var _world := Node3D.new()
 var _view := SubViewport.new()
@@ -11,10 +12,12 @@ var _yaw := 0.45
 var _elevation := 0.41
 var _finger := -1
 var _mouse_drag := false
+var _garage := false
+var _machine: Node3D
+var _gold := false
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2.ZERO
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	stretch = true
@@ -27,7 +30,7 @@ func _ready() -> void:
 	var environment := WorldEnvironment.new()
 	environment.environment = Environment.new()
 	environment.environment.background_mode = Environment.BG_COLOR
-	environment.environment.background_color = Color("#273b44")
+	environment.environment.background_color = Color("#344c56")
 	environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.environment.ambient_light_color = Color("#dce4e5")
 	environment.environment.ambient_light_energy = 0.65
@@ -42,6 +45,7 @@ func _ready() -> void:
 
 
 func present(spec: Spec) -> void:
+	_world.add_child(STREET.instantiate())
 	Graybox.box(_world, Vector3(0, -0.15, 0.0), Vector3(12.0, 0.25, 14.0), spec.ground)
 	if spec.scenery:
 		_world.add_child(spec.scenery.instantiate())
@@ -57,6 +61,46 @@ func present(spec: Spec) -> void:
 		var visual := Graybox.solid(_world, box, item.position, Color(item.tint))
 		visual.rotation.z = item.get("roll", 0.0)
 		Graybox.add_details(visual, item)
+	_frame()
+
+
+func present_machine(gold: bool) -> void:
+	_garage = true
+	_world.add_child(STREET.instantiate())
+	Graybox.box(_world, Vector3(0, -0.095, 0.0), Vector3(12.0, 0.18, 14.0), Color("#2b393c"))
+	var chassis := Crane.CHASSIS.instantiate()
+	_world.add_child(chassis)
+	var tracks := Crane.CrawlerTracks.new()
+	tracks.position.z = Crane.BASE.z
+	_world.add_child(tracks)
+	_machine = Crane.TURRET.instantiate()
+	_world.add_child(_machine)
+	_machine.position = Crane.BASE
+	var ball := Crane.BALL_VISUAL.instantiate()
+	_world.add_child(ball)
+	ball.position = Crane.BASE + Crane.BOOM_TIP + Vector3.DOWN * 3.48
+	var cable := CylinderMesh.new()
+	cable.top_radius = 0.025
+	cable.bottom_radius = 0.025
+	cable.height = 2.95
+	cable.radial_segments = 8
+	Graybox.solid(_world, cable, ball.position + Vector3.UP * 1.75, Color("#52595c"))
+	set_finish(gold)
+
+
+func set_finish(gold: bool) -> void:
+	_gold = gold
+	for mesh: MeshInstance3D in _machine.find_children("*", "MeshInstance3D", true, false):
+		for index in range(mesh.mesh.get_surface_count()):
+			var original := mesh.mesh.surface_get_material(index) as StandardMaterial3D
+			if original and original.resource_name == "Painted construction yellow":
+				var finish: StandardMaterial3D
+				if _gold:
+					finish = original.duplicate() as StandardMaterial3D
+					finish.albedo_color = Color("#eab83f")
+					finish.metallic = 0.60
+					finish.roughness = 0.26
+				mesh.set_surface_override_material(index, finish)
 	_frame()
 
 
@@ -88,6 +132,8 @@ func _gui_input(event: InputEvent) -> void:
 func _refresh_after_resize() -> void:
 	_finger = -1
 	_mouse_drag = false
+	if _garage:
+		_camera.keep_aspect = Camera3D.KEEP_WIDTH if size.y > size.x else Camera3D.KEEP_HEIGHT
 	_view.set_deferred("render_target_update_mode", SubViewport.UPDATE_ONCE)
 
 
@@ -98,8 +144,8 @@ func _rotate(delta: Vector2) -> void:
 
 
 func _frame() -> void:
-	var focus := Vector3(0, 1.3, -1.05)
+	var focus := Vector3(0, 1.85, 2.0) if _garage else Vector3(0, 1.3, -1.05)
 	var ray := Vector3(sin(_yaw), 0, cos(_yaw)) * cos(_elevation) + Vector3.UP * sin(_elevation)
-	_camera.position = focus + ray * 8.3
+	_camera.position = focus + ray * (9.6 if _garage else 8.3)
 	_camera.look_at(focus)
 	_view.render_target_update_mode = SubViewport.UPDATE_ONCE

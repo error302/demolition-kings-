@@ -1,6 +1,6 @@
 # Demolition King current status
 
-Updated 2026-12-11 against Godot 4.7.2. The current contract build is 0.13.0.
+Updated 2026-12-11 against Godot 4.7.2. The current contract build is 0.14.0.
 
 | ID | State | Evidence / gate |
 |---|---|---|
@@ -8,9 +8,9 @@ Updated 2026-12-11 against Godot 4.7.2. The current contract build is 0.13.0.
 | M1 | PASS | Galaxy S22 aim, height, physical strike, Back, reset, two-finger ownership and interrupted charge verified. Five desktop trials per pendulum completed. |
 | M2 | PASS | Desktop fixtures and the S22 three-site profile passed. The bridge stayed up on one support. Stack Yard released 37/37 with a 24-body peak and a drained queue. Across four collapse windows, p95 was 11.27–12.31 ms and the worst observed frame was 18.54 ms. |
 | M3 | PASS | The offline APK passed swipe-to-result, replay, next contract, abort, cold relaunch and ten consecutive retries on the S22. One first clear earned 220 coins, a distinct replay earned 64, and duplicate taps and restarts left the saved 284-coin balance unchanged. |
-| M4 | IN PROGRESS | Landscape and separated camera controls passed the prior S22 gate. CCD and career rewards are integrated. Sixteen contracts clear with the base crane. Material impact cues, motion-driven tracks and winch audio, and moving-debris collision fixtures are implemented. Extended device profiling and hands-on audio tuning remain open. |
+| M4 | IN PROGRESS | Direct swipes, two-finger camera ownership, animated tracks, event-driven audio, the landscape-first HUD and cinematic awards are integrated. The S22 Industrial routes passed in Portrait. The wider device matrix and hands-on audio mix review remain open. |
 | M5 | NOT STARTED | Excavator and bulldozer. |
-| M6 | PARTIAL | XP, five earned medal tiers, contract bests and two equipment unlocks are playable on 22 sites. The Residential and Commercial sets are authored. Eight planned Industrial contracts remain. |
+| M6 | PARTIAL | XP, five medal tiers, contract bests and selectable earned equipment work across 25 sites. The Residential and Commercial sets and three new Industrial contracts are authored. Five planned Industrial contracts remain. |
 | M7 | NOT STARTED | Optimization, accessibility and device matrix. |
 | M8 | NOT STARTED | Optional rewarded ads and consent. |
 | M9 | NOT STARTED | Release AAB, store assets and testing tracks. |
@@ -50,4 +50,10 @@ On the signed 0.12.0 APK, all three new contracts saved three-star bests at 1080
 
 Jobs 20–22 finish Commercial with Narrow Service Lane, Split-Level Store and Deadline Depot. Narrow Service Lane verifies the marked strip is usable after both barricades come down. Split-Level Store combines positioning with a change in ball height. Deadline Depot adds a 26-second job clock and an eight-second mastery target. The next authored slot is Factory Gatehouse.
 
-The signed 0.13.0 APK is installed on the Galaxy S22. The desktop campaign passed at three stars on all 22 contracts. Narrow Service Lane, Split-Level Store and Deadline Depot each saved a three-star best in the S22's saved Portrait mode. A Deadline Depot timeout paid zero and preserved the best. The phone's career has 22 perfect contracts, 5,660 coins and 4,420 XP.
+On the signed 0.13.0 APK, the desktop campaign passed at three stars on all 22 contracts. Narrow Service Lane, Split-Level Store and Deadline Depot each saved a three-star best in the S22's saved Portrait mode. A Deadline Depot timeout paid zero and preserved the best. The career reached 22 perfect contracts, 5,660 coins and 4,420 XP.
+
+Jobs 23–25 add Factory Gatehouse, Sorting Yard and Machinery Annex. The S22 saved three stars for each in Portrait, with one gatehouse strike, one sorting-bin recovery swing and two swings for the annex. The visual pass adds a grounded streetscape, responsive launcher and progression screens, an interactive garage, a compact gameplay HUD and a cinematic results sheet. The next authored contract is Twin Towers.
+
+Both landscape directions were verified at 2340 × 1080 on the S22. The pinch moved the camera and left swing and release counts at zero. Reverse-landscape Stack Yard collapsed all 37 pieces and measured 13.90 ms p95 frame time across its 4.33-second collapse window. It reached the existing 24-body cap, released no more than four pieces per tick, retired all 37 and recorded zero escapes. The handset's original portrait selection was restored through the in-game settings.
+
+The final signed 0.14.0 APK cold-launched on the Galaxy S22 in the restored 1080 × 2340 Portrait layout. Final saved career totals are 25 perfect contracts, 6,448 coins and 5,100 XP. The launch added no attempt or reward. Commercial release remains gated on the rest of the Industrial district, remaining legacy facade work and broader device and player testing.

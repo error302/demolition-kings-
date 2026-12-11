@@ -88,3 +88,15 @@ Jobs 20–22 use stable IDs `narrow_service_lane`, `split_level_store` and `dead
 The editable scene is `source_art/commercial_finale.blend`. Regenerate the three scenery models with `source_art/build_commercial_finale.py`. That generator shares the coordinate conversion and material batching in `source_art/scenery_export.py` with the Office sites. Run `godot --headless --path . --script tests/portrait_contract_controls_smoke.gd -- --commercial-finale` for the portrait routes. Continue with slot 23, Factory Gatehouse.
 
 The signed APK is installed on the S22 and the three new contracts passed in Portrait. The successful Narrow Service Lane route drove about 1.32 m left after the first strike. Split-Level Store used about 1.35 m of left travel and a 110 px upward hoist drag before the second strike. Deadline Depot took one full release from the start. A separate timeout replay preserved the three-star best, coins and XP. See [TESTING.md](TESTING.md) for the APK hash and receipt evidence.
+
+## 0.14.0 Industrial contracts and commercial visuals
+
+Factory Gatehouse, Sorting Yard and Machinery Annex use stable IDs `factory_gatehouse`, `sorting_yard` and `machinery_annex`. Gatehouse clears through the amber pedestal. Sorting Yard needs its bin intact and settled in the green bay after striking the timber stand. Machinery Annex requires the right pier at normal height, a reposition left and a raised strike to the second bracket. Continue authoring with Twin Towers.
+
+The four static models come from `source_art/industrial_streets.blend` and `source_art/build_industrial_streets.py`. The same street mesh appears in gameplay and briefings. The former perimeter walls still bound collision but are visually hidden. Visual track shoes use two MultiMesh belts driven by actual track travel and heading. The Blender crane exporter excludes the baked shoes from its runtime chassis.
+
+The central theme is `assets/ui/industrial_theme.tres`. The dispatch scene opens the career home, and the existing Career Board owns district filters, garage, settings and trophy views. New profiles default to sensor landscape. Keep stored orientation indices 0 Follow device, 1 Portrait, 2 Landscape and 3 Reverse landscape stable. Garage equipment selections extend the local preferences file, while earned XP gates and contract settlement stay in the existing career save.
+
+Run `tests/portrait_contract_controls_smoke.gd -- --industrial`, `tests/landscape_gesture_smoke.gd` and the campaign smoke. Production readiness still requires the broader device matrix and guided and unguided player testing.
+
+Both landscape cuts are recorded in `build/v014-comparison`. The S22 kept its Android rotation lock during the tests. Use the in-game Reverse landscape option to test the opposite cutout. The Stack Yard pinch trace and 37-piece collapse profile are in `build/v014-comparison/release-stack-metrics.log`. The final signed build and measured conditions are listed in [TESTING.md](TESTING.md).

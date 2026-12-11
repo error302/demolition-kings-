@@ -12,13 +12,15 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var contracts := [9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
+	var contracts := [9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
 	if "--office" in OS.get_cmdline_user_args():
 		contracts = [16, 17, 18]
 	elif "--commercial" in OS.get_cmdline_user_args():
-		contracts = Catalog.ORDER.slice(13)
+		contracts = Catalog.ORDER.slice(13, 22)
 	elif "--commercial-finale" in OS.get_cmdline_user_args():
-		contracts = Catalog.ORDER.slice(19)
+		contracts = Catalog.ORDER.slice(19, 22)
+	elif "--industrial" in OS.get_cmdline_user_args():
+		contracts = Catalog.ORDER.slice(22)
 	for index in contracts:
 		var spec := Catalog.SPECS[index]
 		paused = false
@@ -39,14 +41,14 @@ func _run() -> void:
 			await _ticks(52)
 		_pull(input, swing, end)
 		var reposition := spec.id in ["brick_duplex", "corner_row", "courtyard_house", "warehouse_row",
-			"concrete_office", "three_swings", "narrow_service_lane", "split_level_store"]
+			"concrete_office", "three_swings", "narrow_service_lane", "split_level_store", "machinery_annex"]
 		if reposition:
 			await _ticks(75)
 			_check(site.wall.direct_hits.size() == 1, spec.title + " releases its first support")
 			await _drive(input, -98, 72)
 			var travel: Vector3 = site.crane.travel_offset()
 			_check(travel.x < -1.0 and absf(travel.z) < 0.35, spec.title + " repositions on the site axis")
-			if spec.id == "split_level_store":
+			if spec.id in ["split_level_store", "machinery_annex"]:
 				_pull(input, Vector2(968, 2170), Vector2(968, 2060))
 				await _ticks(54)
 			else:
@@ -58,7 +60,7 @@ func _run() -> void:
 			await _drive(input, 98, 108)
 			await _ticks(16)
 			_pull(input, swing, end)
-		await create_timer(9.0 if spec.id == "narrow_service_lane" else 6.0).timeout
+		await create_timer(10.0 if spec.id in ["narrow_service_lane", "sorting_yard"] else 6.0).timeout
 		_check(site._attempt.state == Attempt.State.RESULTS and site._attempt.stars == 3 and site._result_saved,
 			spec.title + " settles with three stars from the authored route")
 		if spec.id == "three_swings":

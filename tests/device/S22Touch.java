@@ -86,7 +86,16 @@ public final class S22Touch {
     }
 
     private void landscape(String mode) throws Exception {
-        if ("landscape-reset".equals(mode)) {
+        if ("landscape-world-pinch".equals(mode)) {
+            downTime = SystemClock.uptimeMillis();
+            send(MotionEvent.ACTION_DOWN, 1280, 610);
+            send(MotionEvent.ACTION_MOVE, 1306, 625);
+            send(MotionEvent.ACTION_POINTER_DOWN | 1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT, 1306, 625, 1550, 645);
+            send(MotionEvent.ACTION_MOVE, 1270, 620, 1670, 655);
+            SystemClock.sleep(125);
+            send(MotionEvent.ACTION_POINTER_UP | 1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT, 1270, 620, 1670, 655);
+            send(MotionEvent.ACTION_UP, 1270, 620);
+        } else if ("landscape-reset".equals(mode)) {
             for (int i = 0; i < 2; i++) {
                 send(MotionEvent.ACTION_DOWN, 1620, 205);
                 SystemClock.sleep(45);

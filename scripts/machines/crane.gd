@@ -5,6 +5,7 @@ signal swing_released
 
 const MachineryAudio := preload("res://scripts/machines/machinery_audio.gd")
 const PendulumBall := preload("res://scripts/machines/pendulum_ball.gd")
+const CrawlerTracks := preload("res://scripts/machines/crawler_tracks.gd")
 const Graybox := preload("res://scripts/gameplay/graybox.gd")
 const CHASSIS := preload("res://assets/models/crane/crawler_chassis.glb")
 const TURRET := preload("res://assets/models/crane/crawler_turret.glb")
@@ -30,6 +31,7 @@ var _touch_pulling := false
 var _ball := PendulumBall.new()
 var _machinery := MachineryAudio.new()
 var _chassis := Node3D.new()
+var _tracks := CrawlerTracks.new()
 var _turret := Node3D.new()
 var _ball_visual: Node3D
 var _cable: MeshInstance3D
@@ -50,12 +52,13 @@ var _last_contact := "—"
 
 
 func _ready() -> void:
-	var steel := Color("#262f39")
+	var steel := Color("#536269")
 	add_child(_machinery)
 	add_child(_chassis)
 	var chassis_visual := CHASSIS.instantiate() as Node3D
 	chassis_visual.position.z = -BASE.z
 	_chassis.add_child(chassis_visual)
+	_chassis.add_child(_tracks)
 	_chassis.position.z = BASE.z
 	_turret.position = BASE
 	add_child(_turret)
@@ -130,6 +133,8 @@ func _physics_process(delta: float) -> void:
 	var drive := (keys + touch_drive + (_drive_vector if _drive_remaining > 0.0 else Vector2.ZERO)).limit_length()
 	_drive_remaining = maxf(0.0, _drive_remaining - delta)
 	_advance_tracks(drive, delta)
+	var heading := Vector3.FORWARD.rotated(Vector3.UP, _track_heading)
+	_tracks.advance(-(_travel - previous_travel).dot(heading), _track_heading - previous_heading)
 	var track_speed := previous_travel.distance_to(_travel) / (DRIVE_SPEED * delta)
 	track_speed += absf(angle_difference(previous_heading, _track_heading)) / (DRIVE_TURN_SPEED * delta) * 0.25
 	var reel_speed := absf(_length - previous_length) / (hoist_rate * delta)
@@ -247,6 +252,7 @@ func clear_input() -> void:
 	_ball.pending_velocity = Vector3.ZERO
 	_ball.backswing_force = Vector3.ZERO
 	_ball.brake = true
+	_tracks.advance(0.0, 0.0)
 
 
 func _endpoint() -> Vector3:
@@ -266,6 +272,6 @@ func _update_cable() -> void:
 	var span := _ball.position - pivot
 	var direction := span.normalized()
 	_ball_visual.quaternion = Quaternion(Vector3.UP, -direction)
-	_cable_mesh.height = span.length() - 0.60
+	_cable_mesh.height = span.length() - 0.42
 	_cable.position = pivot + direction * (_cable_mesh.height * 0.5)
 	_cable.quaternion = _ball_visual.quaternion

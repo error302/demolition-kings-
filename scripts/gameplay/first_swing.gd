@@ -17,6 +17,7 @@ const CameraGestures := preload("res://scripts/gameplay/camera_gestures.gd")
 const GestureSettings := preload("res://scripts/ui/gesture_settings.gd")
 const GESTURE_CUE := preload("res://assets/audio/crane_gesture.wav")
 const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
+const STREET := preload("res://assets/models/environment/worksite_street.glb")
 
 @export var site := 0
 @export var brief_on_open := false
@@ -56,6 +57,18 @@ var _camera_offset: Vector3
 var _camera_gestures := CameraGestures.new()
 var _mobile := false
 var _header: VBoxContainer
+var _objectives: PanelContainer
+var _objective_width := 585.0
+var _progress_bar: ProgressBar
+var _progress_motion: Tween
+var _limits: Label
+var _coach: Label
+var _coach_motion: Tween
+var _result_scrim: ColorRect
+var _showcase: Tween
+var _pause_sheet: PanelContainer
+var _pause_actions: VBoxContainer
+var _pause_scrim: ColorRect
 var _settings: GestureSettings
 var _gesture_voice: AudioStreamPlayer3D
 var _last_display := ""
@@ -72,6 +85,7 @@ func _ready() -> void:
 	crane.process_mode = Node.PROCESS_MODE_PAUSABLE
 	wall.process_mode = Node.PROCESS_MODE_PAUSABLE
 	var spec := Catalog.SPECS[site]
+	$Site.add_child(STREET.instantiate())
 	if spec.scenery:
 		$Site.add_child(spec.scenery.instantiate())
 	$Camera.position += spec.camera_offset
@@ -82,50 +96,96 @@ func _ready() -> void:
 		var zone := spec.recovery_zone
 		Graybox.box($Site, Vector3(zone.get_center().x, 0.014, zone.get_center().y),
 			Vector3(zone.size.x, 0.025, zone.size.y), Color("#438e7e"))
-	_camera_offset = ($Camera.position - _camera_focus) * 0.83
+	_camera_offset = ($Camera.position - _camera_focus) * 0.77
 	_camera_gestures.place($Camera, _camera_focus, _camera_offset, 0.0)
 	_site_box(Vector3(0, -0.25, 0), Vector3(12, 0.5, 14), spec.ground)
 	for side: float in [-1.0, 1.0]:
-		_site_box(Vector3(side * 5.9, 0.17, 0), Vector3(0.2, 0.34, 14), Color("#e5b44b"))
-		_site_box(Vector3(0, 0.17, side * 6.9), Vector3(12, 0.34, 0.2), Color("#e5b44b"))
+		_site_box(Vector3(side * 5.9, 0.17, 0), Vector3(0.2, 0.34, 14), Color.TRANSPARENT)
+		_site_box(Vector3(0, 0.17, side * 6.9), Vector3(12, 0.34, 0.2), Color.TRANSPARENT)
 	var overlay := Control.new()
 	$HUD.add_child(overlay)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	$HUD.process_mode = Node.PROCESS_MODE_ALWAYS
 	_mobile = OS.has_feature("mobile")
+	_objectives = PanelContainer.new()
+	_objectives.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(_objectives)
+	_objectives.minimum_size_changed.connect(_fit_objectives, CONNECT_DEFERRED)
 	_header = VBoxContainer.new()
-	overlay.add_child(_header)
-	_readout = _label(_header, "", 40)
+	_header.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_header.add_theme_constant_override("separation", 7)
+	_objectives.add_child(_header)
+	_readout = _label(_header, "", 34)
+	_readout.add_theme_color_override("font_color", Color("#f2efe6"))
+	_readout.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_progress_bar = ProgressBar.new()
+	_progress_bar.show_percentage = false
+	_progress_bar.custom_minimum_size.y = 9
+	_progress_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_header.add_child(_progress_bar)
 	var instruction: String = spec.tutorial
 	if not _mobile:
 		instruction += "\nSpace swing   IJKL drive   A/D aim   Q/E height"
-	_hint = _label(_header, instruction, 28)
+	_hint = _label(_header, instruction, 23)
+	_hint.add_theme_color_override("font_color", Color("#d8dbd5"))
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_wallet = _label(_header, "", 25)
+	_wallet.hide()
 	_pause_notice = _label(_header, "", 25)
+	_pause_notice.add_theme_color_override("font_color", Color("#ffc278"))
 	_pause_notice.hide()
 	_pause = Button.new()
 	_pause.text = "Pause"
 	_pause.add_theme_font_size_override("font_size", 29)
 	overlay.add_child(_pause)
 	_pause.pressed.connect(func() -> void: _set_paused(not get_tree().paused))
+	_limits = _label(overlay, "", 26)
+	_limits.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_limits.add_theme_color_override("font_color", Color("#f2efe6"))
+	_limits.add_theme_color_override("font_outline_color", Color("#182129"))
+	_limits.add_theme_constant_override("outline_size", 8)
+	_coach = _label(overlay, "Swipe on the right to swing  ·  Drag the left to orbit  ·  Pinch to zoom", 24)
+	_coach.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_coach.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_coach.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_coach.add_theme_color_override("font_color", Color("#f2efe6"))
+	_coach.add_theme_color_override("font_outline_color", Color("#182129"))
+	_coach.add_theme_constant_override("outline_size", 8)
+	_coach.hide()
+	_pause_scrim = ColorRect.new()
+	_pause_scrim.color = Color("#121d2699")
+	overlay.add_child(_pause_scrim)
+	_pause_scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_pause_scrim.hide()
+	overlay.move_child(_pause, _pause_scrim.get_index() + 1)
+	_pause_sheet = PanelContainer.new()
+	overlay.add_child(_pause_sheet)
+	_pause_sheet.hide()
+	_pause_actions = VBoxContainer.new()
+	_pause_actions.add_theme_constant_override("separation", 10)
+	_pause_sheet.add_child(_pause_actions)
+	var pause_title := _label(_pause_actions, "Contract paused", 37)
+	pause_title.add_theme_color_override("font_color", Color("#eab83f"))
 	_reset = Button.new()
 	_reset.text = "Retry"
 	_reset.add_theme_font_size_override("font_size", 29)
-	overlay.add_child(_reset)
+	_pause_actions.add_child(_reset)
+	_reset.custom_minimum_size.y = 66
 	_reset.hide()
 	_reset.pressed.connect(_restart)
 	_next = Button.new()
-	_next.text = "Next site"
+	_next.text = "Next contract"
 	_next.add_theme_font_size_override("font_size", 29)
-	overlay.add_child(_next)
+	_pause_actions.add_child(_next)
+	_next.custom_minimum_size.y = 66
 	_next.hide()
 	_next.pressed.connect(_next_site)
 	_end = Button.new()
 	_end.text = "End attempt"
 	_end.add_theme_font_size_override("font_size", 29)
-	overlay.add_child(_end)
+	_pause_actions.add_child(_end)
+	_end.custom_minimum_size.y = 66
 	_end.hide()
 	_end.pressed.connect(_end_attempt)
 	_career_button = Button.new()
@@ -133,8 +193,15 @@ func _ready() -> void:
 	_career_button.add_theme_font_size_override("font_size", 29)
 	overlay.add_child(_career_button)
 	_career_button.pressed.connect(_open_board)
+	_result_scrim = ColorRect.new()
+	_result_scrim.color = Color("#121d26bf")
+	_result_scrim.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_child(_result_scrim)
+	_result_scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_result_scrim.hide()
 	_result = ContractResult.new()
 	overlay.add_child(_result)
+	overlay.move_child(_career_button, _result.get_index() + 1)
 	_result.primary_pressed.connect(_result_primary)
 	_result.secondary_pressed.connect(_result_secondary)
 	_result.celebration_finished.connect(_announce_unlocks)
@@ -149,6 +216,7 @@ func _ready() -> void:
 	_backdrop.hide()
 	_board = CareerBoard.new()
 	_board.preferences = _result.preferences
+	_board.return_to_home = brief_on_open
 	overlay.add_child(_board)
 	_board.closed.connect(_close_board)
 	_board.site_chosen.connect(_open_site)
@@ -178,7 +246,7 @@ func _ready() -> void:
 		get_tree().paused = true
 		_backdrop.show()
 		_board.show_career(_career)
-		_board.show_briefing(site)
+		_board.show_home(site)
 	else:
 		_begin_attempt()
 
@@ -188,6 +256,7 @@ func _record_swing() -> void:
 	var limit := Catalog.SPECS[site].swing_limit
 	if limit > 0 and _attempt.swings == limit:
 		crane.block_swing = true
+	_fade_coach()
 	_update_readout(wall.detached_count)
 
 
@@ -247,7 +316,7 @@ func _mount_gestures(overlay: Control) -> void:
 	_touch.camera_finished.connect(func() -> void: _trace_gesture("camera"))
 	_touch.reset_requested.connect(func(point: Vector2) -> void: _reset_camera.call_deferred(point))
 	_settings = GestureSettings.new()
-	overlay.add_child(_settings)
+	_pause_actions.add_child(_settings)
 	var sensitivity := _settings.values()
 	_touch.sensitivity = sensitivity.x
 	_camera_gestures.sensitivity = sensitivity.y
@@ -280,35 +349,43 @@ func _layout_hud() -> void:
 	start += margin
 	end -= margin
 	$Camera.keep_aspect = Camera3D.KEEP_WIDTH if portrait else Camera3D.KEEP_HEIGHT
-	_header.position = start + (Vector2(0, 105) if portrait else Vector2.ZERO)
-	_header.size.x = end.x - start.x - (235.0 if portrait else 385.0)
-	_place(_pause, Vector2(end.x - 152, start.y), Vector2(152, 88))
-	_place(_career_button, Vector2(end.x - 323, start.y), Vector2(152, 88))
-	var board_width := minf(1180.0, end.x - start.x)
+	$Camera.fov = 40.0 if portrait else 45.0
+	$Camera.v_offset = -0.65 if portrait else 0.0
+	_objective_width = minf(670.0 if portrait else 585.0, end.x - start.x - (136.0 if portrait else 320.0))
+	_objectives.position = start
+	_fit_objectives()
+	_place(_pause, Vector2(end.x - 116, start.y), Vector2(116, 73))
+	_place(_career_button, Vector2(end.x - 278, start.y), Vector2(146, 73))
+	_place(_limits, Vector2(end.x - 313, start.y + 83), Vector2(313, 68))
+	var coach_width := minf(920.0, end.x - start.x - (0.0 if portrait else 500.0))
+	_place(_coach, Vector2((start.x + end.x - coach_width) * 0.5, end.y - (324.0 if portrait else 115.0)),
+		Vector2(coach_width, 0))
+	var board_width := minf(1600.0, end.x - start.x)
 	if _board.is_briefing():
 		_place(_board, Vector2.ZERO, size)
 		_board.layout_briefing(Rect2(start, end - start), portrait)
 	else:
-		_place(_board, Vector2((start.x + end.x - board_width) * 0.5, start.y + 12),
-			Vector2(board_width, end.y - start.y - 24))
+		var board_size := Vector2(board_width, end.y - start.y - 24)
+		_place(_board, Vector2((start.x + end.x - board_width) * 0.5, start.y + 12), board_size)
+		_board.layout_catalog(board_size)
 	_place(_banner, Vector2((start.x + end.x - 670.0) * 0.5, start.y + (270.0 if portrait else 10.0)),
 		Vector2(670.0, 85.0))
 	_diagnostics.position = start + Vector2(0, 170)
-	_place(_reset, Vector2(end.x - 224, start.y + 104), Vector2(224, 81))
-	_place(_next, Vector2(end.x - 224, start.y + 197), Vector2(224, 81))
-	_place(_end, Vector2(end.x - 224, start.y + 290), Vector2(224, 81))
-	var result_width := minf(880.0, end.x - start.x)
-	_place(_result, Vector2((start.x + end.x - result_width) * 0.5, end.y - 393),
-		Vector2(result_width, 393.0))
+	var pause_width := minf(590.0, end.x - start.x)
+	_place(_pause_sheet, Vector2(end.x - pause_width, start.y + 96), Vector2(pause_width, 0))
+	_result.layout(Rect2(start, end - start), portrait)
 	if is_instance_valid(_touch):
 		_touch.layout(Rect2(start, end - start))
-		_settings.position = Vector2(end.x - 584, start.y + (386 if portrait else 104))
 		_trace_gesture("layout", {"safe": str(safe), "viewport": str(size)})
 
 
 func _place(control: Control, point: Vector2, dimensions: Vector2) -> void:
 	control.position = point
 	control.size = dimensions
+
+
+func _fit_objectives() -> void:
+	_objectives.size = Vector2(_objective_width, 0)
 
 
 func _swipe_swing(strength: float, sideways: float) -> void:
@@ -411,7 +488,7 @@ func _close_board() -> void:
 		_board.display_contracts()
 		return
 	if brief_on_open and _attempt.state == ContractAttempt.State.READY:
-		_board.show_career(_career)
+		_board.show_home(site)
 		return
 	_board.hide()
 	_backdrop.hide()
@@ -479,8 +556,13 @@ func _set_paused(value: bool) -> void:
 	_pause.text = "Resume" if value else "Pause"
 	var can_abandon := value and _attempt.state == ContractAttempt.State.ACTIVE
 	_pause.visible = not _board.visible
-	_career_button.visible = not _board.visible
+	_career_button.visible = value and not _board.visible
+	_limits.visible = not value and not _board.visible
+	if value:
+		_fade_coach()
 	can_abandon = can_abandon and not _board.visible
+	_pause_scrim.visible = can_abandon
+	_pause_sheet.visible = can_abandon
 	_reset.visible = can_abandon
 	_next.visible = can_abandon
 	_end.visible = can_abandon
@@ -518,10 +600,26 @@ func _begin_attempt() -> void:
 		_result.present("Career unavailable", _career.error, "Retry save")
 		return
 	var xp := int(_career.career().xp)
-	crane.hoist_rate = 1.65 if xp >= CareerProgress.HOIST_XP else 1.2
-	if xp >= CareerProgress.PAINT_XP:
+	crane.hoist_rate = 1.65 if xp >= CareerProgress.HOIST_XP and _result.preferences.precision_hoist else 1.2
+	if xp >= CareerProgress.PAINT_XP and _result.preferences.foundry_gold:
 		crane.apply_foundry_finish()
 	_result.hide()
+	_result_scrim.hide()
+	if _mobile and _career.best(Catalog.SPECS[site].id) == 0:
+		_coach.modulate.a = 1.0
+		_coach.show()
+		create_tween().tween_callback(_fade_coach).set_delay(11.0)
+
+
+func _fade_coach() -> void:
+	if not _coach.visible or (_coach_motion and _coach_motion.is_running()):
+		return
+	if _result.preferences.reduced:
+		_coach.hide()
+		return
+	_coach_motion = create_tween()
+	_coach_motion.tween_property(_coach, "modulate:a", 0.0, 0.35)
+	_coach_motion.tween_callback(_coach.hide)
 
 
 func _update_wallet() -> void:
@@ -532,7 +630,12 @@ func _update_wallet() -> void:
 
 func _set_controls_visible(value: bool) -> void:
 	_pause.visible = value
-	_career_button.visible = value
+	_career_button.hide()
+	_objectives.visible = value
+	_limits.visible = value
+	if not value:
+		_pause_scrim.hide()
+		_pause_sheet.hide()
 	if is_instance_valid(_touch):
 		_touch.visible = value
 		_touch.set_process_input(value)
@@ -546,6 +649,8 @@ func _end_attempt() -> void:
 
 
 func _show_result() -> void:
+	if OS.is_debug_build():
+		_metrics.finish(Catalog.SPECS[site].title.to_upper(), wall)
 	_clear_controls()
 	crane.set_physics_process(false)
 	_set_controls_visible(false)
@@ -553,9 +658,12 @@ func _show_result() -> void:
 	_next.hide()
 	_end.hide()
 	_pause_notice.hide()
+	_coach.hide()
 	get_tree().paused = true
+	_result_scrim.show()
 	_update_readout(wall.detached_count)
 
+	var previous_rank := CareerProgress.rank(int(_career.career().xp))
 	var payment := _career.settle(_attempt.id, Catalog.SPECS[site].id, _attempt.stars,
 		{"progress": _attempt.progress, "swings": _attempt.swings, "cascade": wall.peak_cascade})
 	var status := int(payment.status)
@@ -577,15 +685,26 @@ func _show_result() -> void:
 	var receipt: Dictionary = payment.receipt
 	if _attempt.outcome == ContractAttempt.Outcome.CLEARED:
 		_result.set_award(_attempt.stars, int(receipt.earned), int(receipt.get("xp", 0)))
-		var mark := "Mastery earned" if _attempt.precision else "Mastery missed"
-		if receipt.improved:
-			mark += " · New best"
-		var details := "%d%% demolished   /   %d of %d par swings   /   %s" % [
-			_attempt.progress, _attempt.swings, Catalog.SPECS[site].par, mark]
+		var spec := Catalog.SPECS[site]
+		var details := "%s  ·  %d%% demolished  ·  %s" % [spec.title, _attempt.progress, _swing_count(_attempt.swings)]
+		_result.set_evaluation([spec.primary, spec.efficiency, spec.mastery_label],
+			[true, _attempt.efficiency_met, _attempt.precision], bool(receipt.improved))
 		if status == ContractSave.Status.APPLIED:
-			_unannounced = receipt
+			_unannounced = receipt.duplicate()
+			var new_rank := CareerProgress.rank(int(_career.career().xp))
+			if new_rank != previous_rank:
+				_unannounced["rank"] = new_rank
 		_result.present("Contract complete", details,
 			"Next contract" if Catalog.next(site) != 0 else "First contract", "Replay", true)
+		if not _result.preferences.reduced and not _showcase:
+			var from := $Camera.position as Vector3
+			var focus := _camera_focus
+			_showcase = create_tween().set_parallel(true)
+			_showcase.tween_method(func(part: float) -> void:
+				$Camera.position = focus + (from - focus).rotated(Vector3.UP, 0.18 * part) * lerpf(1.0, 0.91, part)
+				$Camera.look_at(focus), 0.0, 1.0, 0.78).set_trans(Tween.TRANS_SINE)
+			_result_scrim.modulate.a = 0.0
+			_showcase.tween_property(_result_scrim, "modulate:a", 1.0, 0.55)
 	else:
 		var outcome := "Collapse incomplete"
 		if _attempt.outcome == ContractAttempt.Outcome.ABORTED:
@@ -602,6 +721,7 @@ func _announce_unlocks() -> void:
 	_unannounced = {}
 	var medals: Array = receipt.get("medals", [])
 	var gear: Array = receipt.get("equipment", [])
+	var rank: String = receipt.get("rank", "")
 	if not medals.is_empty():
 		for medal: Dictionary in CareerProgress.MEDALS:
 			if medal.id == medals.back():
@@ -610,6 +730,12 @@ func _announce_unlocks() -> void:
 					detail += "  +%d in Trophy Room" % (medals.size() - 1)
 				_banner.announce("Achievement unlocked", detail, 10, CareerBoard.ART[medal.tier])
 				break
+				if not rank.is_empty():
+					create_tween().tween_callback(func() -> void:
+						if _result.visible:
+							_banner.announce("Rank promoted", rank, 11)).set_delay(3.5)
+	elif not rank.is_empty():
+		_banner.announce("Rank promoted", rank, 11)
 	elif not gear.is_empty():
 		_banner.announce("Equipment unlocked", String(gear[0]), 9)
 
@@ -632,8 +758,8 @@ func _result_secondary() -> void:
 		_next_site()
 
 
-func _update_readout(detached: int) -> void:
-	_readout.text = "%s   %d / %d" % [Catalog.SPECS[site].title.to_upper(), detached, wall.piece_count()]
+func _update_readout(_detached: int) -> void:
+	_readout.text = Catalog.SPECS[site].title
 	if _attempt.update_progress(wall.detached_weight, wall.total_weight, wall.recovered, wall.clearance_ready):
 		_clear_controls()
 		crane.set_physics_process(false)
@@ -642,12 +768,20 @@ func _update_readout(detached: int) -> void:
 			_touch.set_process_input(false)
 	var spec := Catalog.SPECS[site]
 	var percent := ContractRules.percent(wall.detached_weight, wall.total_weight)
+	if _progress_motion:
+		_progress_motion.kill()
+	if _result.preferences.reduced:
+		_progress_bar.value = percent
+	else:
+		_progress_motion = create_tween()
+		_progress_motion.tween_property(_progress_bar, "value", float(percent), 0.24).set_trans(Tween.TRANS_CUBIC)
 	var objective := "Waiting for debris to settle…" if _attempt.state == ContractAttempt.State.RESOLVING \
 		else "%d%% / %d%% required" % [percent, Catalog.SPECS[site].target_percent]
-	if spec.swing_limit > 0 and _attempt.state == ContractAttempt.State.ACTIVE:
-		objective += " · %d swings left" % maxi(0, spec.swing_limit - _attempt.swings)
-	if spec.time_limit > 0.0 and _attempt.state == ContractAttempt.State.ACTIVE:
-		objective += " · %ds left" % ceili(maxf(0.0, spec.time_limit - _attempt.elapsed))
+	_limits.text = ""
+	if spec.swing_limit > 0:
+		_limits.text = "%s left" % _swing_count(maxi(0, spec.swing_limit - _attempt.swings))
+	elif spec.time_limit > 0.0:
+		_limits.text = "%ds left" % ceili(maxf(0.0, spec.time_limit - _attempt.elapsed))
 	if spec.clearance_zone.has_area() and wall.detached_weight == wall.total_weight and not wall.clearance_ready:
 		objective = "Clear settled rubble from the marked lane"
 	if not spec.salvage_piece.is_empty() and not wall.recovered:
@@ -658,13 +792,18 @@ func _update_readout(detached: int) -> void:
 	_hint.text = "%s\n%s" % [objective, hint]
 
 
+func _swing_count(count: int) -> String:
+	return "%d %s" % [count, "swing" if count == 1 else "swings"]
+
+
 func _site_box(at: Vector3, dimensions: Vector3, color: Color) -> void:
 	var body := StaticBody3D.new()
 	body.position = at
 	body.collision_layer = Graybox.SITE
 	body.collision_mask = 0
 	Graybox.collider(body, dimensions)
-	Graybox.box(body, Vector3.ZERO, dimensions, color)
+	if color.a > 0.0:
+		Graybox.box(body, Vector3.ZERO, dimensions, color)
 	$Site.add_child(body)
 
 

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/contract_spec.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/factory_gatehouse.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+scenery = ExtResource("2")
+id = "factory_gatehouse"
+title = "Factory Gatehouse"
+district = "Industrial"
+category = 1
+scene_path = "res://scenes/contracts/factory_gatehouse.tscn"
+primary = "Remove the obsolete gate frame and overhead sign."
+efficiency = "Complete the demolition in two swings or fewer."
+mastery_label = "Hit only the amber hinge pedestal and preserve the teal security cabinet."
+tutorial = "Locate the amber hinge pedestal inside the gate. One full release drops the frame into the yard."
+hud_hint = "Strike the hinge pedestal. Protect the teal cabinet."
+required_hits = Array[StringName](["HingePedestal"])
+require_preservation = true
+protected_objects = [{"id": "SecurityCabinet", "position": Vector3(2.74, 0.63, 0.02), "size": Vector3(0.66, 1.26, 0.58), "tint": "#4f9d97"}]
+ground = Color(0.25, 0.29, 0.29, 1)
+camera_focus = Vector3(0, 1.82, 0.56)
+camera_offset = Vector3(0, 0.29, 0.67)
+pieces = Array[Dictionary]([
+{"id": "HingePedestal", "position": Vector3(0.38, 0.72, -1.15), "size": Vector3(0.98, 1.44, 0.68), "tint": "#bf8751", "weight": 8, "supports": [], "resistance": 3.15, "surface": "stone", "roll": 0},
+{"id": "HingeBracket", "position": Vector3(0.42, 1.57, -1.55), "size": Vector3(0.51, 0.24, 0.68), "tint": "#54717c", "weight": 4, "supports": ["HingePedestal"], "resistance": 2.5, "surface": "steel", "roll": 0},
+{"id": "GateLeaf", "position": Vector3(-0.63, 1.17, -1.72), "size": Vector3(1.49, 1.21, 0.3), "tint": "#627e83", "weight": 5, "supports": ["HingeBracket"], "resistance": 2.5, "surface": "steel", "roll": 0},
+{"id": "GateLintel", "position": Vector3(0.04, 1.94, -1.66), "size": Vector3(2.67, 0.23, 0.37), "tint": "#9a8261", "weight": 5, "supports": ["HingeBracket"], "resistance": 2.6, "surface": "stone", "roll": 0},
+{"id": "WestBrace", "position": Vector3(-1.16, 2.24, -1.98), "size": Vector3(0.25, 0.56, 0.43), "tint": "#9b6b47", "weight": 3, "supports": ["GateLintel"], "resistance": 2.6, "surface": "steel", "roll": 0},
+{"id": "EastBrace", "position": Vector3(1.24, 2.24, -1.98), "size": Vector3(0.25, 0.56, 0.43), "tint": "#9b6b47", "weight": 3, "supports": ["GateLintel"], "resistance": 2.6, "surface": "steel", "roll": 0},
+{"id": "YardSign", "position": Vector3(0.04, 2.61, -2.01), "size": Vector3(2.77, 0.28, 0.27), "tint": "#b0a18b", "weight": 4, "supports": ["WestBrace","EastBrace"], "resistance": 2.6, "surface": "steel", "roll": 0},
+])

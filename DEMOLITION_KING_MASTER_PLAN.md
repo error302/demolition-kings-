@@ -3,14 +3,14 @@
 
 **Studio:** Nurheli Solutions / Nurheli Game Studio (working studio label)
 **Project:** Demolition King
-**Document version:** 1.1 — 11 December 2026
+**Document version:** 1.2 — 11 December 2026
 **Status:** Canonical design and implementation specification. See STATUS.md for verified gates.
 **Target:** Android, Google Play first
 **Engine:** Godot 4.x, GDScript, Blender
 **Delivery model:** Offline-first, free-to-play, optional advertising and optional direct purchases
 **Relationship to other projects:** Independent of Turbo World, Untangle Master and Bridge Genius.
 
-The owner supplied a [gameplay and audio brief](docs/GAMEPLAY_DIRECTION.md) on 11 December 2026. Its gesture, feedback, audio and accessibility requirements govern the vertical slice. The owner subsequently requested both portrait and landscape with a persistent player preference.
+The owner supplied a [gameplay and audio brief](docs/GAMEPLAY_DIRECTION.md) on 11 December 2026. The commercial visual pass makes sensor landscape the fresh-profile default. Portrait, Landscape and Follow device remain persistent player choices. Existing saved choices take precedence.
 
 ---
 
@@ -110,19 +110,19 @@ Avoid forced account setup, splash advertising, long cinematics, obligatory shop
 
 ### 2.3 Screen orientation and camera
 
-**Gameplay orientation:** follow the device by default. Players can choose Portrait or Landscape in Career settings. Render the orbitable site full-screen. Fit the briefing copy against the bottom of portrait and the lower right of landscape. Keep the machine and target in frame in either layout. Rotation must preserve the current attempt and cancel incomplete gestures. Validate both orientations, safe areas, touch zones and relaunch on a physical phone.
+**Gameplay orientation:** sensor landscape by default for fresh profiles, with both landscape directions. Settings offers Portrait, Landscape, Reverse landscape and Follow device. Reverse landscape addresses devices with system rotation locked while keeping the system preference intact. Existing choices survive upgrades. Render the orbitable site full-screen. Fit briefing copy against the bottom in portrait and the lower right in landscape. Keep the machine and target in frame in either layout. Rotation preserves the current attempt and cancels incomplete gestures. Verify physical safe areas on both sides of the handset.
 
-Camera: perspective, initial 40–50° vertical FOV, approximately 35–50° downward view; keep whole contract target in frame, widen based on site bounds. Fixed authored orbit during normal control, with a gentle pan/follow to the active tool. A single finger in the site area orbits the camera, and two camera fingers pinch to zoom. Double-tap that area to reset. Crane gestures keep their own fingers and never change the view. Impact shake should be brief and modest; disable via settings. Use smooth spring interpolation, clamp zoom, avoid clipping the ground or passing through large objects. No excessive motion blur.
+Camera: perspective, initial 40–50° FOV with a downward view and the whole contract target in frame. Use a gentle follow to the active tool. One finger on the left side orbits, and two fingers over the open site pinch to zoom. Double-tap the camera area to reset. Keep joystick and hoist fingers independent. Use smooth interpolation and clamped zoom. Reduce motion when the player selects that preference.
 
 ### 2.4 Common touch input
 
 The mobile crane uses three separate controls. Input is captured by the control where each touch starts.
 
 - Bottom left: a floating joystick moves the crane while held and stops on release. Axes follow the site so camera orbit cannot change a precise repositioning path.
-- Bottom right: pull the swing control to build power and release to swing. A lateral pull adjusts aim. An adjacent vertical hoist moves the ball height independently.
+- Right side of the site: drag directly and release to swing. Lateral bias adjusts aim. A compact vertical hoist moves the ball height independently.
 - Show a power arc and pull direction before release. Any future trajectory guide should stop at occluding geometry and indicate its accuracy.
 - Top right: pause. Bottom center: contextual reset/recover if machine becomes stuck; confirmation only if it would forfeit the attempt.
-- Touch capture: each action owns its initiating finger ID until release/cancel. Additional fingers must not cancel or hijack the active control. No camera gesture when an active tool thumb is using the same touch.
+- Touch capture: joystick and hoist retain their initiating finger IDs. Two fingers over the open world claim a camera gesture and cancel any provisional swing before release. Locks last until the associated fingers lift or cancel.
 - On focus loss, release held inputs, clear stale drag states, prevent stuck acceleration or automatic tool swings.
 - Desktop development mapping: WASD/arrow keys for movement/slew; Q/E or R/F for tool height; Space for tool use; Esc pause; mouse for camera where enabled. Controller support is optional after mobile launch, unlike the separate Turbo World project.
 
@@ -256,9 +256,11 @@ Resume primary, Restart, Settings, Exit to Yard. If exit forfeits unfinished rew
 
 ### 4.6 Results
 
-Hero collapse snapshot or settled scene plus a compact sheet. Show success/failure, stars (1/2/3), target %, constraint outcome, earned coins, best-score improvement, optional clearly labeled ad bonus, Next and Replay (on failure Retry primary). Count-up animation can skip on tap; don't delay navigation for long animations. On optional reward grant, update balance exactly once and hide offer. If ad unavailable, next/replay remains available. No confusing duplicate coin display or ad button styled as required Continue.
+A short camera move showcases the settled demolition behind a darkened backdrop. Fit the result sheet to its objective rows, with the world exposed on the left in landscape. Show each objective and its outcome, earned stars, actual progress and swings, paid coins and XP, and personal-best recognition. Make Next and Replay available throughout and provide a visible skip action. Use Retry as the primary action for failure. Any later optional reward remains separate from the committed payout.
 
-The award sequence starts after the offline receipt is committed. Show three beveled star slots and reveal earned stars in order using short, staggered Godot Tweens, ascending original notes and a small reusable gold particle emitter. Finish with coin and XP count-up. Keep Next and Replay available throughout. Reduced motion displays totals immediately. Vibration and audio are independently optional. A reusable medal banner uses AnimationPlayer for a restrained light sweep and a distinct unlock cue. Priority and deduplication keep chain reactions, combos, perfect hits and large collapses readable. Feedback comes from actual scored contacts and released sections.
+The award sequence starts after the offline receipt is committed. Show three beveled star slots and reveal earned stars in order using staggered Godot Tweens, ascending original notes, optional haptics and a small reusable gold particle emitter. Finish with coin and XP count-up. Reduced motion displays totals immediately. A reusable medal banner uses AnimationPlayer for a restrained light sweep, with rank promotion feedback driven by the before and after career rank. Priority keeps chain reactions, combos, perfect hits and collapses readable. Feedback comes from actual scored contacts and released sections.
+
+Apply the centralized industrial UI theme across the home screen, contract board, briefing, garage, career, Trophy Room, pause, settings and results. Use `#EAB83F`, `#182129`, `#F2EFE6`, `#E97625` and `#65C993` for priority, surfaces, text, impact and success. Keep the active HUD compact with the objective and animated destruction progress on the left, relevant restrictions and Pause on the right. Show career and balance inside progression views.
 
 ### Trophy Room and contract board
 
@@ -414,12 +416,15 @@ Jobs 14–22 complete the Commercial run with the base crawler crane.
 | 20 | Narrow Service Lane | Site clearance | Clear two barricades from a confined delivery approach while preserving the service cabinet and striped access |
 | 21 | Split-Level Store | Precision | Remove the lower loading pier, then reposition and raise the ball for the upper gallery hanger |
 | 22 | Deadline Depot | Timed job | Release the twin freight spans before the 26-second deadline. A single strike within eight active seconds earns mastery |
+| 23 | Factory Gatehouse | Precision | Drop the obsolete gate frame from the amber hinge pedestal. Preserve the security cabinet. |
+| 24 | Sorting Yard | Salvage | Tip the sorting bin off its timber stand and recover it intact in the marked bay. |
+| 25 | Machinery Annex | Chain reaction | Release the low pier and raised bracket to drop eight connected modules. Protect the motor cabinet. |
 
-Jobs 23–30 remain the authoring backlog. Advance the campaign with ordinary clears. Keep replay and mastery independent of premium purchases and advertising. Each district introduces a mechanism in a short, readable job before combining it with established rules.
+Jobs 26–30 remain the authoring backlog. Advance the campaign with ordinary clears. Keep replay and mastery independent of premium purchases and advertising. Each district introduces a mechanism in a short, readable job before combining it with established rules.
 
 | District | Remaining authored contract slots | Building and objective progression |
 |---|---|---|
-| Industrial | 23 Factory Gatehouse, 24 Sorting Yard, 25 Machinery Annex, 26 Twin Towers, 27 Workshop Strip, 28 Clear Access, 29 Final Shift, 30 King's Contract | Factories, towers and clearance. Combine material resistance, structural chains, protected equipment and different machinery only after the individual mechanics pass. |
+| Industrial | 26 Twin Towers, 27 Workshop Strip, 28 Clear Access, 29 Final Shift, 30 King's Contract | Factories, towers and clearance. Combine material resistance, structural chains, protected equipment and different machinery only after the individual mechanics pass. |
 
 ### 6.4 Authoring tools and validation
 

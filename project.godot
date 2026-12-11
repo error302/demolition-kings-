@@ -2,8 +2,11 @@ config_version=5
 
 [application]
 config/name="Demolition King"
-config/version="0.13.0"
+config/version="0.14.0"
 config/icon="res://assets/branding/launcher-safe.png"
+boot_splash/image="res://assets/branding/launcher-safe.png"
+boot_splash/bg_color=Color(0.094, 0.129, 0.161, 1)
+boot_splash/fullsize=false
 run/main_scene="res://scenes/contracts/dispatch.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/quit_on_go_back=false
@@ -15,7 +18,10 @@ window/size/window_width_override=1152
 window/size/window_height_override=648
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-window/handheld/orientation=6
+window/handheld/orientation=4
+
+[gui]
+theme/custom="res://assets/ui/industrial_theme.tres"
 
 [input]
 slew_left={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":65),Object(InputEventKey,"physical_keycode":4194319),Object(InputEventJoypadMotion,"axis":2,"axis_value":-1.0)]}

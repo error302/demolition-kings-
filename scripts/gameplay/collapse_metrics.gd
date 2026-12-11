@@ -35,6 +35,14 @@ func sample(site_name: String, wall) -> void:
 	_pairs_peak = maxi(_pairs_peak, int(Performance.get_monitor(Performance.PHYSICS_3D_COLLISION_PAIRS)))
 	if now - _started < WINDOW_USEC:
 		return
+	finish(site_name, wall)
+
+
+func finish(site_name: String, wall) -> void:
+	if _started == 0 or _samples.is_empty():
+		discard()
+		return
+	var now := Time.get_ticks_usec()
 	_samples.sort()
 	var result := {
 		"site": site_name, "sample_count": _samples.size(), "window_ms": (now - _started) / 1000.0,
