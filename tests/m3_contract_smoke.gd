@@ -9,6 +9,7 @@ const FIRST := "first_swing"
 const BRIDGE := "loading_bay"
 
 var _failures := 0
+var _checks := 0
 
 
 func _initialize() -> void:
@@ -16,6 +17,10 @@ func _initialize() -> void:
 	_check_constraints()
 	_check_save()
 	_check_all_medals()
+	if _failures == 0:
+		print("TEST PASS m3_contract_smoke checks=%d failures=0" % _checks)
+	else:
+		print("TEST FAIL m3_contract_smoke checks=%d failures=%d" % [_checks, _failures])
 	quit(0 if _failures == 0 else 1)
 
 
@@ -181,6 +186,7 @@ func _revision(path: String) -> int:
 
 
 func _check(condition: bool, message: String) -> void:
+	_checks += 1
 	if condition:
 		print("PASS  ", message)
 	else:

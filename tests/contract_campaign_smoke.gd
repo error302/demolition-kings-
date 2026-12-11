@@ -4,6 +4,7 @@ const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
 const Attempt := preload("res://scripts/gameplay/contract_attempt.gd")
 const Save := preload("res://scripts/gameplay/contract_save.gd")
 var failed := 0
+var three_star := 0
 var landings: Dictionary[StringName, int] = {}
 var _save_path := ""
 
@@ -66,6 +67,8 @@ func _run() -> void:
 			var salvage := site.wall.get_node_or_null(NodePath(spec.salvage_piece)) as RigidBody3D
 			if salvage:
 				print("Crate final position ", salvage.position, " | recovered ", site.wall.recovered)
+		if attempt.stars == 3:
+			three_star += 1
 		if attempt.state != Attempt.State.RESULTS or attempt.stars != 3 or not site._result_saved:
 			push_error("Three-star baseline solution failed: " + spec.title)
 			failed += 1
@@ -77,6 +80,10 @@ func _run() -> void:
 		push_error("The campaign must report consequential contacts for each authored surface")
 		failed += 1
 	Save.remove_files(_save_path)
+	if failed == 0:
+		print("TEST PASS contract_campaign_smoke checks=%d failures=0 contracts=%d three_star=%d" % [Catalog.ORDER.size(), Catalog.ORDER.size(), three_star])
+	else:
+		print("TEST FAIL contract_campaign_smoke checks=%d failures=%d contracts=%d three_star=%d" % [Catalog.ORDER.size(), failed, Catalog.ORDER.size(), three_star])
 	quit(0 if failed == 0 else 1)
 
 

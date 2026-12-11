@@ -4,6 +4,7 @@ const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
 const Attempt := preload("res://scripts/gameplay/contract_attempt.gd")
 const Save := preload("res://scripts/gameplay/contract_save.gd")
 var failures := 0
+var _checks := 0
 var _save_path := ""
 
 
@@ -40,10 +41,15 @@ func _run() -> void:
 	unload_current_scene()
 	await process_frame
 	Save.remove_files(_save_path)
+	if failures == 0:
+		print("TEST PASS contract_field_failures_smoke checks=%d failures=0" % _checks)
+	else:
+		print("TEST FAIL contract_field_failures_smoke checks=%d failures=%d" % [_checks, failures])
 	quit(1 if failures > 0 else 0)
 
 
 func _check(value: bool, description: String) -> void:
+	_checks += 1
 	if value:
 		print("PASS ", description)
 	else:

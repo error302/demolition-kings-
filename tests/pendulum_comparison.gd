@@ -23,6 +23,10 @@ func _run() -> void:
 		await _trial(false, trial + 1)
 		await _trial(true, trial + 1)
 	Save.remove_files(_save_path)
+	if _failures == 0:
+		print("TEST PASS pendulum_comparison checks=%d failures=0" % (TRIALS * 2))
+	else:
+		print("TEST FAIL pendulum_comparison checks=%d failures=%d" % [TRIALS * 2, _failures])
 	quit(0 if _failures == 0 else 1)
 
 

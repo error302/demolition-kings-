@@ -5,6 +5,7 @@ const Spec := preload("res://scripts/gameplay/contract_spec.gd")
 const Graph := preload("res://scripts/destruction/structure_graph.gd")
 
 var errors := 0
+var _checks := 0
 
 
 func _initialize() -> void:
@@ -54,6 +55,15 @@ func _initialize() -> void:
 		if spec.clearance_zone.has_area():
 			_check(spec.category == Spec.Category.CLEARANCE and spec.target_percent == 100,
 				spec, "physical clearance requires every target to detach")
+		_check(spec.loose_rubble.size() <= 12, spec, "loose rubble stays within the body budget")
+		for item in spec.loose_rubble:
+			var rubble_size: Vector3 = item.size
+			var rubble_rect := Rect2(Vector2(item.position.x, item.position.z) - Vector2(rubble_size.x, rubble_size.z) * 0.5,
+				Vector2(rubble_size.x, rubble_size.z))
+			_check(item.position.is_finite() and item.size.x >= 0.1 and item.size.y >= 0.1
+				and item.size.z >= 0.1, spec, "loose rubble placement is valid")
+			_check(not spec.clearance_zone.has_area() or not rubble_rect.intersects(spec.clearance_zone),
+				spec, "loose rubble starts outside the clearance zone")
 		if spec.category == Spec.Category.SALVAGE:
 			_check(pieces.has(String(spec.salvage_piece)) and spec.recovery_zone.has_area(), spec, "authored salvage and recovery zone")
 		if spec.category == Spec.Category.TIMED:
@@ -69,6 +79,10 @@ func _initialize() -> void:
 			errors += 1
 			push_error("Contract order is not a permutation")
 		order[index] = true
+	if errors == 0 and order.size() == Catalog.SPECS.size():
+		print("TEST PASS validate_contract_content checks=%d failures=0 contracts=%d" % [_checks, Catalog.SPECS.size()])
+	else:
+		print("TEST FAIL validate_contract_content checks=%d failures=%d contracts=%d" % [_checks, errors, Catalog.SPECS.size()])
 	quit(0 if errors == 0 and order.size() == Catalog.SPECS.size() else 1)
 
 
@@ -84,6 +98,7 @@ func _is_visual_skin(scene: PackedScene) -> bool:
 
 
 func _check(valid: bool, spec: Spec, assertion: String) -> void:
+	_checks += 1
 	if not valid:
 		errors += 1
 		push_error("%s: %s" % [spec.id, assertion])

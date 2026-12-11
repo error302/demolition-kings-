@@ -356,3 +356,13 @@ The extra swings produced no new direct hit, so the ball never reached the rubbl
 - Parallel check: First Swing and the M2 sites fixture ran at the same time. Both exited 0 and no `user://test-...` files remained afterwards.
 
 This change only affects test fixtures. The real game still writes to `user://career`.
+
+## Standard test run
+
+Run `tests/run_standard_tests.ps1` from the project root. It runs all 14 fixtures headless, each in its own process, and does not stop at the first failure. The briefing layout check runs for all 30 contracts at 1170x540 and 540x1170 (`framing_capture -- --all-sites`), and the portrait fixture runs with `--finale`. After the Godot tests it runs `tests/check_loop_seams.py`, which checks each sound loop for a click or silence at the seam. Logs are in `build/standard-tests/`.
+
+Each fixture prints one exact verdict line, `TEST PASS <fixture> checks=<n> failures=0`, and the runner passes a test only on exit 0 plus that line. Campaign also prints `contracts=<n> three_star=<n>` and framing prints `sites=<n>/<total>`; the runner checks those counts match. On failure the runner prints the last 20 lines of the test log. Each test has a time limit (`-TestTimeoutSeconds`, default 600); a hanging test is killed and counts as a failure, so it cannot block the run. Up to 3 tests run at the same time (`-Jobs`); each fixture uses its own save file. Set `-Jobs 1` to run one at a time.
+
+The runner also fails if a `.gd` test file in `tests/` is not in its list, so a new test cannot be forgotten. The run exits 1 if any fixture or the seam check fails.
+
+The standard run is headless only and draws no picture. For the windowed PNG path, run the slow check by hand: `tests/run_slow_capture.ps1`. It draws one briefing at 1170x540 in a real window and passes only if the PNG is written.

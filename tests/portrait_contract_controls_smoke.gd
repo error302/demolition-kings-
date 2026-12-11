@@ -6,6 +6,7 @@ const Attempt := preload("res://scripts/gameplay/contract_attempt.gd")
 const Save := preload("res://scripts/gameplay/contract_save.gd")
 
 var _failures := 0
+var _checks := 0
 var _save_path := ""
 
 
@@ -94,6 +95,10 @@ func _run() -> void:
 	unload_current_scene()
 	await create_timer(0.75).timeout
 	Save.remove_files(_save_path)
+	if _failures == 0:
+		print("TEST PASS portrait_contract_controls_smoke checks=%d failures=0" % _checks)
+	else:
+		print("TEST FAIL portrait_contract_controls_smoke checks=%d failures=%d" % [_checks, _failures])
 	quit(0 if _failures == 0 else 1)
 
 
@@ -118,6 +123,7 @@ func _ticks(count: int) -> void:
 
 
 func _check(ok: bool, description: String) -> void:
+	_checks += 1
 	if ok:
 		print("PASS ", description)
 	else:

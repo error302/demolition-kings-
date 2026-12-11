@@ -7,6 +7,7 @@ const BRIDGE := preload("res://scenes/contracts/loading_bay.tscn")
 const TOWER := preload("res://scenes/contracts/stack_yard.tscn")
 const Save := preload("res://scripts/gameplay/contract_save.gd")
 var _failures := 0
+var _checks := 0
 var _save_path := ""
 
 
@@ -56,6 +57,10 @@ func _run() -> void:
 	_check(fresh.piece_count() == 37 and fresh.detached_count == 0 and fresh.debris.peak == 0
 		and fresh.pending_count() == 0, "Tower restart clears pieces, queues, and counters")
 	Save.remove_files(_save_path)
+	if _failures == 0:
+		print("TEST PASS m2_sites_smoke checks=%d failures=0" % _checks)
+	else:
+		print("TEST FAIL m2_sites_smoke checks=%d failures=%d" % [_checks, _failures])
 	quit(0 if _failures == 0 else 1)
 
 
@@ -70,6 +75,7 @@ func _ticks(count: int) -> void:
 
 
 func _check(ok: bool, message: String, print_pass := true) -> void:
+	_checks += 1
 	if not ok:
 		_failures += 1
 		push_error(message)

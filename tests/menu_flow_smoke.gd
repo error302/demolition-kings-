@@ -105,5 +105,9 @@ func _report() -> void:
 		print("MENU FLOW SMOKE FAIL · %d checks · %d failed" % [_checks, _fails.size()])
 		for failure in _fails:
 			print("  - " + failure)
+	if _fails.is_empty():
+		print("TEST PASS menu_flow_smoke checks=%d failures=0" % _checks)
+	else:
+		print("TEST FAIL menu_flow_smoke checks=%d failures=%d" % [_checks, _fails.size()])
 	Save.remove_files(_save_path)
 	quit(0 if _fails.is_empty() else 1)

@@ -56,6 +56,8 @@ func present(spec: Spec) -> void:
 		_world.add_child(spec.scenery.instantiate())
 	Graybox.mark_restricted(_world, spec.restricted, Crane.BASE.z)
 	Graybox.mark_clearance(_world, spec.clearance_zone)
+	for item in spec.loose_rubble:
+		Graybox.box(_world, item.position, item.size, Color(item.tint))
 	if spec.recovery_zone.has_area():
 		var zone := spec.recovery_zone
 		Graybox.box(_world, Vector3(zone.get_center().x, 0.015, zone.get_center().y),

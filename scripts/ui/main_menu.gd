@@ -9,6 +9,7 @@ const Save := preload("res://scripts/gameplay/contract_save.gd")
 const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
 const Progress := preload("res://scripts/gameplay/career_progress.gd")
 const Preferences := preload("res://scripts/ui/reward_preferences.gd")
+const SoundLibrary := preload("res://scripts/gameplay/sound_library.gd")
 const BRAND := preload("res://assets/branding/demolition-king-logo.png")
 
 const HUB := {
@@ -37,6 +38,7 @@ var _busy := false
 var _portrait := false
 var _safe := Rect2()
 var _last_size := Vector2.ZERO
+var _sounds: SoundLibrary
 
 
 func _ready() -> void:
@@ -46,6 +48,9 @@ func _ready() -> void:
 	add_child(_world)
 	_save.open()
 	_preferences.load_settings()
+	_sounds = SoundLibrary.new()
+	add_child(_sounds)
+	_sounds.play_loop("music", "lib_loop_music_menu.wav", &"Music", -16.0)
 	_build_ui()
 	_refresh()
 	_layout()
@@ -158,7 +163,9 @@ func _action(title: String, action: Callable, primary := false) -> Button:
 	if primary:
 		button.theme_type_variation = &"PrimaryButton"
 	_stack.add_child(button)
-	button.pressed.connect(action)
+	button.pressed.connect(func() -> void:
+		_sounds.play_ui("ui_confirm", -8.0)
+		action.call())
 	if primary:
 		button.grab_focus.call_deferred()
 	return button

@@ -5,6 +5,7 @@ const Crane := preload("res://scripts/machines/crane.gd")
 const TargetWall := preload("res://scripts/destruction/target_wall.gd")
 const TouchControls := preload("res://scripts/ui/touch_controls.gd")
 const ImpactEffects := preload("res://scripts/gameplay/impact_effects.gd")
+const SoundLibrary := preload("res://scripts/gameplay/sound_library.gd")
 const CollapseMetrics := preload("res://scripts/gameplay/collapse_metrics.gd")
 const ContractAttempt := preload("res://scripts/gameplay/contract_attempt.gd")
 const ContractRules := preload("res://scripts/gameplay/contract_rules.gd")
@@ -21,6 +22,18 @@ const Materials := preload("res://scripts/gameplay/site_materials.gd")
 const SKY := preload("res://assets/environment/daylight_sky.tres")
 const STREET := preload("res://assets/models/environment/worksite_street.glb")
 const MENU := "res://scenes/ui/main_menu.tscn"
+# Vibrant benchmark dressing for the first contract. Visual only, and only
+# for First Swing; every other site keeps its authored look. These boxes
+# are plain meshes with no colliders, so physics and scoring cannot change.
+const BENCHMARK_TINTS := {
+	"ground": Color("#f3cf95"),
+	"grass": Color("#70c94b"),
+	"sand": Color("#f3cf95"),
+	"hedge": Color("#58b368"),
+	"flower": Color("#ff852b"),
+	"flower2": Color("#ffd700"),
+	"path": Color("#fff5df"),
+}
 
 @export var site := 0
 @export var brief_on_open := false
@@ -79,6 +92,7 @@ var _gesture_voice: AudioStreamPlayer3D
 var _last_display := ""
 var _safe_area_timer := 0.0
 var _metrics := CollapseMetrics.new()
+var _ambience: SoundLibrary
 
 
 func _enter_tree() -> void:
@@ -108,6 +122,8 @@ func _ready() -> void:
 	var ground := _site_box(Vector3(0, -0.25, 0), Vector3(12, 0.5, 14), spec.ground)
 	if ground:
 		ground.material_override = Materials.ground(spec.ground)
+	if site == 0:
+		_apply_benchmark_look(spec.ground)
 	for side: float in [-1.0, 1.0]:
 		_site_box(Vector3(side * 5.9, 0.17, 0), Vector3(0.2, 0.34, 14), Color.TRANSPARENT)
 		_site_box(Vector3(0, 0.17, side * 6.9), Vector3(12, 0.34, 0.2), Color.TRANSPARENT)
@@ -241,6 +257,10 @@ func _ready() -> void:
 	var effects := ImpactEffects.new()
 	effects.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(effects)
+	_ambience = SoundLibrary.new()
+	add_child(_ambience)
+	_ambience.play_loop("ambience", "lib_loop_ambience_loop.wav", &"Environment", -24.0)
+	_ambience.play_loop("music", "lib_loop_music_game.wav", &"Music", -20.0)
 	crane.contact.connect(wall.receive_contact)
 	crane.swing_released.connect(_record_swing)
 	wall.progress_changed.connect(_update_readout)
@@ -268,6 +288,38 @@ func _ready() -> void:
 			_board.open_view(open_view)
 	else:
 		_begin_attempt()
+
+
+func _apply_benchmark_look(ground_tint: Color) -> void:
+	# Bright blue sky for this site only. Other sites keep the shared sky.
+	var sky := Sky.new()
+	var material := ProceduralSkyMaterial.new()
+	material.sky_top_color = Color("#54bdf5")
+	material.sky_horizon_color = Color("#cfeeff")
+	material.ground_bottom_color = Color("#f3cf95")
+	material.ground_horizon_color = Color("#fff5df")
+	material.sun_angle_max = 22.0
+	sky.sky_material = material
+	$Environment.environment.sky = sky
+	# Warm sandy yard under the crane, green strips at the edges, and bright
+	# flowers along the path to the practice wall. Visual meshes only.
+	var dress := Node3D.new()
+	$Site.add_child(dress)
+	var yard := Graybox.box(dress, Vector3(0, 0.06, 0.6), Vector3(11.6, 0.024, 13.6), BENCHMARK_TINTS.ground)
+	yard.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Graybox.box(dress, Vector3(-5.4, 0.09, -2.5), Vector3(1.0, 0.06, 9.0), BENCHMARK_TINTS.grass).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Graybox.box(dress, Vector3(5.4, 0.09, -2.5), Vector3(1.0, 0.06, 9.0), BENCHMARK_TINTS.grass).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Graybox.box(dress, Vector3(0, 0.09, -6.4), Vector3(11.8, 0.06, 1.0), BENCHMARK_TINTS.grass).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Graybox.box(dress, Vector3(0, 0.08, 2.2), Vector3(2.2, 0.04, 7.0), BENCHMARK_TINTS.path).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for x: float in [-4.6, -3.4, 3.4, 4.6]:
+		Graybox.box(dress, Vector3(x, 0.16, -5.9), Vector3(0.9, 0.32, 0.5), BENCHMARK_TINTS.hedge)
+	for i: int in range(14):
+		var x := -5.0 + float(i) * 0.77
+		var tint: Color = BENCHMARK_TINTS.flower if i % 2 == 0 else BENCHMARK_TINTS.flower2
+		Graybox.box(dress, Vector3(x, 0.10, -5.35), Vector3(0.22, 0.20, 0.22), tint).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for side: float in [-1.0, 1.0]:
+		Graybox.box(dress, Vector3(side * 3.1, 0.22, -2.3), Vector3(0.28, 0.44, 0.28), BENCHMARK_TINTS.flower)
+		Graybox.box(dress, Vector3(side * 3.1, 0.44, -2.3), Vector3(0.34, 0.10, 0.34), BENCHMARK_TINTS.path)
 
 
 func _record_swing() -> void:

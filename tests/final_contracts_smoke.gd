@@ -10,6 +10,7 @@ const Rules := preload("res://scripts/gameplay/contract_rules.gd")
 const Graybox := preload("res://scripts/gameplay/graybox.gd")
 
 var _failures := 0
+var _checks := 0
 var _save_path := ""
 
 
@@ -23,10 +24,14 @@ func _run() -> void:
 	await _golden_route(28, "final_shift")
 	await _braced_support()
 	await _kings_contract()
+	await _kings_contract_fouled()
 	await _missed_mastery()
 	await _timeout_failure()
 	_settlement_rules()
-	print("FINALE FAILURES: ", _failures)
+	if _failures == 0:
+		print("TEST PASS final_contracts_smoke checks=%d failures=0" % _checks)
+	else:
+		print("TEST FAIL final_contracts_smoke checks=%d failures=%d" % [_checks, _failures])
 	Save.remove_files(_save_path)
 	quit(0 if _failures == 0 else 1)
 
@@ -103,7 +108,7 @@ func _kings_contract() -> void:
 	var lane: Rect2 = Catalog.SPECS[29].clearance_zone
 	var margin := 99.0
 	for body in site.wall.get_children():
-		if body is RigidBody3D and body.collision_layer == Graybox.DEBRIS:
+		if body is RigidBody3D and body.collision_layer == Graybox.DEBRIS and not body.name.begins_with("LooseRubble"):
 			var mesh := body.get_child(1) as MeshInstance3D
 			var bounds: AABB = mesh.global_transform * mesh.get_aabb()
 			margin = minf(margin, _gap(Rect2(Vector2(bounds.position.x, bounds.position.z),
@@ -120,6 +125,32 @@ func _kings_contract() -> void:
 	paused = false
 	unload_current_scene()
 	await create_timer(0.75).timeout
+
+
+func _kings_contract_fouled() -> void:
+	# A careless swing from the far-left drive can knock the loose pile into
+	# the marked approach. The job must then stay open until the lane clears.
+	var site = await _open(29)
+	_check(not site.wall._loose_in_zone(), "kings_contract starts with the loose pile outside the approach")
+	await _drive_to(site, -2.35)
+	site.crane.swipe_height(0.8)
+	await _wait(48)
+	Input.action_press("swing")
+	await _wait(45)
+	Input.action_release("swing")
+	await _wait(180)
+	_check(site.wall._loose_in_zone(), "a careless low swing knocks the loose pile into the approach")
+	site.crane.swipe_swing(1.0, 0.065)
+	await _wait(120)
+	site.crane.swipe_swing(1.0, 0.065)
+	await create_timer(8.0).timeout
+	_report("kings_contract fouled lane", site)
+	_check(site._attempt.state == Attempt.State.ACTIVE and not site.wall.clearance_ready,
+		"kings_contract stays open while rubble blocks the approach")
+	_check(site._attempt.stars == 0, "kings_contract pays no stars while the approach is blocked")
+	paused = false
+	unload_current_scene()
+	await create_timer(1.5).timeout
 
 
 func _missed_mastery() -> void:
@@ -195,6 +226,21 @@ func _drive_left(site: Node) -> void:
 	site.crane.touch_drive = Vector2.ZERO
 
 
+func _drive_to(site: Node, target_x: float) -> void:
+	var ticks := 0
+	while ticks < 600:
+		ticks += 1
+		var offset_x: float = site.crane.travel_offset().x
+		var error := target_x - offset_x
+		if absf(error) < 0.08:
+			break
+		site.crane.touch_drive = Vector2.LEFT if error < 0.0 else Vector2.RIGHT
+		await physics_frame
+	site.crane.touch_drive = Vector2.ZERO
+	_check(absf(site.crane.travel_offset().x - target_x) < 0.15,
+		"kings_contract careless route reaches the far-left drive limit")
+
+
 func _report(label: String, site: Node) -> void:
 	print(label, ": ", site.wall.detached_count, "/", site.wall.piece_count(), " | ",
 		site._attempt.progress, "% | ", site._attempt.swings, " swings | ", site._attempt.stars,
@@ -219,6 +265,7 @@ func _wait(count: int) -> void:
 
 
 func _check(ok: bool, description: String) -> void:
+	_checks += 1
 	if ok:
 		print("PASS ", description)
 	else:
