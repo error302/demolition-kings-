@@ -89,3 +89,13 @@ Final Shift no longer repeats the low-support plus raised-support shape on its o
 The tested two-swing route is unchanged. A normal strike drops the foot, the 72-tick left drive and the 0.25 hoist line up the freed hanger, and the second strike still releases 18/18 modules in a 16-piece chain for three stars. A new fixture proves the gate: the hanger first costs one swing, `brace_blocks` is at least one, the hanger keeps its target layer and nothing detaches.
 
 The braced modules are declared per contract with `braced = [{"id": ..., "requires": ...}]` on the contract resource. Other 29 contracts leave the list empty, so their tests and routes are unchanged. The brace is drawn as a thin steel strut between the two modules and the HUD replaces its hint with the lock rule while the pin stands.
+
+## 0.17.2 King's Contract approach check
+
+The marked approach was tested as a possible gate. Seven route variants ran on the real site and stopped after the debris settled: the authored two-swing route, an extra swing 1.4 s after the second, a third swing after driving left, a third swing after driving forward, a third swing after driving into the pile, a lower second strike, a wide left drive, a reversed strike order and a first strike on the span.
+
+Every variant that cleared the job left the approach lane empty. The extra swings recorded no new direct contact, so they never reached the settled rubble. A grid search over 1.6 × 1.2 m zones from x −3.6 to 0.8 and z −2.6 to 2.6 found no zone that the authored route keeps clear while a careless route fouls it by two or more modules.
+
+The lane therefore cannot be an honest puzzle gate without changing the collapse, which would put the tested route at risk. It stays out of the fall path, and the briefing now says so: the span is cut to fall into the yard, away from the approach. The briefing no longer says "reopen the approach", the mastery line is only the two-swing, sixteen-second finish with the foundation stone intact, and the HUD objective reads "Keep the marked approach clear of rubble".
+
+The lane moved to `Rect2(-3.55, 0.45, 2.05, 1.70)`, clear of the crane and further from the debris field. The finale fixture now measures the gap from settled debris to the lane and fails below 0.5 m. The authored route measures 0.87 m.

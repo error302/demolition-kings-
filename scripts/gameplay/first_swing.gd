@@ -821,7 +821,7 @@ func _update_readout(_detached: int) -> void:
 	elif spec.time_limit > 0.0:
 		_limits.text = "%ds left" % ceili(maxf(0.0, spec.time_limit - _attempt.elapsed))
 	if spec.clearance_zone.has_area() and wall.detached_weight == wall.total_weight and not wall.clearance_ready:
-		objective = "Clear settled rubble from the marked lane"
+		objective = "Keep the marked approach clear of rubble"
 	if not spec.salvage_piece.is_empty() and not wall.recovered:
 		objective += " · Waiting for crate recovery"
 	if wall.protected_damage or _restricted_breach:

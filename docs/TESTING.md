@@ -322,3 +322,21 @@ Do not run two fixtures that settle rewards at the same time. They share `user:/
 - `final_contracts_smoke.gd` adds a blocked-first route. Driving left, hoisting and striking the hanger first spends one swing, records at least one brace block, keeps the hanger on the target layer and detaches nothing.
 - The same fixture confirms the golden route still clears 18/18 in two swings with a 16-piece chain and three stars, and that dropping the forge foot empties `braced_until`.
 - A close-up capture put a temporary camera next to the brace midpoint and showed the steel strut between the foot and the hanger. The temporary script was deleted.
+
+## 0.17.2 King's Contract approach measurement
+
+A temporary headless probe (deleted after the run) opened `kings_contract.tscn`, ran one route, waited 12 s for the debris to settle and printed every settled debris rectangle and the lane intersection count.
+
+| Route | Detached | Swings | Stars | Lane pieces |
+|---|---:|---:|---:|---:|
+| Authored: east, left drive, west | 15/15 | 2 | 3 | 0 |
+| Extra swing 1.4 s after the second | 15/15 | 3 | 2 | 0 |
+| Third swing after driving left / forward / into the pile | 15/15 | 3 | 2 | 0 |
+| Lower second strike | 15/15 | 2 | 3 | 0 |
+| Wide left drive | 14/15 | 2 | 0 | 0 |
+| Reversed order | 1/15 | 2 | 0 | 0 |
+| First strike on the span | 0/15 | 1 | 0 | 0 |
+
+The extra swings produced no new direct hit, so the ball never reached the rubble. A grid search of 1.6 × 1.2 m lanes over x −3.6..0.8 and z −2.6..2.6 found zero lanes that the authored route keeps clear and a careless route fouls with two or more pieces.
+
+`final_contracts_smoke.gd` keeps the authored route at three stars and now asserts that settled debris stays at least 0.5 m outside the lane. The measured gap is 0.87 m. Rerun the probe before changing the abutments, the span supports or the cascade drift.

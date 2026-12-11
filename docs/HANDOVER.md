@@ -140,3 +140,9 @@ The menu does not play music yet. Add a licensed loop on a Music bus before rele
 `contract_spec.gd` has `braced: Array[Dictionary]`. Each entry is `{"id": held, "requires": pin}`. `target_wall.gd` copies valid entries into `braced_until`, draws a thin steel strut between the two modules in `_braces`, blocks damage to the held module and emits `brace_blocked`, then frees the strut and emits `brace_released` when the pin detaches. `first_swing.gd` announces the block and swaps the HUD hint for the lock rule.
 
 Only `assets/contracts/final_shift.tres` uses it: `ChargingHanger` stays locked until `ForgeFoot` detaches. Keep the pin a root module that the authored route removes first, or the lock hides the only route. A blocked hit still costs a swing on purpose.
+
+## 0.17.2 King's Contract clearance lane
+
+`kings_contract.tres` keeps `clearance_zone = Rect2(-3.55, 0.45, 2.05, 1.70)`. The lane is a guarantee line on the open pad left of the crane, outside the measured debris field: the authored route leaves 0.87 m of clearance, and the fixture fails if that drops below 0.5 m.
+
+Do not claim the lane adds a second puzzle. Measurements in `TESTING.md` show that extra swings, a lower strike, a wide drive, a reversed order and a span-first strike all leave it empty. Making it a real gate needs a debris source or a fall change that the tested two-swing route does not have. If that work happens, rerun the variant probe and keep the route at three stars.

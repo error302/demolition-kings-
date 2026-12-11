@@ -96,6 +96,15 @@ func _kings_contract() -> void:
 	_check(site._attempt.state == Attempt.State.RESULTS and site._attempt.stars == 3
 		and site._result_saved, "kings_contract earns three stars from the authored route")
 	_check(site.wall.clearance_ready, "kings_contract reopens the marked approach")
+	var lane: Rect2 = Catalog.SPECS[29].clearance_zone
+	var margin := 99.0
+	for body in site.wall.get_children():
+		if body is RigidBody3D and body.collision_layer == Graybox.DEBRIS:
+			var mesh := body.get_child(1) as MeshInstance3D
+			var bounds: AABB = mesh.global_transform * mesh.get_aabb()
+			margin = minf(margin, _gap(Rect2(Vector2(bounds.position.x, bounds.position.z),
+				Vector2(bounds.size.x, bounds.size.z)), lane))
+	_check(margin >= 0.5, "kings_contract keeps settled debris %.2f m outside the approach" % margin)
 	_check(site.wall.detached_count == site.wall.piece_count(), "kings_contract releases every module")
 	_check(not site.wall.protected_damage, "kings_contract keeps the foundation stone intact")
 	_check(site._attempt.elapsed <= Catalog.SPECS[29].mastery_seconds,
@@ -167,6 +176,12 @@ func _settlement_rules() -> void:
 			_check(false, "every catalog scene exists")
 	_check(Catalog.next(28) == 29 and Catalog.next(29) == Catalog.ORDER[0],
 		"the campaign advances from Final Shift to King's Contract and wraps to the first job")
+
+
+func _gap(a: Rect2, b: Rect2) -> float:
+	var dx := maxf(maxf(b.position.x - a.end.x, a.position.x - b.end.x), 0.0)
+	var dz := maxf(maxf(b.position.y - a.end.y, a.position.y - b.end.y), 0.0)
+	return sqrt(dx * dx + dz * dz)
 
 
 func _drive_left(site: Node) -> void:

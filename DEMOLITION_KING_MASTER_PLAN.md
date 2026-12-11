@@ -884,3 +884,5 @@ References are starting points; agents must check documentation against installe
 - Phases 2, 3, 5–10: still open. The physics defects listed in the reliability brief, the 80–120 sound library, the pooled VFX library, the premium pass on the first five contracts, device profiling and release preparation were not delivered in this build.
 
 - 0.17.1 adds an order-lock mechanic to Final Shift so the contract is not a second copy of the two-support pattern. The two-swing route and its three-star result stay intact.
+
+- 0.17.2 measured the King's Contract approach against careless routes. The lane stays a guarantee line outside the fall path, and the briefing now states that instead of implying a second task.
