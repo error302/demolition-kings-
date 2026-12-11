@@ -1,9 +1,13 @@
-[gd_resource type="Resource" script_class="Resource" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="Resource" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/contract_spec.gd" id="1"]
 
+[ext_resource type="PackedScene" path="res://assets/models/environment/cedar_house_frontage.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/facade_window_skin.glb" id="3"]
+
 [resource]
 script = ExtResource("1")
+scenery = ExtResource("2")
 id = "cedar_house"
 title = "Cedar House"
 district = "Residential"
@@ -20,7 +24,7 @@ pieces = Array[Dictionary]([
 {"id": "TimberSill", "position": Vector3(0.33, 0.69, -1.23), "size": Vector3(1.18, 1.35, 0.52), "tint": "#b8824b", "surface": "timber", "weight": 6, "supports": [], "resistance": 2.0, "roll": 0},
 {"id": "BrickReturn", "position": Vector3(-0.73, 0.71, -1.83), "size": Vector3(0.83, 1.38, 0.66), "tint": "#ac6250", "weight": 4, "supports": ["TimberSill"], "resistance": 3.6, "roll": 0},
 {"id": "PorchReturn", "position": Vector3(1.21, 0.5, -1.83), "size": Vector3(0.55, 0.96, 0.63), "tint": "#ecd4b5", "surface": "timber", "weight": 3, "supports": ["TimberSill"], "resistance": 2.2, "roll": 0},
-{"id": "WindowBand", "position": Vector3(0.17, 1.55, -1.56), "size": Vector3(2.82, 0.36, 0.67), "tint": "#e9c596", "surface": "timber", "weight": 3, "supports": ["BrickReturn", "PorchReturn"], "resistance": 2.45, "roll": 0},
+{"id": "WindowBand", "facade": ExtResource("3"), "position": Vector3(0.17, 1.55, -1.56), "size": Vector3(2.82, 0.36, 0.67), "tint": "#e9c596", "surface": "timber", "weight": 3, "supports": ["BrickReturn", "PorchReturn"], "resistance": 2.45, "roll": 0},
 {"id": "RoofWest", "position": Vector3(-0.5499999999999999, 2.3, -1.75), "size": Vector3(1.66, 0.23, 1.4), "tint": "#457267", "weight": 3, "supports": ["WindowBand"], "resistance": 2.7, "roll": 0.4},
 {"id": "RoofEast", "position": Vector3(0.89, 2.3, -1.75), "size": Vector3(1.66, 0.23, 1.4), "tint": "#457267", "weight": 3, "supports": ["WindowBand"], "resistance": 2.7, "roll": -0.4},
 {"id": "Ridge", "position": Vector3(0.17, 2.58, -1.75), "size": Vector3(0.45, 0.2, 1.42), "tint": "#386058", "weight": 2, "supports": ["RoofWest", "RoofEast"], "resistance": 2.45, "roll": 0},

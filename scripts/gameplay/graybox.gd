@@ -33,6 +33,13 @@ static func collider(parent: CollisionObject3D, size: Vector3) -> void:
 
 
 static func add_details(parent: Node3D, module: Dictionary) -> void:
+	var facade := module.get("facade") as PackedScene
+	if facade:
+		var skin := facade.instantiate() as Node3D
+		var dimensions: Vector3 = module.size
+		parent.add_child(skin)
+		skin.position.z = dimensions.z * 0.5
+		skin.scale = Vector3(dimensions.x, dimensions.y, minf(dimensions.z, 0.5))
 	for detail: Dictionary in module.get("details", []):
 		box(parent, detail.position, detail.size, Color(detail.tint))
 

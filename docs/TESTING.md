@@ -229,3 +229,11 @@ The shared Blender streetscape uses eight material batches and 2,696 triangles. 
 Landscape and Reverse landscape rendered on the S22 at Android rotations 90° and 270°. The 81 px cutout inset moved sides, and both layouts kept controls inside their safe areas. An open-site pinch started over the swing zone and reported zero swings and zero detached pieces. Stack Yard then cleared 37/37 pieces with one direct plinth strike. The reverse-landscape capture measured 416 frames over 4.33 seconds, p95 13.90 ms, p99 17.17 ms and max 25.23 ms. The 24-body cap held, the entire queue drained, all 37 pieces retired and zero escaped.
 
 The Android debug build is 0.14.0, version code 15. The signed branded APK SHA-256 is `7A51833B3F46F3942B1DE35258D6E146553D2595B9677424A2252539F17CCCCB`. Orientation testing used the app's own choices while the system rotation lock remained in place.
+
+## 0.15.0 Late Industrial playtest and facade verification
+
+The real-time desktop campaign earned three stars on all 28 contracts. The new routes also passed the desktop Portrait and Landscape touch fixtures. Twin Towers finished 28/28 in two swings with a 14-piece chain, a peak of 17 active debris bodies, and no escaped pieces. Workshop Strip finished 6/6 in one raised strike. Clear Access finished 4/4 in two swings after the marked approach cleared. The content validator and the offline save and reward checks passed.
+
+The First Swing, Cedar House and Loading Bay asset diff preserved their original positions, shapes, support links, materials, resistances and weights. Godot previewed the new masonry joints, window casing and freight ribs in both orientations. The desktop briefing screenshots are in `build/v015-s22`. The corrected Twin Towers framing uses the top of the authored modules to fit both tower crowns.
+
+The first S22 installation succeeded with APK SHA-256 `5ECE028D554B10407DF4F7F5D8CB206C567F4D0318A8B7F61B276B7278024590`. The signed framing revision in `build/demolition-king-0.15.0-final.apk` has SHA-256 `1D289CBEC094BCE9A2199783F620702DEFC46399052A580AA48FA8E773245107`. The handset was in use for Editors Pro, so the revised APK and both physical gameplay passes are pending.

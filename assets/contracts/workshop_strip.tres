@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/contract_spec.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/workshop_strip.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+scenery = ExtResource("2")
+id = "workshop_strip"
+district = "Industrial"
+scene_path = "res://scenes/contracts/workshop_strip.tscn"
+title = "Workshop Strip"
+category = 1
+primary = "Remove the suspended extraction hood and its ductwork."
+efficiency = "Strip the hood in two swings or fewer."
+mastery_label = "Hit only the raised hanger in one swing and preserve the compressor and service bench."
+tutorial = "Lift the ball slightly, then aim at the amber hanger. Keep the compressor and bench beside the work bay intact."
+hud_hint = "Raise the ball and hit the amber hanger."
+required_hits = Array[StringName](["HoodHanger"])
+require_preservation = true
+protected_objects = [{"id": "Compressor", "position": Vector3(2.72, 0.48, -0.12), "size": Vector3(0.64, 0.95, 0.58), "tint": "#528b8d"}, {"id": "ServiceBench", "position": Vector3(-2.72, 0.44, -0.31), "size": Vector3(0.87, 0.86, 0.64), "tint": "#6d9494", "details": [{"position": Vector3(0, 0.40, 0), "size": Vector3(0.94, 0.07, 0.69), "tint": "#b0aa94"}]}]
+ground = Color(0.34, 0.38, 0.375, 1)
+camera_focus = Vector3(0, 1.94, 0.48)
+camera_offset = Vector3(0, 0.18, 0.58)
+pieces = Array[Dictionary]([
+{"id": "HoodHanger", "position": Vector3(0.36, 1.69, -1.27), "size": Vector3(1, 0.64, 0.63), "tint": "#c59657", "weight": 6, "supports": [], "resistance": 2.85, "surface": "steel", "roll": 0},
+{"id": "ExtractionHood", "position": Vector3(0.3, 2.08, -1.72), "size": Vector3(2.42, 0.18, 0.73), "tint": "#66818a", "weight": 5, "supports": ["HoodHanger"], "resistance": 2.3, "surface": "steel", "roll": 0},
+{"id": "FilterWest", "position": Vector3(-0.54, 2.35, -1.95), "size": Vector3(0.64, 0.39, 0.6), "tint": "#a39878", "weight": 3, "supports": ["ExtractionHood"], "resistance": 2.3, "surface": "steel", "roll": 0},
+{"id": "FilterEast", "position": Vector3(0.92, 2.35, -1.95), "size": Vector3(0.64, 0.39, 0.6), "tint": "#a39878", "weight": 3, "supports": ["ExtractionHood"], "resistance": 2.3, "surface": "steel", "roll": 0},
+{"id": "IntakePlenum", "position": Vector3(0.19, 2.7, -2.17), "size": Vector3(2.27, 0.29, 0.57), "tint": "#70888b", "weight": 4, "supports": ["FilterWest","FilterEast"], "resistance": 2.3, "surface": "steel", "roll": 0},
+{"id": "Riser", "position": Vector3(0.2, 3.02, -2.38), "size": Vector3(0.46, 0.43, 0.6), "tint": "#929a89", "weight": 3, "supports": ["IntakePlenum"], "resistance": 2.3, "surface": "steel", "roll": 0},
+])

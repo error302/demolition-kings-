@@ -419,12 +419,15 @@ Jobs 14–22 complete the Commercial run with the base crawler crane.
 | 23 | Factory Gatehouse | Precision | Drop the obsolete gate frame from the amber hinge pedestal. Preserve the security cabinet. |
 | 24 | Sorting Yard | Salvage | Tip the sorting bin off its timber stand and recover it intact in the marked bay. |
 | 25 | Machinery Annex | Chain reaction | Release the low pier and raised bracket to drop eight connected modules. Protect the motor cabinet. |
+| 26 | Twin Towers | Chain reaction | Release both tower footings and the shared pipe bridge. Mastery requires a chain of at least eleven pieces and an intact control cabinet. |
+| 27 | Workshop Strip | Precision | Raise the ball to the hood hanger and leave the compressor and workbench intact. |
+| 28 | Clear Access | Site clearance | Remove the two delivery obstructions and wait for the marked emergency approach to clear. |
 
-Jobs 26–30 remain the authoring backlog. Advance the campaign with ordinary clears. Keep replay and mastery independent of premium purchases and advertising. Each district introduces a mechanism in a short, readable job before combining it with established rules.
+Jobs 29–30 remain the authoring backlog. Advance the campaign with ordinary clears. Keep replay and mastery independent of premium purchases and advertising. Each district introduces a mechanism in a short, readable job before combining it with established rules.
 
 | District | Remaining authored contract slots | Building and objective progression |
 |---|---|---|
-| Industrial | 26 Twin Towers, 27 Workshop Strip, 28 Clear Access, 29 Final Shift, 30 King's Contract | Factories, towers and clearance. Combine material resistance, structural chains, protected equipment and different machinery only after the individual mechanics pass. |
+| Industrial | 29 Final Shift, 30 King's Contract | Combine the established timing, material, structural and clearance challenges using the earned tools the contracts have already taught. |
 
 ### 6.4 Authoring tools and validation
 

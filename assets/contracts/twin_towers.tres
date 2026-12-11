@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/contract_spec.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/twin_towers.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+scenery = ExtResource("2")
+id = "twin_towers"
+district = "Industrial"
+scene_path = "res://scenes/contracts/twin_towers.tscn"
+title = "Twin Towers"
+category = 4
+primary = "Bring down both process towers and their shared pipe bridge."
+efficiency = "Finish in three swings or fewer."
+mastery_label = "Use two swings, release at least eleven connected pieces, and spare the control cabinet."
+tutorial = "Strike the right footing first. Drive left and line up the second footing. The pipe bridge stays up until both towers release."
+hud_hint = "Strike right, then left. Spare the teal cabinet."
+par = 3
+mastery_par = 2
+mastery = 1
+chain_goal = 11
+require_preservation = true
+protected_objects = [{"id": "TowerControls", "position": Vector3(3.02, 0.65, -0.21), "size": Vector3(0.60, 1.30, 0.56), "tint": "#559c9a"}]
+ground = Color(0.29, 0.33, 0.33, 1)
+camera_focus = Vector3(0, 2.40, 0.46)
+camera_offset = Vector3(0, 0.18, 1.12)
+pieces = Array[Dictionary]([
+{"id": "EastFoot", "position": Vector3(0.45, 0.72, -1.15), "size": Vector3(0.92, 1.44, 0.67), "tint": "#b4834f", "weight": 8, "supports": [], "resistance": 3.12, "surface": "stone", "roll": 0},
+{"id": "WestFoot", "position": Vector3(-1.13, 0.72, -1.22), "size": Vector3(0.89, 1.44, 0.64), "tint": "#bc8d53", "weight": 8, "supports": [], "resistance": 3.04, "surface": "stone", "roll": 0},
+{"id": "EastRing", "position": Vector3(0.55, 1.58, -1.68), "size": Vector3(1.47, 0.24, 0.8), "tint": "#85908e", "weight": 6, "supports": ["EastFoot"], "resistance": 2.65, "surface": "steel", "roll": 0},
+{"id": "WestRing", "position": Vector3(-1.19, 1.58, -1.73), "size": Vector3(1.44, 0.24, 0.84), "tint": "#887b64", "weight": 6, "supports": ["WestFoot"], "resistance": 2.6, "surface": "stone", "roll": 0},
+{"id": "EastTier00", "position": Vector3(0.23, 1.92, -1.78), "size": Vector3(0.62, 0.43, 0.67), "tint": "#718b8c", "weight": 2, "supports": ["EastRing"], "resistance": 2.65, "surface": "steel", "roll": 0},
+{"id": "EastTier01", "position": Vector3(0.88, 1.92, -1.78), "size": Vector3(0.62, 0.43, 0.67), "tint": "#718b8c", "weight": 2, "supports": ["EastRing"], "resistance": 2.65, "surface": "steel", "roll": 0},
+{"id": "EastTier10", "position": Vector3(0.23, 2.36, -1.78), "size": Vector3(0.62, 0.43, 0.67), "tint": "#66858b", "weight": 2, "supports": ["EastTier00"], "resistance": 2.65, "surface": "steel", "roll": 0},
+{"id": "EastTier11", "position": Vector3(0.88, 2.36, -1.78), "size": Vector3(0.62, 0.43, 0.67), "tint": "#66858b", "weight": 2, "supports": ["EastTier01"], "resistance": 2.65, "surface": "steel", "roll": 0},
+{"id": "EastTier20", "position": Vector3(0.23, 2.8, -1.78), "size": Vector3(0.62, 0.43, 0.67), "tint": "#718b8c", "weight": 2, "supports": ["EastTier10"], "resistance": 2.65, "surface": "steel", "roll": 0},
+{"id": "EastTier21", "position": Vector3(0.88, 2.8, -1.78), "size": Vector3(0.62, 0.43, 0.67), "tint": "#718b8c", "weight": 2, "supports": ["EastTier11"], "resistance": 2.65, "surface": "steel", "roll": 0},
+{"id": "EastTier30", "position": Vector3(0.23, 3.24, -1.78), "size": Vector3(0.62, 0.43, 0.67), "tint": "#66858b", "weight": 2, "supports": ["EastTier20"], "resistance": 2.65, "surface": "steel", "roll": 0},
+{"id": "EastTier31", "position": Vector3(0.88, 3.24, -1.78), "size": Vector3(0.62, 0.43, 0.67), "tint": "#66858b", "weight": 2, "supports": ["EastTier21"], "resistance": 2.65, "surface": "steel", "roll": 0},
+{"id": "EastTier40", "position": Vector3(0.23, 3.68, -1.78), "size": Vector3(0.62, 0.43, 0.67), "tint": "#718b8c", "weight": 2, "supports": ["EastTier30"], "resistance": 2.65, "surface": "steel", "roll": 0},
+{"id": "EastTier41", "position": Vector3(0.88, 3.68, -1.78), "size": Vector3(0.62, 0.43, 0.67), "tint": "#718b8c", "weight": 2, "supports": ["EastTier31"], "resistance": 2.65, "surface": "steel", "roll": 0},
+{"id": "EastCrown", "position": Vector3(0.55, 4.02, -1.78), "size": Vector3(1.4, 0.25, 0.82), "tint": "#465c67", "weight": 4, "supports": ["EastTier40","EastTier41"], "resistance": 2.65, "surface": "steel", "roll": 0},
+{"id": "WestTier00", "position": Vector3(-1.51, 1.92, -1.88), "size": Vector3(0.62, 0.43, 0.67), "tint": "#b3a382", "weight": 2, "supports": ["WestRing"], "resistance": 2.65, "surface": "stone", "roll": 0},
+{"id": "WestTier01", "position": Vector3(-0.86, 1.92, -1.88), "size": Vector3(0.62, 0.43, 0.67), "tint": "#b3a382", "weight": 2, "supports": ["WestRing"], "resistance": 2.65, "surface": "stone", "roll": 0},
+{"id": "WestTier10", "position": Vector3(-1.51, 2.36, -1.88), "size": Vector3(0.62, 0.43, 0.67), "tint": "#a69474", "weight": 2, "supports": ["WestTier00"], "resistance": 2.65, "surface": "stone", "roll": 0},
+{"id": "WestTier11", "position": Vector3(-0.86, 2.36, -1.88), "size": Vector3(0.62, 0.43, 0.67), "tint": "#a69474", "weight": 2, "supports": ["WestTier01"], "resistance": 2.65, "surface": "stone", "roll": 0},
+{"id": "WestTier20", "position": Vector3(-1.51, 2.8, -1.88), "size": Vector3(0.62, 0.43, 0.67), "tint": "#b3a382", "weight": 2, "supports": ["WestTier10"], "resistance": 2.65, "surface": "stone", "roll": 0},
+{"id": "WestTier21", "position": Vector3(-0.86, 2.8, -1.88), "size": Vector3(0.62, 0.43, 0.67), "tint": "#b3a382", "weight": 2, "supports": ["WestTier11"], "resistance": 2.65, "surface": "stone", "roll": 0},
+{"id": "WestTier30", "position": Vector3(-1.51, 3.24, -1.88), "size": Vector3(0.62, 0.43, 0.67), "tint": "#a69474", "weight": 2, "supports": ["WestTier20"], "resistance": 2.65, "surface": "stone", "roll": 0},
+{"id": "WestTier31", "position": Vector3(-0.86, 3.24, -1.88), "size": Vector3(0.62, 0.43, 0.67), "tint": "#a69474", "weight": 2, "supports": ["WestTier21"], "resistance": 2.65, "surface": "stone", "roll": 0},
+{"id": "WestTier40", "position": Vector3(-1.51, 3.68, -1.88), "size": Vector3(0.62, 0.43, 0.67), "tint": "#b3a382", "weight": 2, "supports": ["WestTier30"], "resistance": 2.65, "surface": "stone", "roll": 0},
+{"id": "WestTier41", "position": Vector3(-0.86, 3.68, -1.88), "size": Vector3(0.62, 0.43, 0.67), "tint": "#b3a382", "weight": 2, "supports": ["WestTier31"], "resistance": 2.65, "surface": "stone", "roll": 0},
+{"id": "WestCrown", "position": Vector3(-1.19, 4.02, -1.88), "size": Vector3(1.4, 0.25, 0.82), "tint": "#797263", "weight": 4, "supports": ["WestTier40","WestTier41"], "resistance": 2.65, "surface": "steel", "roll": 0},
+{"id": "PipeBridge", "position": Vector3(-0.32, 3.45, -2.24), "size": Vector3(1.91, 0.18, 0.32), "tint": "#787b70", "weight": 3, "supports": ["EastTier31","WestTier30"], "resistance": 2.4, "surface": "steel", "roll": 0},
+{"id": "TwinHeader", "position": Vector3(-0.32, 3.65, -2.27), "size": Vector3(1.85, 0.19, 0.28), "tint": "#aa915d", "weight": 2, "supports": ["PipeBridge"], "resistance": 2.3, "surface": "steel", "roll": 0},
+])

@@ -28,6 +28,8 @@ func _initialize() -> void:
 				and piece.size.y >= 0.04 and piece.size.z >= 0.04 and piece.resistance >= 1.25
 				and piece.weight > 0, spec, "valid collision dimensions, resistance and weight")
 			_check(piece.get("surface", "stone") in ["stone", "timber", "steel", "glass"], spec, "known contact surface")
+			if piece.has("facade"):
+				_check(_is_visual_skin(piece.facade as PackedScene), spec, "facade uses meshes without collision")
 			total += int(piece.weight)
 			var edges: Array[StringName] = []
 			edges.assign(piece.supports)
@@ -64,6 +66,17 @@ func _initialize() -> void:
 			push_error("Contract order is not a permutation")
 		order[index] = true
 	quit(0 if errors == 0 and order.size() == Catalog.SPECS.size() else 1)
+
+
+func _is_visual_skin(scene: PackedScene) -> bool:
+	if not scene:
+		return false
+	var visual := scene.instantiate()
+	var valid := visual is Node3D and not visual is CollisionObject3D and not visual is CollisionShape3D \
+		and visual.find_children("*", "CollisionObject3D", true, false).is_empty() \
+		and visual.find_children("*", "CollisionShape3D", true, false).is_empty()
+	visual.free()
+	return valid
 
 
 func _check(valid: bool, spec: Spec, assertion: String) -> void:

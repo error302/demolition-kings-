@@ -1,6 +1,6 @@
 # Demolition King current status
 
-Updated 2026-12-11 against Godot 4.7.2. The current contract build is 0.14.0.
+Updated 2026-12-11 against Godot 4.7.2. The current contract build is 0.15.0.
 
 | ID | State | Evidence / gate |
 |---|---|---|
@@ -10,7 +10,7 @@ Updated 2026-12-11 against Godot 4.7.2. The current contract build is 0.14.0.
 | M3 | PASS | The offline APK passed swipe-to-result, replay, next contract, abort, cold relaunch and ten consecutive retries on the S22. One first clear earned 220 coins, a distinct replay earned 64, and duplicate taps and restarts left the saved 284-coin balance unchanged. |
 | M4 | IN PROGRESS | Direct swipes, two-finger camera ownership, animated tracks, event-driven audio, the landscape-first HUD and cinematic awards are integrated. The S22 Industrial routes passed in Portrait. The wider device matrix and hands-on audio mix review remain open. |
 | M5 | NOT STARTED | Excavator and bulldozer. |
-| M6 | PARTIAL | XP, five medal tiers, contract bests and selectable earned equipment work across 25 sites. The Residential and Commercial sets and three new Industrial contracts are authored. Five planned Industrial contracts remain. |
+| M6 | PARTIAL | XP, five medal tiers, contract bests and selectable earned equipment work across 28 sites. Final Shift and King's Contract remain to be authored. |
 | M7 | NOT STARTED | Optimization, accessibility and device matrix. |
 | M8 | NOT STARTED | Optional rewarded ads and consent. |
 | M9 | NOT STARTED | Release AAB, store assets and testing tracks. |
@@ -56,4 +56,8 @@ Jobs 23–25 add Factory Gatehouse, Sorting Yard and Machinery Annex. The S22 sa
 
 Both landscape directions were verified at 2340 × 1080 on the S22. The pinch moved the camera and left swing and release counts at zero. Reverse-landscape Stack Yard collapsed all 37 pieces and measured 13.90 ms p95 frame time across its 4.33-second collapse window. It reached the existing 24-body cap, released no more than four pieces per tick, retired all 37 and recorded zero escapes. The handset's original portrait selection was restored through the in-game settings.
 
-The final signed 0.14.0 APK cold-launched on the Galaxy S22 in the restored 1080 × 2340 Portrait layout. Final saved career totals are 25 perfect contracts, 6,448 coins and 5,100 XP. The launch added no attempt or reward. Commercial release remains gated on the rest of the Industrial district, remaining legacy facade work and broader device and player testing.
+The final signed 0.14.0 APK cold-launched on the Galaxy S22 in the restored 1080 × 2340 Portrait layout. The saved career held 25 perfect contracts, 6,448 coins and 5,100 XP. The launch added no attempt or reward.
+
+Build 0.15.0 adds Twin Towers, Workshop Strip and Clear Access. A real-time desktop campaign run earned three stars on all 28 contracts. The new touch paths also passed in Portrait and Landscape desktop fixtures. First Swing, Cedar House and Loading Bay have updated Blender scenery and visual details on existing breakable modules. The authoring diff preserved all original scoring, support, material and collision fields on those sites.
+
+The first signed 0.15.0 APK installed on the S22. The revised APK with the wider Twin Towers briefing is packaged locally. Its in-place install and both S22 gameplay passes are pending while the phone is in use for Editors Pro testing. Final Shift is the next authored contract.

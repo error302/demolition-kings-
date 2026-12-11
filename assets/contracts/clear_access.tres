@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/contract_spec.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/clear_access.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+scenery = ExtResource("2")
+id = "clear_access"
+district = "Industrial"
+scene_path = "res://scenes/contracts/clear_access.tscn"
+title = "Clear Access"
+category = 6
+primary = "Remove the delivery obstructions and clear the painted emergency approach."
+efficiency = "Reopen access in three swings or fewer."
+mastery_label = "Use two swings and keep the exit cabinet and striped staging area intact."
+tutorial = "Knock the right bollard away from the lane, then drive left for the barrier. Wait for the rubble to settle outside the marked approach."
+hud_hint = "Right bollard, then left barrier. Leave the approach clear."
+par = 3
+mastery_par = 2
+mastery = 2
+require_preservation = true
+clearance_zone = Rect2(-1.57, -0.77, 2.57, 1.40)
+restricted = Rect2(1.56, -0.60, 1.34, 1.28)
+protected_objects = [{"id": "ExitCabinet", "position": Vector3(2.80, 0.55, -0.15), "size": Vector3(0.48, 1.10, 0.51), "tint": "#4f9592", "details": [{"position": Vector3(0.09, 0.08, 0.26), "size": Vector3(0.07, 0.14, 0.027), "tint": "#c9c2a3"}]}]
+ground = Color(0.29, 0.33, 0.36, 1)
+camera_offset = Vector3(0, 0.22, 0.60)
+pieces = Array[Dictionary]([
+{"id": "DeliveryBollard", "position": Vector3(0.39, 0.69, -0.94), "size": Vector3(0.86, 1.38, 0.57), "tint": "#b77d48", "weight": 5, "supports": [], "resistance": 2.5, "surface": "stone", "roll": 0},
+{"id": "LaneBarrier", "position": Vector3(-1.12, 0.66, -1.07), "size": Vector3(0.81, 1.32, 0.54), "tint": "#a7895d", "weight": 5, "supports": [], "resistance": 2.25, "surface": "timber", "roll": 0},
+{"id": "BollardBallast", "position": Vector3(0.42, 0.23, -1.69), "size": Vector3(0.82, 0.46, 0.6), "tint": "#bfa269", "weight": 3, "supports": ["DeliveryBollard"], "resistance": 2.45, "surface": "steel", "roll": 0},
+{"id": "BarrierCap", "position": Vector3(-1.25, 1.46, -1.91), "size": Vector3(0.77, 0.28, 0.48), "tint": "#7c8579", "weight": 3, "supports": ["LaneBarrier"], "resistance": 2.25, "surface": "steel", "roll": 0},
+])

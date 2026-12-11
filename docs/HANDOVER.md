@@ -100,3 +100,11 @@ The central theme is `assets/ui/industrial_theme.tres`. The dispatch scene opens
 Run `tests/portrait_contract_controls_smoke.gd -- --industrial`, `tests/landscape_gesture_smoke.gd` and the campaign smoke. Production readiness still requires the broader device matrix and guided and unguided player testing.
 
 Both landscape cuts are recorded in `build/v014-comparison`. The S22 kept its Android rotation lock during the tests. Use the in-game Reverse landscape option to test the opposite cutout. The Stack Yard pinch trace and 37-piece collapse profile are in `build/v014-comparison/release-stack-metrics.log`. The final signed build and measured conditions are listed in [TESTING.md](TESTING.md).
+
+## 0.15.0 Late Industrial contracts and legacy facades
+
+Jobs 26–28 use stable IDs `twin_towers`, `workshop_strip` and `clear_access`. Twin Towers takes a normal-height hit to the east footing and a left reposition for the west footing. Workshop Strip takes a short upward hoist drag and one strike to the hood hanger. Clear Access takes two low strikes and keeps the attempt open until its marked emergency approach clears. Final Shift and King's Contract are the remaining campaign slots.
+
+Rebuild the nine scenery and facade GLBs with `source_art/build_late_industrial.py`. The editable file is `source_art/late_industrial.blend`. The three normalized facade skins are attached by `Graybox.add_details` to existing panels, glazing and crates in gameplay and briefing. The validator checks that those skins contain no collision nodes. Tall briefing compositions derive additional lift and distance from the authored piece bounds.
+
+The S22 has the first 0.15.0 build. Install `build/demolition-king-0.15.0-final.apk` in place once the Editors Pro test releases the handset, then play jobs 26–28 in Portrait and Landscape. Return the in-game orientation preference to its original value afterward. The portrait control fixture covers the baseline routes with `-- --industrial-late` and the landscape input zones with `-- --industrial-late --landscape`. See [TESTING.md](TESTING.md) for the build fingerprints and desk test results.

@@ -53,6 +53,22 @@ public final class S22Touch {
             test.stroke(968, 2170, 968, 2060, 120);
             return;
         }
+        if (args.length > 0 && "landscape-crane".equals(args[0])) {
+            long travel = args.length > 1 ? Long.parseLong(args[1]) : 1190;
+            long settle = args.length > 2 ? Long.parseLong(args[2]) : 270;
+            test.stroke(1460, 670, 1487, 840, 100);
+            SystemClock.sleep(1250);
+            test.stroke(244, 915, 146, 915, travel);
+            SystemClock.sleep(settle);
+            test.stroke(1460, 670, 1487, 840, 100);
+            return;
+        }
+        if (args.length == 1 && "landscape-hoist-swing".equals(args[0])) {
+            test.stroke(2240, 930, 2240, 820, 120);
+            SystemClock.sleep(860);
+            test.stroke(1460, 670, 1487, 840, 100);
+            return;
+        }
         if (args.length == 1 && args[0].startsWith("landscape-")) {
             test.landscape(args[0]);
             return;

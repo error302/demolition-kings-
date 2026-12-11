@@ -15,6 +15,8 @@ var _mouse_drag := false
 var _garage := false
 var _machine: Node3D
 var _gold := false
+var _site_target := Vector3(0, 1.3, -1.05)
+var _site_distance := 8.3
 
 
 func _ready() -> void:
@@ -55,12 +57,17 @@ func present(spec: Spec) -> void:
 		var zone := spec.recovery_zone
 		Graybox.box(_world, Vector3(zone.get_center().x, 0.015, zone.get_center().y),
 			Vector3(zone.size.x, 0.025, zone.size.y), Color("#438e7e"))
+	var top := 0.0
 	for item in spec.pieces + spec.protected_objects:
 		var box := BoxMesh.new()
 		box.size = item.size
 		var visual := Graybox.solid(_world, box, item.position, Color(item.tint))
 		visual.rotation.z = item.get("roll", 0.0)
 		Graybox.add_details(visual, item)
+		top = maxf(top, item.position.y + item.size.y * 0.5)
+	var tall_offset := maxf(0.0, top - 3.25)
+	_site_target.y = 1.3 + tall_offset * 0.55
+	_site_distance = 8.3 + tall_offset * 0.9
 	_frame()
 
 
@@ -144,8 +151,8 @@ func _rotate(delta: Vector2) -> void:
 
 
 func _frame() -> void:
-	var focus := Vector3(0, 1.85, 2.0) if _garage else Vector3(0, 1.3, -1.05)
+	var focus := Vector3(0, 1.85, 2.0) if _garage else _site_target
 	var ray := Vector3(sin(_yaw), 0, cos(_yaw)) * cos(_elevation) + Vector3.UP * sin(_elevation)
-	_camera.position = focus + ray * (9.6 if _garage else 8.3)
+	_camera.position = focus + ray * (9.6 if _garage else _site_distance)
 	_camera.look_at(focus)
 	_view.render_target_update_mode = SubViewport.UPDATE_ONCE

@@ -1,9 +1,13 @@
-[gd_resource type="Resource" script_class="Resource" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="Resource" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/contract_spec.gd" id="1"]
 
+[ext_resource type="PackedScene" path="res://assets/models/environment/training_courtyard.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/facade_masonry_skin.glb" id="3"]
+
 [resource]
 script = ExtResource("1")
+scenery = ExtResource("2")
 id = "first_swing"
 title = "First Swing"
 district = "Residential"
@@ -17,12 +21,12 @@ target_percent = 25
 required_hits = Array[StringName](["Panel_0_0", "Panel_0_1", "Panel_0_2", "Panel_0_3"])
 any_required_hit = true
 pieces = Array[Dictionary]([
-{"id": "Panel_0_0", "position": Vector3(-1.6800000000000002, 0.92, -1.32), "size": Vector3(1.08, 1.82, 0.48), "tint": "#c4a583", "weight": 5, "supports": [], "resistance": 2.45, "roll": 0},
+{"id": "Panel_0_0", "facade": ExtResource("3"), "position": Vector3(-1.6800000000000002, 0.92, -1.32), "size": Vector3(1.08, 1.82, 0.48), "tint": "#c4a583", "weight": 5, "supports": [], "resistance": 2.45, "roll": 0},
 {"id": "Panel_1_0", "position": Vector3(-1.6800000000000002, 2.3, -1.32), "size": Vector3(1.08, 0.88, 0.48), "tint": "#dac2a1", "weight": 3, "supports": ["Panel_0_0"], "resistance": 2.45, "roll": 0},
-{"id": "Panel_0_1", "position": Vector3(-0.56, 0.92, -1.32), "size": Vector3(1.08, 1.82, 0.48), "tint": "#c4a583", "weight": 5, "supports": [], "resistance": 2.45, "roll": 0},
+{"id": "Panel_0_1", "facade": ExtResource("3"), "position": Vector3(-0.56, 0.92, -1.32), "size": Vector3(1.08, 1.82, 0.48), "tint": "#c4a583", "weight": 5, "supports": [], "resistance": 2.45, "roll": 0},
 {"id": "Panel_1_1", "position": Vector3(-0.56, 2.3, -1.32), "size": Vector3(1.08, 0.88, 0.48), "tint": "#dac2a1", "weight": 3, "supports": ["Panel_0_1"], "resistance": 2.45, "roll": 0},
-{"id": "Panel_0_2", "position": Vector3(0.56, 0.92, -1.32), "size": Vector3(1.08, 1.82, 0.48), "tint": "#c4a583", "weight": 5, "supports": [], "resistance": 2.45, "roll": 0},
+{"id": "Panel_0_2", "facade": ExtResource("3"), "position": Vector3(0.56, 0.92, -1.32), "size": Vector3(1.08, 1.82, 0.48), "tint": "#c4a583", "weight": 5, "supports": [], "resistance": 2.45, "roll": 0},
 {"id": "Panel_1_2", "position": Vector3(0.56, 2.3, -1.32), "size": Vector3(1.08, 0.88, 0.48), "tint": "#dac2a1", "weight": 3, "supports": ["Panel_0_2"], "resistance": 2.45, "roll": 0},
-{"id": "Panel_0_3", "position": Vector3(1.6800000000000002, 0.92, -1.32), "size": Vector3(1.08, 1.82, 0.48), "tint": "#c4a583", "weight": 5, "supports": [], "resistance": 2.45, "roll": 0},
+{"id": "Panel_0_3", "facade": ExtResource("3"), "position": Vector3(1.6800000000000002, 0.92, -1.32), "size": Vector3(1.08, 1.82, 0.48), "tint": "#c4a583", "weight": 5, "supports": [], "resistance": 2.45, "roll": 0},
 {"id": "Panel_1_3", "position": Vector3(1.6800000000000002, 2.3, -1.32), "size": Vector3(1.08, 0.88, 0.48), "tint": "#dac2a1", "weight": 3, "supports": ["Panel_0_3"], "resistance": 2.45, "roll": 0},
 ])
