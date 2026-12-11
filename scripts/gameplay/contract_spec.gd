@@ -29,6 +29,9 @@ const CATEGORIES := ["Standard demolition", "Precision", "Limited swings", "Time
 @export var require_preservation := false
 @export var mastery_seconds := 0.0
 @export var pieces: Array[Dictionary] = []
+# Optional order lock: {"id": "ChargingHanger", "requires": "ForgeFoot"} keeps
+# the first module intact until the second module has been released.
+@export var braced: Array[Dictionary] = []
 @export var protected_objects: Array[Dictionary] = []
 @export var restricted := Rect2()
 @export var salvage_piece: StringName

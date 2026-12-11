@@ -882,3 +882,5 @@ References are starting points; agents must check documentation against installe
 - Phase 1 (audit): the baseline is recorded in [STATUS.md](STATUS.md) and the new assessment.
 - Phase 4 (startup and menu): done as described above. Studio splash, threaded load, animated 3D menu, five implemented destinations, hub wrappers, portrait and landscape layouts.
 - Phases 2, 3, 5–10: still open. The physics defects listed in the reliability brief, the 80–120 sound library, the pooled VFX library, the premium pass on the first five contracts, device profiling and release preparation were not delivered in this build.
+
+- 0.17.1 adds an order-lock mechanic to Final Shift so the contract is not a second copy of the two-support pattern. The two-swing route and its three-star result stay intact.

@@ -15,8 +15,8 @@ category = 3
 primary = "Drop the charging gantry and the whole forge stack."
 efficiency = "Finish in three swings or fewer."
 mastery_label = "Use two swings to release a chain of at least fourteen pieces and keep the shift office intact."
-tutorial = "Hit the concrete forge foot at the starting height. Drive left, lift the ball and release the steel charging hanger. The stack hangs on both supports."
-hud_hint = "Forge foot low, charging hanger high. Spare the shift office."
+tutorial = "The steel charging hanger is braced until the concrete forge foot falls. Hit the foot at the starting height, drive left, lift the ball and release the freed hanger. The stack hangs on both supports."
+hud_hint = "Concrete pins steel: drop the forge foot before the charging hanger. Spare the shift office."
 par = 3
 mastery_par = 2
 time_limit = 30.0
@@ -47,3 +47,4 @@ pieces = Array[Dictionary]([
 {"id": "ScaffoldDeck", "position": Vector3(-1.66, 2.80, -1.72), "size": Vector3(0.78, 0.20, 0.74), "tint": "#b79c6a", "weight": 2, "supports": ["ScaffoldBeam"], "resistance": 2.15, "surface": "timber", "roll": 0},
 {"id": "GaugeGlass", "position": Vector3(0.30, 3.46, -2.34), "size": Vector3(1.10, 0.34, 0.18), "tint": "#65969d", "weight": 2, "supports": ["StackCrown"], "resistance": 1.85, "surface": "glass", "roll": 0},
 ])
+braced = Array[Dictionary]([{"id": "ChargingHanger", "requires": "ForgeFoot"}])

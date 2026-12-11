@@ -4,6 +4,8 @@ signal progress_changed(detached: int)
 signal piece_detached(id: StringName, direct_hit: bool)
 signal material_impact(point: Vector3, intensity: float, direct: bool, surface: StringName)
 signal impact_feedback(point: Vector3, intensity: float, direct: bool)
+signal brace_blocked(id: StringName)
+signal brace_released(id: StringName)
 
 const DebrisPiece := preload("res://scripts/destruction/debris_piece.gd")
 const Graybox := preload("res://scripts/gameplay/graybox.gd")
@@ -30,6 +32,8 @@ var cap_wait_ticks := 0
 var peak_graph_usec := 0
 var direct_hits: Array[StringName] = []
 var peak_cascade := 0
+var brace_blocks := 0
+var braced_until: Dictionary[StringName, StringName] = {}
 var protected_damage := false
 var recovered := false
 var clearance_ready := false
@@ -53,6 +57,7 @@ var _landing_strength := 0.0
 var _landing_point := Vector3.ZERO
 var _landing_surface := &"stone"
 var _damage: Dictionary[StringName, float] = {}
+var _braces: Dictionary[StringName, Node3D] = {}
 
 
 func _ready() -> void:
@@ -64,8 +69,50 @@ func _ready() -> void:
 		var body := _pieces[StringName(piece.id)]
 		body.rotation.z = piece.roll
 		Graybox.add_details(body, piece)
+	for entry in spec.braced:
+		var held := StringName(entry.get("id", ""))
+		var pin := StringName(entry.get("requires", ""))
+		if _pieces.has(held) and _pieces.has(pin) and held != pin:
+			braced_until[held] = pin
+			_add_brace(held, pin)
 	for item in spec.protected_objects:
 		_add_protected(item)
+
+
+func _add_brace(held: StringName, pin: StringName) -> void:
+	# A visible steel strut shows which module is pinned by which support.
+	var from := _pieces[pin].position
+	var to := _pieces[held].position
+	var span := to - from
+	var strut := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.055
+	mesh.bottom_radius = 0.055
+	mesh.height = maxf(span.length(), 0.12)
+	mesh.radial_segments = 6
+	strut.mesh = mesh
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color("#d1842c")
+	steel.metallic = 0.55
+	steel.roughness = 0.32
+	strut.material_override = steel
+	strut.position = (from + to) * 0.5
+	if span.length() > 0.01:
+		strut.quaternion = Quaternion(Vector3.UP, span.normalized())
+	strut.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(strut)
+	_braces[held] = strut
+
+
+func _release_braces(pin: StringName) -> void:
+	for held in braced_until.keys():
+		if braced_until[held] != pin:
+			continue
+		braced_until.erase(held)
+		if _braces.has(held):
+			_braces[held].queue_free()
+			_braces.erase(held)
+		brace_released.emit(held)
 
 
 func _add_protected(item: Dictionary) -> void:
@@ -231,6 +278,13 @@ func receive_contact(target: Object, velocity: Vector3, normal: Vector3, point: 
 	var speed := -velocity.dot(normal)
 	if not is_finite(speed) or not point.is_finite() or speed < 1.25 or _strikes.has(block.name):
 		return
+	if braced_until.has(block.name):
+		# A braced module cannot be knocked out before its pin falls.
+		brace_blocks += 1
+		brace_blocked.emit(block.name)
+		impact_feedback.emit(point, 2.2, true)
+		material_impact.emit(point, 2.2, true, block.surface)
+		return
 	if block.name == Catalog.SPECS[layout].salvage_piece:
 		salvage_damaged = true
 	var energy := 0.5 * speed * speed
@@ -273,3 +327,4 @@ func _detach(block: RigidBody3D, impulse: Vector3, offset: Vector3, direct_hit: 
 		peak_cascade = maxi(peak_cascade, _cascade_releases)
 	piece_detached.emit(block.name, direct_hit)
 	progress_changed.emit(detached_count)
+	_release_braces(block.name)

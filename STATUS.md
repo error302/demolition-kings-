@@ -81,3 +81,11 @@ Navigation uses five hub scenes that inherit the dispatch scene with an `open_vi
 The visual pass adds a CC0 Poly Haven sky, a CC0 ambientCG concrete ground material with triplanar mapping, and Barlow display and body fonts in the shared theme. The sky and the textured ground are applied to every contract scene and to the 3D preview.
 
 Not done in this build: the 80–120 sound library and audio bus mix, the pooled VFX library, the premium pass on the first five contracts, device profiling and release preparation. The S22 has not run this build. Recommended scores are in [the assessment](docs/ASSESSMENT.md).
+
+## 0.17.1 Final Shift order lock
+
+Final Shift no longer repeats the low-support plus raised-support shape on its own. The steel `ChargingHanger` is now braced by the concrete `ForgeFoot`: while the foot stands, a direct hit on the hanger is spent but deals no damage and releases nothing. When the foot falls, the brace opens with a metal cue and the hanger can be knocked out.
+
+The tested two-swing route is unchanged. A normal strike drops the foot, the 72-tick left drive and the 0.25 hoist line up the freed hanger, and the second strike still releases 18/18 modules in a 16-piece chain for three stars. A new fixture proves the gate: the hanger first costs one swing, `brace_blocks` is at least one, the hanger keeps its target layer and nothing detaches.
+
+The braced modules are declared per contract with `braced = [{"id": ..., "requires": ...}]` on the contract resource. Other 29 contracts leave the list empty, so their tests and routes are unchanged. The brace is drawn as a thin steel strut between the two modules and the HUD replaces its hint with the lock rule while the pin stands.

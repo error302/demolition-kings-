@@ -39,6 +39,10 @@ func _initialize() -> void:
 				_check(support != piece.id and pieces.has(support), spec, "support exists")
 		for id in spec.required_hits:
 			_check(pieces.has(String(id)), spec, "mastery target exists")
+		for entry in spec.braced:
+			_check(pieces.has(String(entry.get("id", ""))) and pieces.has(String(entry.get("requires", "")))
+				and entry.get("id", "") != entry.get("requires", ""),
+				spec, "brace holds a scored module until its scored pin is released")
 		for item in spec.protected_objects:
 			_check(not pieces.has(item.id) and item.size.is_finite() and item.position.is_finite()
 				and item.size.x > 0.0 and item.size.y > 0.0 and item.size.z > 0.0,

@@ -7,6 +7,7 @@ const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
 const Attempt := preload("res://scripts/gameplay/contract_attempt.gd")
 const Save := preload("res://scripts/gameplay/contract_save.gd")
 const Rules := preload("res://scripts/gameplay/contract_rules.gd")
+const Graybox := preload("res://scripts/gameplay/graybox.gd")
 
 var _failures := 0
 
@@ -17,6 +18,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	await _golden_route(28, "final_shift")
+	await _braced_support()
 	await _kings_contract()
 	await _missed_mastery()
 	await _timeout_failure()
@@ -40,6 +42,9 @@ func _golden_route(index: int, id: String) -> void:
 	site.crane.swipe_swing(1.0, 0.065)
 	await _wait(78)
 	_check(site.wall.direct_hits.size() == 1, id + " releases its first support with one swing")
+	if id == "final_shift":
+		_check(site.wall.braced_until.is_empty() and site.wall.brace_blocks == 0,
+			"dropping the forge foot frees the braced charging hanger")
 	await _drive_left(site)
 	site.crane.swipe_height(-0.25)
 	await _wait(54)
@@ -53,6 +58,26 @@ func _golden_route(index: int, id: String) -> void:
 	_check(not site.wall.protected_damage, id + " keeps every protected prop intact")
 	if id == "final_shift":
 		_check(site.wall.detached_count == site.wall.piece_count(), id + " releases every module")
+	paused = false
+	unload_current_scene()
+	await create_timer(0.75).timeout
+
+
+func _braced_support() -> void:
+	# The hanger is pinned by the concrete foot. Hitting it first must not work.
+	var site = await _open(28)
+	await _drive_left(site)
+	site.crane.swipe_height(-0.25)
+	await _wait(54)
+	site.crane.swipe_swing(1.0, 0.065)
+	await _wait(150)
+	var hanger: Node = site.wall._pieces[&"ChargingHanger"]
+	_check(site.wall.brace_blocks > 0, "final_shift braces the hanger until the forge foot is down")
+	_check(site.wall.braced_until.has(&"ChargingHanger"), "the brace stays locked after a direct hit")
+	_check(hanger.collision_layer == Graybox.TARGET and site.wall.detached_count == 0,
+		"a braced hit releases nothing")
+	_check(site._attempt.swings == 1, "a braced hit still spends the swing")
+	_check(not site.wall.direct_hits.has(&"ChargingHanger"), "the braced hanger is not scored")
 	paused = false
 	unload_current_scene()
 	await create_timer(0.75).timeout

@@ -244,6 +244,8 @@ func _ready() -> void:
 	crane.contact.connect(wall.receive_contact)
 	crane.swing_released.connect(_record_swing)
 	wall.progress_changed.connect(_update_readout)
+	wall.brace_blocked.connect(_on_brace_blocked)
+	wall.brace_released.connect(func(_id: StringName) -> void: _update_readout(0))
 	wall.piece_detached.connect(_score_feedback)
 	wall.material_impact.connect(effects.play)
 	if OS.is_debug_build():
@@ -790,6 +792,10 @@ func _result_secondary() -> void:
 		_next_site()
 
 
+func _on_brace_blocked(_id: StringName) -> void:
+	_banner.announce("Support braced", "Release its pin before this section can fall", 2)
+
+
 func _update_readout(_detached: int) -> void:
 	_readout.text = Catalog.SPECS[site].title
 	if _attempt.update_progress(wall.detached_weight, wall.total_weight, wall.recovered, wall.clearance_ready):
@@ -821,6 +827,8 @@ func _update_readout(_detached: int) -> void:
 	if wall.protected_damage or _restricted_breach:
 		objective += " · Site protection breached"
 	var hint := spec.hud_hint if not spec.hud_hint.is_empty() else spec.tutorial
+	if not wall.braced_until.is_empty():
+		hint = "A braced support is locked. Release its pin before it can be knocked out."
 	_hint.text = "%s\n%s" % [objective, hint]
 
 

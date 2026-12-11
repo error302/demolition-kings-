@@ -310,3 +310,15 @@ Do not run two fixtures that settle rewards at the same time. They share `user:/
 - Startup is covered end to end in headless mode only. The splash holds for at least 1.5 s while the menu scene loads on a worker thread.
 - Captures at 540 × 1170 and 1170 × 540 show the 3D site, the crane, the hanging ball, the sky and the textured ground with the menu panel. The panel no longer overflows the frame after the reference canvas was fixed to 1080 × 1600 and 1920 × 1080.
 - Regression fixtures still pass: first swing, structure graph, portrait contract controls, landscape gestures, content validator (30 resources).
+
+## 0.17.1 Final Shift brace
+
+```powershell
+& $godot --headless --path . --script res://tests/final_contracts_smoke.gd
+& $godot --headless --path . --script res://tests/validate_contract_content.gd
+```
+
+- The content validator now checks that every `braced` entry names two scored modules and that the held module is not its own pin. Final Shift validates with its new entry.
+- `final_contracts_smoke.gd` adds a blocked-first route. Driving left, hoisting and striking the hanger first spends one swing, records at least one brace block, keeps the hanger on the target layer and detaches nothing.
+- The same fixture confirms the golden route still clears 18/18 in two swings with a 16-piece chain and three stars, and that dropping the forge foot empties `braced_until`.
+- A close-up capture put a temporary camera next to the brace midpoint and showed the steel strut between the foot and the hanger. The temporary script was deleted.

@@ -134,3 +134,9 @@ Remaining: the S22 has not played either new contract. A physical run should con
 The hub entries `scenes/contracts/hub_*.tscn` inherit `dispatch.tscn` and set `open_view` (`home`, `briefing`, `contracts`, `trophies`, `career`, `garage`, `settings`) plus `exit_to_menu = true`. `first_swing.gd` maps them onto `career_board.gd`, and `career_board.exit_to_menu` changes the back label and the close action. Keep both defaults (`open_view = "home"`, `exit_to_menu = false`) so the site scenes and the existing fixtures behave as before.
 
 The menu does not play music yet. Add a licensed loop on a Music bus before release, and keep it muted until the player enables sound.
+
+## 0.17.1 braced supports
+
+`contract_spec.gd` has `braced: Array[Dictionary]`. Each entry is `{"id": held, "requires": pin}`. `target_wall.gd` copies valid entries into `braced_until`, draws a thin steel strut between the two modules in `_braces`, blocks damage to the held module and emits `brace_blocked`, then frees the strut and emits `brace_released` when the pin detaches. `first_swing.gd` announces the block and swaps the HUD hint for the lock rule.
+
+Only `assets/contracts/final_shift.tres` uses it: `ChargingHanger` stays locked until `ForgeFoot` detaches. Keep the pin a root module that the authored route removes first, or the lock hides the only route. A blocked hit still costs a swing on purpose.
