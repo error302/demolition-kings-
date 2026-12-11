@@ -4,6 +4,7 @@ const Crane := preload("res://scripts/machines/crane.gd")
 const Spec := preload("res://scripts/gameplay/contract_spec.gd")
 const Graybox := preload("res://scripts/gameplay/graybox.gd")
 const STREET := preload("res://assets/models/environment/worksite_street.glb")
+const SKY := preload("res://assets/environment/daylight_sky.tres")
 
 var _world := Node3D.new()
 var _view := SubViewport.new()
@@ -31,7 +32,9 @@ func _ready() -> void:
 	_view.add_child(_world)
 	var environment := WorldEnvironment.new()
 	environment.environment = Environment.new()
-	environment.environment.background_mode = Environment.BG_COLOR
+	environment.environment.background_mode = Environment.BG_SKY
+	environment.environment.sky = SKY
+	environment.environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	environment.environment.background_color = Color("#344c56")
 	environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.environment.ambient_light_color = Color("#dce4e5")

@@ -1,0 +1,10 @@
+[gd_resource type="Sky" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environment/sky/daylight_sky_1k.hdr" id="1"]
+
+[sub_resource type="PanoramaSkyMaterial" id="panorama"]
+panorama = ExtResource("1")
+energy_multiplier = 1.0
+
+[resource]
+sky_material = SubResource("panorama")

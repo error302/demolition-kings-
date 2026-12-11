@@ -298,3 +298,15 @@ Campaign material landings were 113 stone, 26 timber, 85 steel and 6 glass conta
 The briefing and live-site captures in both orientations used `tests/framing_capture.gd` at 540 × 1170 and 1170 × 540. The breakable structures, protected props and the marked approach are inside the frame. The approach marking sits to the left of the crane because the crane body hides any marking placed directly under it.
 
 Do not run two fixtures that settle rewards at the same time. They share `user://career`; one combined run produced one false Clear Access failure (0 swings, 0 stars) while another fixture was writing the same save. The campaign passes when it runs alone.
+
+## 0.17.0 startup and menu
+
+```powershell
+& $godot --headless --path . --script res://tests/menu_flow_smoke.gd
+& $godot --path . --script res://tests/framing_capture.gd -- --mode=scene --scene=res://scenes/ui/main_menu.tscn --size=540x1170 --out=<file>.png
+```
+
+- `menu_flow_smoke.gd` passes 38 checks. It confirms the splash loads the main menu, the menu offers exactly the five implemented destinations, the primary action is Continue career or Start career, every hub opens its requested tab, the back label reads Main menu, and each hub returns to the menu.
+- Startup is covered end to end in headless mode only. The splash holds for at least 1.5 s while the menu scene loads on a worker thread.
+- Captures at 540 × 1170 and 1170 × 540 show the 3D site, the crane, the hanging ball, the sky and the textured ground with the menu panel. The panel no longer overflows the frame after the reference canvas was fixed to 1080 × 1600 and 1920 × 1080.
+- Regression fixtures still pass: first swing, structure graph, portrait contract controls, landscape gestures, content validator (30 resources).

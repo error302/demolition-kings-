@@ -124,3 +124,13 @@ Both resources follow the existing ContractSpec fields and need no new code. The
 Run `tests/final_contracts_smoke.gd` for the two golden routes, a three-swing two-star route, a timed failure and the settlement replay checks. Use `tests/portrait_contract_controls_smoke.gd -- --finale` and add `--landscape` for the touch routes. `tests/framing_capture.gd` saves briefing and live-site frames for framing review. Do not run fixtures that settle rewards at the same time: they share `user://career`.
 
 Remaining: the S22 has not played either new contract. A physical run should confirm the two-swing routes, the approach clearance, the frame times and the "Campaign complete" transition. The Final Shift physics monitor peak of 589 ms in one headless portrait run disagrees with its 21 ms worst frame and needs a device measurement. Broader device-matrix, audio and thermal gates stay open as before.
+
+## 0.17.0 startup and menu handover
+
+`project.godot` starts at `scenes/boot/boot.tscn`. `scripts/ui/boot.gd` draws the studio mark, requests `scenes/ui/main_menu.tscn` with `ResourceLoader.load_threaded_request`, and switches after a 1.5 s minimum hold. Do not point `run/main_scene` back at a contract scene.
+
+`scripts/ui/main_menu.gd` owns the menu UI and navigation, and `scripts/ui/menu_world.gd` owns the diorama. The diorama reuses `crane.gd` constants and the chassis, turret and ball GLBs without physics. Set `reduced` on `menu_world.gd` to stop the camera drift and the swing.
+
+The hub entries `scenes/contracts/hub_*.tscn` inherit `dispatch.tscn` and set `open_view` (`home`, `briefing`, `contracts`, `trophies`, `career`, `garage`, `settings`) plus `exit_to_menu = true`. `first_swing.gd` maps them onto `career_board.gd`, and `career_board.exit_to_menu` changes the back label and the close action. Keep both defaults (`open_view = "home"`, `exit_to_menu = false`) so the site scenes and the existing fixtures behave as before.
+
+The menu does not play music yet. Add a licensed loop on a Music bus before release, and keep it muted until the player enables sound.

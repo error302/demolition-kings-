@@ -11,6 +11,7 @@ const Briefing := preload("res://scripts/ui/contract_briefing.gd")
 var _out := ""
 var _mode := "briefing"
 var _site := 28
+var _scene := ""
 
 
 func _initialize() -> void:
@@ -22,6 +23,7 @@ func _initialize() -> void:
 			"out": _out = parts[1]
 			"mode": _mode = parts[1]
 			"site": _site = int(parts[1])
+			"scene": _scene = parts[1]
 			"size":
 				var extent := parts[1].split("x")
 				if extent.size() == 2:
@@ -47,7 +49,7 @@ func _run() -> void:
 		var frame := Rect2(Vector2.ZERO, Vector2(viewport.size))
 		briefing.layout(frame, viewport.size.y > viewport.size.x)
 	else:
-		change_scene_to_file(Catalog.SPECS[_site].scene_path)
+		change_scene_to_file(_scene if not _scene.is_empty() else Catalog.SPECS[_site].scene_path)
 		await scene_changed
 		for index in range(12):
 			await process_frame

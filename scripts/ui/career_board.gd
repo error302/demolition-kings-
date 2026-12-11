@@ -42,6 +42,9 @@ var _catalog_style: StyleBoxFlat
 var _home_preview: SitePreview
 var _panel_size := Vector2(1400, 930)
 var return_to_home := false
+var close_label := "Back to site"
+var exit_to_menu := false
+const VIEWS := {"contracts": 0, "trophies": 1, "career": 2, "garage": 3, "settings": 4}
 
 
 func _ready() -> void:
@@ -149,6 +152,10 @@ func display_contracts() -> void:
 	_draw_tab(0)
 
 
+func open_view(view: String) -> void:
+	_draw_tab(int(VIEWS.get(view, 0)))
+
+
 func _reset_list() -> void:
 	_home_preview = null
 	for child in _list.get_children():
@@ -167,7 +174,7 @@ func _draw_tab(tab: int) -> void:
 	_catalog.show()
 	_tabs.show()
 	_close.show()
-	_close.text = "Home" if return_to_home else "Back to site"
+	_close.text = close_label if exit_to_menu else ("Home" if return_to_home else "Back to site")
 	_selected_tab = tab
 	for index in range(_tab_buttons.size()):
 		_tab_buttons[index].theme_type_variation = &"PrimaryButton" if index == tab else &"Button"

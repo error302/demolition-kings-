@@ -7,10 +7,10 @@ const DEBRIS := 8
 const PENDING := 16
 
 
-static func box(parent: Node3D, at: Vector3, size: Vector3, color: Color) -> void:
+static func box(parent: Node3D, at: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
 	mesh.size = size
-	solid(parent, mesh, at, color)
+	return solid(parent, mesh, at, color)
 
 
 static func solid(parent: Node3D, mesh: PrimitiveMesh, at: Vector3, color: Color) -> MeshInstance3D:

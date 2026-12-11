@@ -69,3 +69,15 @@ Build 0.16.0 completes the campaign with Final Shift and King's Contract. Final 
 The real-time desktop campaign now clears all 30 contracts at three stars, including the earlier 28. The portrait and landscape desktop control fixtures pass both new routes in two swings. The content validator accepts 30 resources. First Swing, structure graph, M2 sites, contract field failures, gesture and M3 save fixtures pass. The new finale fixture covers a three-swing two-star clear, a timed failure, a first 220-coin mastery, one duplicate settlement with no extra pay and a 56-coin distinct replay.
 
 Blender 5.3 generated `final_shift.glb`, `kings_contract.glb` and two facade skins from `source_art/build_final_shift.py`. Scenery is static and adds no physics bodies. Frame times for the new sites were measured on desktop only. The S22 has not run Final Shift or King's Contract yet, so the device gate for M6 stays open.
+
+## 0.17.0 startup and menu pass
+
+Build 0.17.0 replaces the direct-to-contract start with an application flow: a Nurheli Solutions splash, a threaded load of the menu, then an animated main menu. `project.godot` now starts at `scenes/boot/boot.tscn`. The old `scenes/contracts/dispatch.tscn` still opens the career board, but only when the player asks for it.
+
+The menu is a real 3D diorama: the shared street, an authored site backdrop, the crawler crane with a slow turret sway and a hanging ball on a live cable, drifting camera, sky environment and slow dust. It shows the player rank, coins and the next contract, and it offers Continue career (Start career for a new save), Contracts, Machinery garage, Trophy room and Settings. Free Demolition is not offered because it is not implemented. The layout is a bottom sheet in portrait and a left panel in landscape, with a 1080 × 1600 and 1920 × 1080 reference canvas and Android safe-area clamping.
+
+Navigation uses five hub scenes that inherit the dispatch scene with an `open_view` value. Closing a hub returns to the menu. Continue career opens the next uncleared briefing.
+
+The visual pass adds a CC0 Poly Haven sky, a CC0 ambientCG concrete ground material with triplanar mapping, and Barlow display and body fonts in the shared theme. The sky and the textured ground are applied to every contract scene and to the 3D preview.
+
+Not done in this build: the 80–120 sound library and audio bus mix, the pooled VFX library, the premium pass on the first five contracts, device profiling and release preparation. The S22 has not run this build. Recommended scores are in [the assessment](docs/ASSESSMENT.md).
