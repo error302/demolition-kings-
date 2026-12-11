@@ -58,7 +58,9 @@ func _ready() -> void:
 	for piece in spec.pieces:
 		add_panel(StringName(piece.id), piece.position, piece.size, Color(piece.tint),
 			piece.supports, piece.weight, piece.resistance, StringName(piece.get("surface", "stone")))
-		_pieces[StringName(piece.id)].rotation.z = piece.roll
+		var body := _pieces[StringName(piece.id)]
+		body.rotation.z = piece.roll
+		Graybox.add_details(body, piece)
 	for item in spec.protected_objects:
 		_add_protected(item)
 
@@ -72,6 +74,7 @@ func _add_protected(item: Dictionary) -> void:
 	prop.set_meta(&"protected", true)
 	Graybox.collider(prop, item.size)
 	Graybox.box(prop, Vector3.ZERO, item.size, Color(item.tint))
+	Graybox.add_details(prop, item)
 	add_child(prop)
 	var sensor := Area3D.new()
 	sensor.collision_layer = 0

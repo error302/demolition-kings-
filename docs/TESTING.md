@@ -156,3 +156,20 @@ Run `tests/pendulum_ccd_smoke.gd -- --moving-debris` with `--fixed-fps 20`, 30, 
 Signed final debug build SHA-256 `EFEE78D3F60E90DA1698AFA32A5E5DEF492354CA249C08BFDA87CEA11466F5E3`.
 
 The final S22 APK installed without clearing data. **More contracts** reached Old Garden Wall, which advanced to the Salvage Bay briefing. Both earned three stars by touch. On a Salvage Bay replay, a vertical swipe raised the cable before the next strike. The damaged-crate result awarded zero stars and left the wallet at 2,252 coins with unchanged XP. The app log covers the run and device rotation settings were restored.
+
+## 0.9.0 Residential contract playtest
+
+The validator accepted all thirteen authored resources. The desktop base-crane regression passed the full set. The new routes were:
+
+| Contract | Detached pieces | Swings | Stars | Route |
+|---|---:|---:|---:|---|
+| Timber Shed | 5/5 | 1 | 3 | Use a lighter horizontal swipe on the timber brace |
+| Keep the Gate | 3/3 | 1 | 3 | Strike the orange pier and preserve the gate and access strip |
+| Brick Duplex | 7/7 | 2 | 3 | Strike the right support, Drive left, and strike again |
+| Corner Row | 7/7 | 2 | 3 | Clear the two terraces before the mastery deadline |
+| Small Storefront | 4/4 | 1 | 3 | Raise the ball by about 0.25 m to strike the bracket above the counter |
+| Courtyard House | 9/9 | 2 | 3 | Reposition across both wings and spare the fountain while releasing a five-piece chain |
+
+The save regression confirms the combined Courtyard House mastery loses its third star when the protection condition is breached. The signed APK SHA-256 is `31093FB917F63BEAE8B00B2E0CABC852EBEF89A84B8F96623B0F06C122DE734B`.
+
+The final APK installed over the existing Galaxy S22 career. The portrait run used the saved in-game Portrait choice and left Android rotation settings alone. Timber Shed, Keep the Gate and Small Storefront earned three stars. Brick Duplex reached 3/7 after the first support. Corner Row and Courtyard House were exercised from their actual portrait briefings. The two-swing S22 runs remained incomplete after repositioning. Their desktop golden paths still pass. The next device playtest should measure the commanded drive displacement and verify second-strike alignment while the ball is returning.

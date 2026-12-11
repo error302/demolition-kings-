@@ -1,5 +1,6 @@
 extends SubViewportContainer
 
+const Crane := preload("res://scripts/machines/crane.gd")
 const Spec := preload("res://scripts/gameplay/contract_spec.gd")
 const Graybox := preload("res://scripts/gameplay/graybox.gd")
 
@@ -41,7 +42,8 @@ func _ready() -> void:
 
 
 func present(spec: Spec) -> void:
-	Graybox.box(_world, Vector3(0, -0.15, -0.6), Vector3(6.2, 0.25, 5.2), spec.ground)
+	Graybox.box(_world, Vector3(0, -0.15, 0.0), Vector3(7.4, 0.25, 7.4), spec.ground)
+	Graybox.mark_restricted(_world, spec.restricted, Crane.BASE.z)
 	if spec.recovery_zone.has_area():
 		var zone := spec.recovery_zone
 		Graybox.box(_world, Vector3(zone.get_center().x, 0.015, zone.get_center().y),
@@ -51,6 +53,7 @@ func present(spec: Spec) -> void:
 		box.size = item.size
 		var visual := Graybox.solid(_world, box, item.position, Color(item.tint))
 		visual.rotation.z = item.get("roll", 0.0)
+		Graybox.add_details(visual, item)
 	_frame()
 
 

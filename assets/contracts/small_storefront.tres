@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/contract_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "small_storefront"
+title = "Small Storefront"
+district = "Residential"
+category = 1
+scene_path = "res://scenes/contracts/small_storefront.tscn"
+primary = "Remove the canopy and sign above the counter."
+efficiency = "Finish in two swings or fewer."
+mastery_label = "Strike only the steel canopy bracket and spare the counter."
+tutorial = "Swipe up a short distance before swinging. The bracket is above the cream service counter."
+hud_hint = "Swipe up slightly, then strike the steel bracket."
+require_preservation = true
+required_hits = Array[StringName](["CanopyBracket"])
+protected_objects = [{"id": "ServiceCounter", "position": Vector3(0.36, 0.42, -0.53), "size": Vector3(1.85, 0.83, 0.47), "tint": "#d6c3a0"}]
+ground = Color(0.36471, 0.40000, 0.36078, 1)
+pieces = Array[Dictionary]([
+{"id": "CanopyBracket", "position": Vector3(0.36, 1.66, -1.27), "size": Vector3(1.0, 0.62, 0.63), "tint": "#6f949b", "weight": 5, "supports": [], "resistance": 3.0, "roll": 0, "surface": "steel"},
+{"id": "CanvasAwning", "details": [{"position": Vector3(-0.72, 0, 0.562), "size": Vector3(0.18, 0.19, 0.028), "tint": "#dfa87d"}, {"position": Vector3(-0.36, 0, 0.562), "size": Vector3(0.18, 0.19, 0.028), "tint": "#dfa87d"}, {"position": Vector3(0, 0, 0.562), "size": Vector3(0.18, 0.19, 0.028), "tint": "#dfa87d"}, {"position": Vector3(0.36, 0, 0.562), "size": Vector3(0.18, 0.19, 0.028), "tint": "#dfa87d"}, {"position": Vector3(0.72, 0, 0.562), "size": Vector3(0.18, 0.19, 0.028), "tint": "#dfa87d"}], "position": Vector3(0.32, 2.08, -1.82), "size": Vector3(2.15, 0.23, 1.1), "tint": "#a96154", "weight": 4, "supports": ["CanopyBracket"], "resistance": 2.0, "roll": 0.03, "surface": "timber"},
+{"id": "SignFace", "details": [{"position": Vector3(0, 0, 0.131), "size": Vector3(1.18, 0.042, 0.028), "tint": "#684d37"}], "position": Vector3(0.32, 2.36, -1.82), "size": Vector3(1.59, 0.28, 0.24), "tint": "#d8b562", "weight": 3, "supports": ["CanvasAwning"], "resistance": 2.2, "roll": 0, "surface": "timber"},
+{"id": "AwningReturn", "position": Vector3(-1.12, 1.83, -1.90), "size": Vector3(0.72, 0.22, 0.89), "tint": "#b66e61", "weight": 2, "supports": ["CanvasAwning"], "resistance": 2.2, "roll": 0, "surface": "timber"},
+])

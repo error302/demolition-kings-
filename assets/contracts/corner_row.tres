@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/contract_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "corner_row"
+title = "Corner Row"
+district = "Residential"
+category = 3
+scene_path = "res://scenes/contracts/corner_row.tscn"
+primary = "Clear the corner terraces within 34 seconds."
+efficiency = "Finish in three swings or fewer."
+mastery_label = "Complete in two swings within 15 active seconds."
+tutorial = "Clear the red corner pier, then Drive left for the orange return. Line up your second hit before the debris settles."
+hud_hint = "Strike the right pier, then Drive left."
+par = 3
+mastery_par = 2
+time_limit = 34.0
+mastery = 3
+mastery_seconds = 15.0
+ground = Color(0.34902, 0.30588, 0.35686, 1)
+pieces = Array[Dictionary]([
+{"id": "CornerPier", "position": Vector3(0.46, 0.7, -1.23), "size": Vector3(0.86, 1.38, 0.58), "tint": "#a86559", "weight": 6, "supports": [], "resistance": 3.05, "roll": 0},
+{"id": "ReturnPier", "position": Vector3(-1.15, 0.72, -1.29), "size": Vector3(0.82, 1.41, 0.52), "tint": "#b58c5f", "weight": 6, "supports": [], "resistance": 2.4, "roll": 0},
+{"id": "CornerUpper", "details": [{"position": Vector3(0, 0, 0.334), "size": Vector3(0.71, 0.24, 0.025), "tint": "#455561"}], "position": Vector3(0.62, 1.76, -1.68), "size": Vector3(1.2, 0.43, 0.65), "tint": "#b88e83", "weight": 3, "supports": ["CornerPier"], "resistance": 2.45, "roll": 0},
+{"id": "ReturnUpper", "details": [{"position": Vector3(0, 0, 0.369), "size": Vector3(0.58, 0.27, 0.025), "tint": "#546568"}], "position": Vector3(-1.28, 1.68, -1.68), "size": Vector3(0.94, 0.47, 0.72), "tint": "#d6b990", "weight": 3, "supports": ["ReturnPier"], "resistance": 2.45, "roll": 0},
+{"id": "CornerRoof", "position": Vector3(0.62, 2.13, -1.7), "size": Vector3(1.38, 0.2, 1.26), "tint": "#696075", "weight": 3, "supports": ["CornerUpper"], "resistance": 2.7, "roll": -0.08, "surface": "steel"},
+{"id": "ReturnRoof", "position": Vector3(-1.37, 2.02, -1.75), "size": Vector3(1.21, 0.23, 1.35), "tint": "#677079", "weight": 3, "supports": ["ReturnUpper"], "resistance": 2.7, "roll": 0.08, "surface": "steel"},
+{"id": "CrossSill", "position": Vector3(-0.3, 1.48, -1.96), "size": Vector3(2.67, 0.2, 0.53), "tint": "#9b7a6c", "weight": 2, "supports": ["CornerUpper", "ReturnUpper"], "resistance": 2.45, "roll": 0},
+])

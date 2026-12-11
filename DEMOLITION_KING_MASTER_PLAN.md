@@ -376,7 +376,7 @@ Do not introduce more than one new mechanic at a time. Every contract must be co
 - A post-result rewarded offer might grant a fixed bonus equal to ordinary completion reward, excluding first-clear/mastery bonuses. Show exact coin amount. One successful grant per eligible attempt. Failure offers not tied to recovering losses or required progress; optional bonus not offered during gameplay.
 - Do not finalize reward before end conditions and queued collapse events settle. Generate `attempt_id` locally, store settlement transaction and update balance in one atomic save. Retrying the same settlement cannot grant twice.
 
-### 6.3 First five playable contracts and district campaign
+### 6.3 Playable contracts and district campaign
 
 The campaign starts with five handcrafted jobs, in the order below. Each job has a primary objective, an efficiency objective and a specific mastery objective. Replay uses the same stable save IDs. Selection and the result screen lead to a live, drag-to-orbit site briefing. Inspection does not start the timer, crane, or save receipt.
 
@@ -390,11 +390,21 @@ The campaign starts with five handcrafted jobs, in the order below. Each job has
 
 The five-job Android pass established the baseline for the next two contracts. Job 06, Old Garden Wall, teaches the active job clock with a 25-second limit and a 10-second mastery target. Job 07, Salvage Bay, teaches controlled recovery. The marked steel crate must settle inside its recovery zone, and a direct crane strike ends the job without payout. Inspection and pause do not consume either job's active time.
 
-Jobs 08–30 remain the authoring backlog. Advance the campaign with ordinary clears. Keep replay and mastery independent of premium purchases and advertising. Each district introduces a mechanism in a short, readable job before combining it with established rules.
+Jobs 08–13 complete the planned Residential contract set. The sequence reuses the same crawler crane and adds the following decisions through authored geometry and existing physics.
+
+| Order | Contract | Category | Distinct lesson |
+|---|---|---|---|
+| 08 | Timber Shed | Limited swings | A lighter swipe breaks the amber brace and folds the shed roof |
+| 09 | Keep the Gate | Precision | Remove a low pier beside a protected gate and striped access strip |
+| 10 | Brick Duplex | Precision | Reposition between two masonry supports under a shared beam |
+| 11 | Corner Row | Timed job | Repeat the reposition under an active deadline |
+| 12 | Small Storefront | Precision | Raise the ball for the canopy bracket and spare the service counter |
+| 13 | Courtyard House | Chain reaction | Release both wings, reach a five-piece chain and protect the fountain |
+
+Jobs 14–30 remain the authoring backlog. Advance the campaign with ordinary clears. Keep replay and mastery independent of premium purchases and advertising. Each district introduces a mechanism in a short, readable job before combining it with established rules.
 
 | District | Remaining authored contract slots | Building and objective progression |
 |---|---|---|
-| Residential | 08 Timber Shed, 09 Keep the Gate, 10 Brick Duplex, 11 Corner Row, 12 Small Storefront, 13 Courtyard House | Walls, houses and small storefronts. Teach material resistance, protected props and alternate support before narrow access. |
 | Commercial | 14 Warehouse Row, 15 Clear the Drive, 16 Loading Dock, 17 Concrete Office, 18 Three Swings, 19 Glass Annex, 20 Narrow Service Lane, 21 Split-Level Store, 22 Deadline Depot | Bridges, warehouses and larger buildings. Introduce designated salvage and timed work with baseline tools and generous first-job allowances. |
 | Industrial | 23 Factory Gatehouse, 24 Sorting Yard, 25 Machinery Annex, 26 Twin Towers, 27 Workshop Strip, 28 Clear Access, 29 Final Shift, 30 King's Contract | Factories, towers and clearance. Combine material resistance, structural chains, protected equipment and different machinery only after the individual mechanics pass. |
 

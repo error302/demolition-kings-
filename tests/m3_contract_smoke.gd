@@ -54,6 +54,13 @@ func _check_constraints() -> void:
 	lane.update_progress(10, 10)
 	_check(lane.tick(2.0, 0, 0, [&"BarrierKey"], {"breach": true}) and lane.stars == 2,
 		"Service Lane breach removes the protection star but preserves the completed job")
+	var court := Attempt.new()
+	court.start(2, 12)
+	court.record_swing()
+	court.record_swing()
+	court.update_progress(10, 10)
+	_check(court.tick(2.0, 0, 0, [], {"cascade": 5, "breach": true}) and court.stars == 2,
+		"Courtyard House needs both the full chain and the protected fountain for mastery")
 	var house := Attempt.new()
 	house.start(1, 3)
 	for swing in range(3):

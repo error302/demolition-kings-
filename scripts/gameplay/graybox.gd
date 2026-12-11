@@ -30,3 +30,19 @@ static func collider(parent: CollisionObject3D, size: Vector3) -> void:
 	var shape := CollisionShape3D.new()
 	shape.shape = box_shape
 	parent.add_child(shape)
+
+
+static func add_details(parent: Node3D, module: Dictionary) -> void:
+	for detail: Dictionary in module.get("details", []):
+		box(parent, detail.position, detail.size, Color(detail.tint))
+
+
+static func mark_restricted(parent: Node3D, rect: Rect2, spawn_z: float) -> void:
+	if not rect.has_area():
+		return
+	var start := Vector3(rect.position.x, 0.012, rect.position.y + spawn_z)
+	box(parent, start + Vector3(rect.size.x * 0.5, 0, rect.size.y * 0.5),
+		Vector3(rect.size.x, 0.018, rect.size.y), Color("#30383a"))
+	for index in range(6):
+		box(parent, start + Vector3(rect.size.x * 0.5, 0.016, (index + 0.5) * rect.size.y / 6.0),
+			Vector3(rect.size.x, 0.016, 0.10), Color("#e4b94b"))

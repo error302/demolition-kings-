@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/contract_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "timber_shed"
+title = "Timber Shed"
+district = "Residential"
+category = 2
+scene_path = "res://scenes/contracts/timber_shed.tscn"
+primary = "Remove the shed within three swings."
+efficiency = "Finish in two swings or fewer."
+mastery_label = "Use one swing and hit only the amber timber brace."
+tutorial = "The amber brace carries the roof. A slower swipe is enough to break it."
+hud_hint = "Use a lighter swipe on the amber brace."
+swing_limit = 3
+required_hits = Array[StringName](["TimberBrace"])
+ground = Color(0.32157, 0.39608, 0.32157, 1)
+pieces = Array[Dictionary]([
+{"id": "TimberBrace", "details": [{"position": Vector3(-0.36, 0, 0.292), "size": Vector3(0.065, 1.2, 0.025), "tint": "#755538"}, {"position": Vector3(0.36, 0, 0.292), "size": Vector3(0.065, 1.2, 0.025), "tint": "#755538"}, {"position": Vector3(0, 0.21, 0.295), "size": Vector3(0.68, 0.08, 0.025), "tint": "#dcc391"}], "position": Vector3(0.33, 0.66, -0.91), "size": Vector3(0.96, 1.29, 0.57), "tint": "#b38453", "weight": 6, "supports": [], "resistance": 1.6, "roll": 0, "surface": "timber"},
+{"id": "BoardLeft", "position": Vector3(-0.57, 0.65, -1.78), "size": Vector3(0.65, 1.28, 0.53), "tint": "#795d43", "weight": 3, "supports": ["TimberBrace"], "resistance": 1.8, "roll": 0, "surface": "timber"},
+{"id": "BoardRight", "position": Vector3(1.16, 0.59, -1.77), "size": Vector3(0.57, 1.16, 0.54), "tint": "#9d7550", "weight": 3, "supports": ["TimberBrace"], "resistance": 1.9, "roll": 0, "surface": "timber"},
+{"id": "ShedRoof", "position": Vector3(0.28, 1.64, -1.64), "size": Vector3(2.48, 0.18, 1.23), "tint": "#577470", "weight": 4, "supports": ["BoardLeft", "BoardRight"], "resistance": 2.0, "roll": 0.09, "surface": "timber"},
+{"id": "Eaves", "position": Vector3(0.28, 1.46, -1.59), "size": Vector3(2.45, 0.19, 0.42), "tint": "#c8ae85", "weight": 2, "supports": ["ShedRoof"], "resistance": 1.7, "roll": 0, "surface": "timber"},
+])

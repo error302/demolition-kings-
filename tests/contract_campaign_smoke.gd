@@ -20,10 +20,13 @@ func _run() -> void:
 		site.wall.material_impact.connect(_record_landing)
 		await _wait_ticks(32)
 		site.crane.hoist_rate = 1.2
-		site.crane.swipe_swing(1.0, 0.065)
+		if spec.id == "small_storefront":
+			site.crane.swipe_height(-0.25)
+			await _wait_ticks(52)
+		site.crane.swipe_swing(0.76 if spec.id == "timber_shed" else 1.0, 0.065)
 		await _wait_ticks(78)
-		if index == 1:
-			if site.wall.detached_count != 1:
+		if spec.id in ["loading_bay", "brick_duplex", "corner_row", "courtyard_house"]:
+			if index == 1 and site.wall.detached_count != 1:
 				failed += 1
 			site.crane.swipe_drive(Vector2(-0.98, 0))
 			await _wait_ticks(87)

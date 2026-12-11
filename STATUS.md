@@ -1,6 +1,6 @@
 # Demolition King current status
 
-Updated 2026-12-11 against Godot 4.7.2. The current contract build is 0.8.0.
+Updated 2026-12-11 against Godot 4.7.2. The current contract build is 0.9.0.
 
 | ID | State | Evidence / gate |
 |---|---|---|
@@ -8,9 +8,9 @@ Updated 2026-12-11 against Godot 4.7.2. The current contract build is 0.8.0.
 | M1 | PASS | Galaxy S22 aim, height, physical strike, Back, reset, two-finger ownership and interrupted charge verified. Five desktop trials per pendulum completed. |
 | M2 | PASS | Desktop fixtures and the S22 three-site profile passed. The bridge stayed up on one support. Stack Yard released 37/37 with a 24-body peak and a drained queue. Across four collapse windows, p95 was 11.27–12.31 ms and the worst observed frame was 18.54 ms. |
 | M3 | PASS | The offline APK passed swipe-to-result, replay, next contract, abort, cold relaunch and ten consecutive retries on the S22. One first clear earned 220 coins, a distinct replay earned 64, and duplicate taps and restarts left the saved 284-coin balance unchanged. |
-| M4 | IN PROGRESS | Landscape and separated camera controls passed the prior S22 gate. CCD and career rewards are integrated. Seven contracts clear with the base crane. Material impact cues, motion-driven tracks and winch audio, and moving-debris collision fixtures are implemented. Extended device profiling and hands-on audio tuning remain open. |
+| M4 | IN PROGRESS | Landscape and separated camera controls passed the prior S22 gate. CCD and career rewards are integrated. Thirteen contracts clear with the base crane. Material impact cues, motion-driven tracks and winch audio, and moving-debris collision fixtures are implemented. Extended device profiling and hands-on audio tuning remain open. |
 | M5 | NOT STARTED | Excavator and bulldozer. |
-| M6 | PARTIAL | XP, five earned medal tiers, contract bests and two equipment unlocks are playable on seven sites. The remaining campaign is still in the content backlog. |
+| M6 | PARTIAL | XP, five earned medal tiers, contract bests and two equipment unlocks are playable on thirteen sites. The planned Residential set is playable. Commercial and Industrial expansion remains in the backlog. |
 | M7 | NOT STARTED | Optimization, accessibility and device matrix. |
 | M8 | NOT STARTED | Optional rewarded ads and consent. |
 | M9 | NOT STARTED | Release AAB, store assets and testing tracks. |
@@ -31,3 +31,7 @@ The 0.7.1 build follows the phone’s orientation by default and offers Portrait
 The 0.8.0 desktop campaign clears all seven with the base crane. Old Garden Wall completed 5/5 modules in one swing, and Salvage Bay recovered its crate with 3/3 releases in one swing. The authored timer expired without paying and paused without consuming time. A raised physical strike damaged the crate and paid nothing. Moving debris recorded 360/360 contacts and momentum transfers across the three render cadences.
 
 On the Galaxy S22, 0.8.0 installed over the existing save. Catalog paging exposed both new jobs. Touch play earned three stars in Old Garden Wall and Salvage Bay. A raised hit on a Salvage Bay replay returned zero stars and left the wallet and XP unchanged. Android rotation preferences were restored.
+
+Build 0.9.0 adds Timber Shed, Keep the Gate, Brick Duplex, Corner Row, Small Storefront and Courtyard House. The base-crane regression earned three stars on all thirteen contracts. The new jobs require low or raised strikes, protected objects, alternate supports, a timed reposition or a protected structural chain. The next planned job is Commercial contract 14, Warehouse Row.
+
+The signed 0.9.0 build is installed on the Galaxy S22. All six new jobs were exercised at 1080 × 2340 with the saved Portrait setting. Timber Shed, Keep the Gate and Small Storefront saved three-star results. The S22 attempts on Brick Duplex, Corner Row and Courtyard House did not complete the second strike. Improving and retesting the mobile repositioning path remains open.

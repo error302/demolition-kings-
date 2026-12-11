@@ -76,7 +76,7 @@ func _ready() -> void:
 	var spec := Catalog.SPECS[site]
 	$Camera.position += spec.camera_offset
 	_camera_focus = spec.camera_focus
-	_place_restricted_markings(spec.restricted)
+	Graybox.mark_restricted($Site, spec.restricted, Crane.BASE.z)
 	if spec.recovery_zone.has_area():
 		var zone := spec.recovery_zone
 		Graybox.box($Site, Vector3(zone.get_center().x, 0.014, zone.get_center().y),
@@ -185,17 +185,6 @@ func _record_swing() -> void:
 	if limit > 0 and _attempt.swings == limit:
 		crane.block_swing = true
 	_update_readout(wall.detached_count)
-
-
-func _place_restricted_markings(rect: Rect2) -> void:
-	if not rect.has_area():
-		return
-	var start := Vector3(rect.position.x, 0.012, rect.position.y + 3.16)
-	Graybox.box($Site, start + Vector3(rect.size.x * 0.5, 0, rect.size.y * 0.5),
-		Vector3(rect.size.x, 0.018, rect.size.y), Color("#30383a"))
-	for i in range(6):
-		Graybox.box($Site, start + Vector3(rect.size.x * 0.5, 0.016, (i + 0.5) * rect.size.y / 6.0),
-			Vector3(rect.size.x, 0.016, 0.10), Color("#e4b94b"))
 
 
 func _process(delta: float) -> void:
@@ -671,7 +660,8 @@ func _update_readout(detached: int) -> void:
 		objective += " · Waiting for crate recovery"
 	if wall.protected_damage or _restricted_breach:
 		objective += " · Site protection breached"
-	_hint.text = "%s\n%s" % [objective, spec.tutorial]
+	var hint := spec.hud_hint if not spec.hud_hint.is_empty() else spec.tutorial
+	_hint.text = "%s\n%s" % [objective, hint]
 
 
 func _site_box(at: Vector3, dimensions: Vector3, color: Color) -> void:

@@ -41,6 +41,8 @@ func _initialize() -> void:
 			_check(not pieces.has(item.id) and item.size.is_finite() and item.position.is_finite()
 				and item.size.x > 0.0 and item.size.y > 0.0 and item.size.z > 0.0,
 				spec, "protected props are valid and excluded from score")
+		if spec.require_preservation:
+			_check(not spec.protected_objects.is_empty() or spec.restricted.has_area(), spec, "authored preservation target")
 		_check(graph.unsupported().is_empty(), spec, "all modules start grounded")
 		_check(total > 0 and pieces.size() <= 64, spec, "scoring denominator and authored body budget")
 		if spec.category == Spec.Category.SALVAGE:

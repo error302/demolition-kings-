@@ -23,7 +23,7 @@ static func precise(site: int, hits: Array) -> bool:
 
 
 static func mastery_met(spec: Spec, swings: int, hits: Array, facts: Dictionary) -> bool:
-	if swings <= 0 or swings > spec.mastery_par:
+	if swings <= 0 or swings > spec.mastery_par or (spec.require_preservation and facts.get("breach", false)):
 		return false
 	match spec.mastery:
 		Spec.Mastery.DIRECT_PATTERN: return precise(Catalog.SPECS.find(spec), hits)
