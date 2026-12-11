@@ -1,0 +1,177 @@
+extends SceneTree
+
+# Real-time campaign checks for the two finale contracts: the golden route, a
+# missed-mastery route, settlement idempotency and a timed failure.
+
+const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
+const Attempt := preload("res://scripts/gameplay/contract_attempt.gd")
+const Save := preload("res://scripts/gameplay/contract_save.gd")
+const Rules := preload("res://scripts/gameplay/contract_rules.gd")
+
+var _failures := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	await _golden_route(28, "final_shift")
+	await _kings_contract()
+	await _missed_mastery()
+	await _timeout_failure()
+	_settlement_rules()
+	print("FINALE FAILURES: ", _failures)
+	quit(0 if _failures == 0 else 1)
+
+
+func _open(index: int) -> Node:
+	paused = false
+	change_scene_to_file(Catalog.SPECS[index].scene_path)
+	await scene_changed
+	var site = current_scene
+	await _wait(36)
+	site.crane.hoist_rate = 1.2
+	return site
+
+
+func _golden_route(index: int, id: String) -> void:
+	var site = await _open(index)
+	site.crane.swipe_swing(1.0, 0.065)
+	await _wait(78)
+	_check(site.wall.direct_hits.size() == 1, id + " releases its first support with one swing")
+	await _drive_left(site)
+	site.crane.swipe_height(-0.25)
+	await _wait(54)
+	site.crane.swipe_swing(1.0, 0.065)
+	await create_timer(10.0).timeout
+	_report(id, site)
+	_check(site._attempt.state == Attempt.State.RESULTS and site._attempt.stars == 3
+		and site._result_saved, id + " earns three stars from the authored route")
+	_check(site.wall.peak_cascade >= Catalog.SPECS[index].chain_goal if id == "final_shift" else true,
+		id + " reaches its authored chain goal")
+	_check(not site.wall.protected_damage, id + " keeps every protected prop intact")
+	if id == "final_shift":
+		_check(site.wall.detached_count == site.wall.piece_count(), id + " releases every module")
+	paused = false
+	unload_current_scene()
+	await create_timer(0.75).timeout
+
+
+func _kings_contract() -> void:
+	var site = await _open(29)
+	site.crane.swipe_swing(1.0, 0.065)
+	await _wait(78)
+	_check(site.wall.direct_hits.size() == 1, "kings_contract releases its right abutment")
+	await _drive_left(site)
+	await _wait(16)
+	site.crane.swipe_swing(1.0, 0.065)
+	await create_timer(12.0).timeout
+	_report("kings_contract", site)
+	_check(site._attempt.state == Attempt.State.RESULTS and site._attempt.stars == 3
+		and site._result_saved, "kings_contract earns three stars from the authored route")
+	_check(site.wall.clearance_ready, "kings_contract reopens the marked approach")
+	_check(site.wall.detached_count == site.wall.piece_count(), "kings_contract releases every module")
+	_check(not site.wall.protected_damage, "kings_contract keeps the foundation stone intact")
+	_check(site._attempt.elapsed <= Catalog.SPECS[29].mastery_seconds,
+		"kings_contract meets the active-time mastery")
+	paused = false
+	unload_current_scene()
+	await create_timer(0.75).timeout
+
+
+func _missed_mastery() -> void:
+	var site = await _open(28)
+	site.crane.swipe_swing(1.0, 0.065)
+	await _wait(78)
+	site.crane.swipe_swing(1.0, 0.065)
+	await _wait(60)
+	await _drive_left(site)
+	site.crane.swipe_height(-0.25)
+	await _wait(54)
+	site.crane.swipe_swing(1.0, 0.065)
+	await create_timer(10.0).timeout
+	_report("final_shift replay with three swings", site)
+	_check(site._attempt.state == Attempt.State.RESULTS and site._attempt.stars == 2 and site._attempt.swings == 3,
+		"final_shift pays two stars for a three-swing clear")
+	paused = false
+	unload_current_scene()
+	await create_timer(0.75).timeout
+
+
+func _timeout_failure() -> void:
+	var spec := Catalog.SPECS[29]
+	var limit := spec.time_limit
+	spec.time_limit = 1.6
+	var site = await _open(29)
+	var coins: int = site._career.coins()
+	await create_timer(2.4).timeout
+	_check(site._attempt.state == Attempt.State.RESULTS and site._attempt.outcome == Attempt.Outcome.LIMIT
+		and site._attempt.stars == 0, "kings_contract ends at its active-time limit")
+	_check(site._career.coins() == coins, "an expired contract pays nothing")
+	spec.time_limit = limit
+	paused = false
+	unload_current_scene()
+	await create_timer(0.75).timeout
+
+
+func _settlement_rules() -> void:
+	var path := "user://finale-test-" + Crypto.new().generate_random_bytes(7).hex_encode()
+	var save := Save.new(path)
+	_check(save.open(), "finale settlement fixture opens a fresh career")
+	var first := save.begin("final_shift")
+	var paid := save.settle(first, "final_shift", 3, {"progress": 100, "swings": 2, "cascade": 16})
+	_check(paid.get("status") == Save.Status.APPLIED and paid.receipt.earned == 220,
+		"a first finale mastery pays 220 coins")
+	var again := save.settle(first, "final_shift", 3, {"progress": 100, "swings": 2, "cascade": 16})
+	_check(again.get("status") == Save.Status.DUPLICATE and save.coins() == 220,
+		"retrying the same settlement cannot pay twice")
+	var replay := save.begin("final_shift")
+	var replay_paid := save.settle(replay, "final_shift", 2, {"progress": 100, "swings": 3})
+	_check(replay != first and replay_paid.get("status") == Save.Status.APPLIED
+		and replay_paid.receipt.earned == roundi(Rules.reward(2, 3)),
+		"a distinct replay pays the reduced replay reward")
+	_check(Rules.reward(3, 3) == 64 and Rules.reward(3, 0) == 220,
+		"mastery rewards follow the authored first-clear and replay values")
+	for index in Catalog.ORDER:
+		if not ResourceLoader.exists(Catalog.SPECS[index].scene_path, "PackedScene"):
+			_check(false, "every catalog scene exists")
+	_check(Catalog.next(28) == 29 and Catalog.next(29) == Catalog.ORDER[0],
+		"the campaign advances from Final Shift to King's Contract and wraps to the first job")
+
+
+func _drive_left(site: Node) -> void:
+	site.crane.touch_drive = Vector2.LEFT
+	await _wait(72)
+	site.crane.touch_drive = Vector2.ZERO
+
+
+func _report(label: String, site: Node) -> void:
+	print(label, ": ", site.wall.detached_count, "/", site.wall.piece_count(), " | ",
+		site._attempt.progress, "% | ", site._attempt.swings, " swings | ", site._attempt.stars,
+		" stars | hits ", site.wall.direct_hits, " | chain ", site.wall.peak_cascade,
+		" | elapsed ", snappedf(site._attempt.elapsed, 0.01), " | protected ", not site.wall.protected_damage,
+		" | recovered ", site.wall.recovered, " | cleared ", site.wall.clearance_ready)
+	if Catalog.SPECS[site.site].clearance_zone.has_area() and not site.wall.clearance_ready:
+		for body in site.wall.get_children():
+			if body is RigidBody3D:
+				var mesh := body.get_child(1) as MeshInstance3D
+				var bounds := mesh.global_transform * mesh.get_aabb()
+				print("   ", body.name, " | ", body.position, " | frozen ", body.freeze,
+					" | v ", snappedf(body.linear_velocity.length(), 0.01), " w ", snappedf(body.angular_velocity.length(), 0.01),
+					" | x ", snappedf(bounds.position.x, 0.01), "..", snappedf(bounds.end.x, 0.01),
+					" z ", snappedf(bounds.position.z, 0.01), "..", snappedf(bounds.end.z, 0.01),
+					" | in lane ", site.wall._blocks_clearance(body))
+
+
+func _wait(count: int) -> void:
+	for index in range(count):
+		await physics_frame
+
+
+func _check(ok: bool, description: String) -> void:
+	if ok:
+		print("PASS ", description)
+	else:
+		push_error(description)
+		_failures += 1

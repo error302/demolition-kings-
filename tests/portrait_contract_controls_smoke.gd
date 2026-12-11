@@ -24,6 +24,8 @@ func _run() -> void:
 		contracts = Catalog.ORDER.slice(22)
 	elif "--industrial-late" in OS.get_cmdline_user_args():
 		contracts = Catalog.ORDER.slice(25)
+	elif "--finale" in OS.get_cmdline_user_args():
+		contracts = Catalog.ORDER.slice(28)
 	for index in contracts:
 		var spec := Catalog.SPECS[index]
 		paused = false
@@ -46,14 +48,14 @@ func _run() -> void:
 		_pull(input, swing, end)
 		var reposition := spec.id in ["brick_duplex", "corner_row", "courtyard_house", "warehouse_row",
 			"concrete_office", "three_swings", "narrow_service_lane", "split_level_store", "machinery_annex",
-			"twin_towers", "clear_access"]
+			"twin_towers", "clear_access", "final_shift", "kings_contract"]
 		if reposition:
 			await _ticks(75)
 			_check(site.wall.direct_hits.size() == 1, spec.title + " releases its first support")
 			await _drive(input, -98, 72)
 			var travel: Vector3 = site.crane.travel_offset()
 			_check(travel.x < -1.0 and absf(travel.z) < 0.35, spec.title + " repositions on the site axis")
-			if spec.id in ["split_level_store", "machinery_annex"]:
+			if spec.id in ["split_level_store", "machinery_annex", "final_shift"]:
 				_pull(input, hoist, hoist + Vector2(0, -110))
 				await _ticks(54)
 			else:
@@ -65,7 +67,8 @@ func _run() -> void:
 			await _drive(input, 98, 108)
 			await _ticks(16)
 			_pull(input, swing, end)
-		await create_timer(10.0 if spec.id in ["narrow_service_lane", "sorting_yard", "twin_towers", "clear_access"] else 6.0).timeout
+		await create_timer(12.0 if spec.id == "kings_contract" else
+			10.0 if spec.id in ["narrow_service_lane", "sorting_yard", "twin_towers", "clear_access", "final_shift"] else 6.0).timeout
 		_check(site._attempt.state == Attempt.State.RESULTS and site._attempt.stars == 3 and site._result_saved,
 			spec.title + " settles with three stars from the authored route")
 		if spec.id == "three_swings":

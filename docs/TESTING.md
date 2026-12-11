@@ -250,3 +250,50 @@ An ADB touch driver exercised the live Android controls at 1080 × 2340 in Portr
 | Clear Access | Landscape | 2 | 4/4 | 2 | 13.81 ms | 16.08 ms | 6.00 s |
 
 No pieces escaped or waited for a debris slot. The largest release rate was four pieces per physics tick. Each Portrait completion awarded 220 coins and 200 XP. Each Landscape replay paid its 64-coin and 40-XP replay reward. The final save held 28 perfect contracts, 7,300 coins and 5,820 XP at revision 138. The cold launch added no attempt or reward, and the original in-game settings and Android Portrait lock were restored. The playtest logs and result screenshots are in `build/v015-s22`.
+
+## 0.16.0 campaign finale, desktop
+
+All results below are desktop runs of Godot 4.7.2 in Compatibility mode at the headless fixed step. No Android device or emulator ran this build. Commands:
+
+```sh
+GODOT="C:/Users/user/Desktop/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe"
+"$GODOT" --headless --path . --editor --import --quit
+"$GODOT" --headless --path . --script res://tests/validate_contract_content.gd
+"$GODOT" --headless --path . --script res://tests/final_contracts_smoke.gd
+"$GODOT" --headless --path . --script res://tests/contract_campaign_smoke.gd
+"$GODOT" --headless --path . --script res://tests/portrait_contract_controls_smoke.gd -- --finale
+"$GODOT" --headless --path . --script res://tests/portrait_contract_controls_smoke.gd -- --finale --landscape
+"$GODOT" --path . --script res://tests/framing_capture.gd -- --site=28 --mode=briefing --size=540x1170 --out=<file>
+```
+
+| Fixture | Result |
+|---|---|
+| Content validator | 30 contracts accepted. Final Shift 18 modules, King's Contract 15. |
+| Full campaign, real time | 30/30 at three stars, exit 0. |
+| Final Shift, golden route | 18/18, 100%, 2 swings, 3 stars, chain 16, 4.41 s active. |
+| King's Contract, golden route | 15/15, 100%, 2 swings, 3 stars, chain 13, 6.69 s active, approach clear. |
+| Final Shift, three swings | 2 stars and a reduced replay payout. |
+| King's Contract, idle | Timer expiry, zero stars, zero coins, best preserved. |
+| Settlement | First mastery 220 coins, duplicate settlement leaves 220, distinct two-star replay pays 56. |
+| First Swing, structure graph, M2 sites | 13, 4 and 7 checks pass. |
+| M3 save and reward fixture | 43 checks pass. |
+| Gesture and field failures | 10 and 3 checks pass. |
+| CCD contacts at 20 and 60 fixed FPS | 120/120 impacts, zero pass-through, 0.027 m peak cable error. |
+
+Authored routes, from the real crane and the touch fixture:
+
+- Final Shift: a normal-height swing on the concrete `ForgeFoot`, a 72-tick left drive (about 1.42 m), a short upward hoist drag of 0.25, then a full swing on the steel `ChargingHanger`. The gantry stays up until both supports release.
+- King's Contract: a normal-height swing on `CrownAbutmentEast`, the same left drive, then a full swing on `CrownAbutmentWest`. The crown span and its frame fall as one chain and settle outside the marked approach.
+
+Collapse telemetry for the finale fixture, headless:
+
+| Contract | Peak active debris | Peak queued | Releases per tick | Retired | Escaped | p95 frame | Max frame |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Final Shift | 17 | 16 | 4 | 17 | 0 | 7.67 ms | 21.03 ms |
+| King's Contract | 14 | 13 | 4 | 13 | 0 | 7.71 ms | 21.09 ms |
+
+Campaign material landings were 113 stone, 26 timber, 85 steel and 6 glass contacts. The Final Shift window reported a 589 ms physics monitor peak in one portrait run while its worst frame was 21 ms, so that monitor value is treated as a headless artifact and needs a device measurement.
+
+The briefing and live-site captures in both orientations used `tests/framing_capture.gd` at 540 × 1170 and 1170 × 540. The breakable structures, protected props and the marked approach are inside the frame. The approach marking sits to the left of the crane because the crane body hides any marking placed directly under it.
+
+Do not run two fixtures that settle rewards at the same time. They share `user://career`; one combined run produced one false Clear Access failure (0 swings, 0 stars) while another fixture was writing the same save. The campaign passes when it runs alone.

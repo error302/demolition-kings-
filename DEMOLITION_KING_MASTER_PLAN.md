@@ -423,11 +423,12 @@ Jobs 14–22 complete the Commercial run with the base crawler crane.
 | 27 | Workshop Strip | Precision | Raise the ball to the hood hanger and leave the compressor and workbench intact. |
 | 28 | Clear Access | Site clearance | Remove the two delivery obstructions and wait for the marked emergency approach to clear. |
 
-Jobs 29–30 remain the authoring backlog. Advance the campaign with ordinary clears. Keep replay and mastery independent of premium purchases and advertising. Each district introduces a mechanism in a short, readable job before combining it with established rules.
+Jobs 29–30 complete the 30-contract campaign. Advance with ordinary clears. Keep replay and mastery independent of premium purchases and advertising. Each district introduces a mechanism in a short, readable job before combining it with established rules.
 
-| District | Remaining authored contract slots | Building and objective progression |
-|---|---|---|
-| Industrial | 29 Final Shift, 30 King's Contract | Combine the established timing, material, structural and clearance challenges using the earned tools the contracts have already taught. |
+| Order | Contract | Category | Distinct lesson |
+|---|---|---|---|
+| 29 | Final Shift | Timed job | A shared charging gantry rests on two different supports. Break the concrete forge foot at normal height, reposition, then lift the ball for the steel hanger. The stack falls only when both supports release. Mastery needs two swings, a chain of fourteen and an intact shift office. |
+| 30 | King's Contract | Site clearance | Both crown abutments hold the crown span. The marked ceremonial approach must stay clear after the collapse. Mastery needs two swings within sixteen active seconds and an intact foundation stone. |
 
 ### 6.4 Authoring tools and validation
 

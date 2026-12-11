@@ -1,6 +1,6 @@
 # Demolition King current status
 
-Updated 2026-12-11 against Godot 4.7.2. The current contract build is 0.15.0.
+Updated 2026-12-11 against Godot 4.7.2. The current contract build is 0.16.0.
 
 | ID | State | Evidence / gate |
 |---|---|---|
@@ -10,7 +10,7 @@ Updated 2026-12-11 against Godot 4.7.2. The current contract build is 0.15.0.
 | M3 | PASS | The offline APK passed swipe-to-result, replay, next contract, abort, cold relaunch and ten consecutive retries on the S22. One first clear earned 220 coins, a distinct replay earned 64, and duplicate taps and restarts left the saved 284-coin balance unchanged. |
 | M4 | IN PROGRESS | Direct swipes, two-finger camera ownership, animated tracks, event-driven audio, the landscape-first HUD and cinematic awards are integrated. The S22 Industrial routes passed in Portrait. The wider device matrix and hands-on audio mix review remain open. |
 | M5 | NOT STARTED | Excavator and bulldozer. |
-| M6 | PARTIAL | XP, five medal tiers, contract bests and selectable earned equipment work across 28 sites. Final Shift and King's Contract remain to be authored. |
+| M6 | PARTIAL | XP, five medal tiers, contract bests and selectable earned equipment work across all 30 sites. The desktop campaign earns three stars on every contract from a fresh offline career. Final Shift and King's Contract still need a physical-device playtest. |
 | M7 | NOT STARTED | Optimization, accessibility and device matrix. |
 | M8 | NOT STARTED | Optional rewarded ads and consent. |
 | M9 | NOT STARTED | Release AAB, store assets and testing tracks. |
@@ -63,3 +63,9 @@ Build 0.15.0 adds Twin Towers, Workshop Strip and Clear Access. A real-time desk
 The revised signed 0.15.0 APK is installed on the Galaxy S22. The wider Twin Towers briefing shows both tower crowns. Twin Towers, Workshop Strip and Clear Access earned three stars in both Portrait and Landscape in two, one and two swings respectively. Twin Towers released and retired all 28 pieces, with no escapes and p95 frame times of 12.41 ms in Portrait and 13.26 ms in Landscape.
 
 The in-place update preserved the existing career. After the six playtests, the save held 28 perfect contracts, 7,300 coins and 5,820 XP. A cold launch verified the original Portrait preference and the saved career. Final Shift is the next contract to author.
+
+Build 0.16.0 completes the campaign with Final Shift and King's Contract. Final Shift is a 30-second Industrial job: the concrete forge foot holds the charging gantry at normal height and the raised steel hanger holds it on the left. A normal strike, a left drive, a short upward hoist drag and a second strike drop an 18-module stack in a 16-piece chain. King's Contract is a 38-second clearance job: two crown abutments hold the crown span, the release chain drops 13 modules, and the marked ceremonial approach on the left must be free of settled rubble. Both jobs use the existing ContractSpec resources, support graph, debris budget, objective events, career, achievements and save path.
+
+The real-time desktop campaign now clears all 30 contracts at three stars, including the earlier 28. The portrait and landscape desktop control fixtures pass both new routes in two swings. The content validator accepts 30 resources. First Swing, structure graph, M2 sites, contract field failures, gesture and M3 save fixtures pass. The new finale fixture covers a three-swing two-star clear, a timed failure, a first 220-coin mastery, one duplicate settlement with no extra pay and a 56-coin distinct replay.
+
+Blender 5.3 generated `final_shift.glb`, `kings_contract.glb` and two facade skins from `source_art/build_final_shift.py`. Scenery is static and adds no physics bodies. Frame times for the new sites were measured on desktop only. The S22 has not run Final Shift or King's Contract yet, so the device gate for M6 stays open.

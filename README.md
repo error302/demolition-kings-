@@ -1,6 +1,6 @@
 # Demolition King
 
-An offline demolition puzzle game and contractor career simulator. **Continue career** opens the briefing for the next unfinished contract. Drag the 3D preview to inspect the structure, then begin the job. **Contracts** lists all 28 playable contracts with district filters and personal bests. New profiles start in Landscape. **Settings → Screen orientation** also offers Portrait, Reverse landscape and Follow device.
+An offline demolition puzzle game and contractor career simulator. **Continue career** opens the briefing for the next unfinished contract. Drag the 3D preview to inspect the structure, then begin the job. **Contracts** lists all 30 playable contracts with district filters and personal bests. New profiles start in Landscape. **Settings → Screen orientation** also offers Portrait, Reverse landscape and Follow device.
 
 Open `project.godot` with Godot 4.7.2 and press F6 with the contract scene open or F5 from anywhere.
 

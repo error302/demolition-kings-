@@ -28,15 +28,15 @@ func _run() -> void:
 		await _wait_ticks(75 if spec.id in ["narrow_service_lane", "clear_access"] else 78)
 		if spec.id in ["loading_bay", "brick_duplex", "corner_row", "courtyard_house", "warehouse_row",
 			"concrete_office", "three_swings", "narrow_service_lane", "split_level_store", "machinery_annex",
-			"twin_towers", "clear_access"]:
+			"twin_towers", "clear_access", "final_shift", "kings_contract"]:
 			if index == 1 and site.wall.detached_count != 1:
 				failed += 1
 			if spec.id in ["concrete_office", "three_swings", "narrow_service_lane", "split_level_store", "machinery_annex",
-					"twin_towers", "clear_access"]:
+					"twin_towers", "clear_access", "final_shift", "kings_contract"]:
 				site.crane.touch_drive = Vector2.LEFT
 				await _wait_ticks(72)
 				site.crane.touch_drive = Vector2.ZERO
-				if spec.id in ["split_level_store", "machinery_annex"]:
+				if spec.id in ["split_level_store", "machinery_annex", "final_shift"]:
 					site.crane.swipe_height(-0.25)
 					await _wait_ticks(54)
 				else:
@@ -52,7 +52,8 @@ func _run() -> void:
 			site.crane.touch_drive = Vector2.ZERO
 			await _wait_ticks(16)
 			site.crane.swipe_swing(1.0, 0.065)
-		await create_timer(10.0 if spec.id in ["narrow_service_lane", "sorting_yard", "twin_towers", "clear_access"] else 6.0).timeout
+		await create_timer(12.0 if spec.id == "kings_contract" else
+			10.0 if spec.id in ["narrow_service_lane", "sorting_yard", "twin_towers", "clear_access", "final_shift"] else 6.0).timeout
 		var attempt = site._attempt
 		print(spec.title, ": ", site.wall.detached_count, "/", site.wall.piece_count(),
 			" | ", attempt.progress, "% | ", attempt.swings, " swings | ", attempt.stars, " stars | hits ",

@@ -687,6 +687,8 @@ func _show_result() -> void:
 		_result.set_award(_attempt.stars, int(receipt.earned), int(receipt.get("xp", 0)))
 		var spec := Catalog.SPECS[site]
 		var details := "%s  ·  %d%% demolished  ·  %s" % [spec.title, _attempt.progress, _swing_count(_attempt.swings)]
+		if Catalog.next(site) == Catalog.ORDER[0]:
+			details = "Campaign complete  ·  " + details
 		_result.set_evaluation([spec.primary, spec.efficiency, spec.mastery_label],
 			[true, _attempt.efficiency_met, _attempt.precision], bool(receipt.improved))
 		if status == ContractSave.Status.APPLIED:
