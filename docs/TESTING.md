@@ -236,4 +236,17 @@ The real-time desktop campaign earned three stars on all 28 contracts. The new r
 
 The First Swing, Cedar House and Loading Bay asset diff preserved their original positions, shapes, support links, materials, resistances and weights. Godot previewed the new masonry joints, window casing and freight ribs in both orientations. The desktop briefing screenshots are in `build/v015-s22`. The corrected Twin Towers framing uses the top of the authored modules to fit both tower crowns.
 
-The first S22 installation succeeded with APK SHA-256 `5ECE028D554B10407DF4F7F5D8CB206C567F4D0318A8B7F61B276B7278024590`. The signed framing revision in `build/demolition-king-0.15.0-final.apk` has SHA-256 `1D289CBEC094BCE9A2199783F620702DEFC46399052A580AA48FA8E773245107`. The handset was in use for Editors Pro, so the revised APK and both physical gameplay passes are pending.
+The signed framing revision `build/demolition-king-0.15.0-final.apk` installed over the existing build on the physical Galaxy S22. Its SHA-256 is `1D289CBEC094BCE9A2199783F620702DEFC46399052A580AA48FA8E773245107`. Android reported version 0.15.0, code 16. The save stayed at revision 126 through installation, with 25 perfect contracts, 6,448 coins and 5,100 XP.
+
+An ADB touch driver exercised the live Android controls at 1080 × 2340 in Portrait and 2340 × 1080 in Landscape. The playtest covered both Twin Towers footings, Workshop Strip's raised strike and Clear Access's lane-clear requirement. Every run earned three stars. Frame times come from the game’s collapse telemetry.
+
+| Contract | Orientation | Swings | Pieces retired | Peak active debris | p95 frame time | Max frame time | Sample window |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Twin Towers | Portrait | 2 | 28/28 | 20 | 12.41 ms | 22.73 ms | 5.25 s |
+| Twin Towers | Landscape | 2 | 28/28 | 16 | 13.26 ms | 16.79 ms | 5.35 s |
+| Workshop Strip | Portrait | 1 | 6/6 | 6 | 13.08 ms | 15.94 ms | 2.10 s |
+| Workshop Strip | Landscape | 1 | 6/6 | 6 | 14.08 ms | 16.33 ms | 2.09 s |
+| Clear Access | Portrait | 2 | 4/4 | 2 | 12.73 ms | 17.41 ms | 6.00 s |
+| Clear Access | Landscape | 2 | 4/4 | 2 | 13.81 ms | 16.08 ms | 6.00 s |
+
+No pieces escaped or waited for a debris slot. The largest release rate was four pieces per physics tick. Each Portrait completion awarded 220 coins and 200 XP. Each Landscape replay paid its 64-coin and 40-XP replay reward. The final save held 28 perfect contracts, 7,300 coins and 5,820 XP at revision 138. The cold launch added no attempt or reward, and the original in-game settings and Android Portrait lock were restored. The playtest logs and result screenshots are in `build/v015-s22`.

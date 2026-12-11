@@ -60,4 +60,6 @@ The final signed 0.14.0 APK cold-launched on the Galaxy S22 in the restored 1080
 
 Build 0.15.0 adds Twin Towers, Workshop Strip and Clear Access. A real-time desktop campaign run earned three stars on all 28 contracts. The new touch paths also passed in Portrait and Landscape desktop fixtures. First Swing, Cedar House and Loading Bay have updated Blender scenery and visual details on existing breakable modules. The authoring diff preserved all original scoring, support, material and collision fields on those sites.
 
-The first signed 0.15.0 APK installed on the S22. The revised APK with the wider Twin Towers briefing is packaged locally. Its in-place install and both S22 gameplay passes are pending while the phone is in use for Editors Pro testing. Final Shift is the next authored contract.
+The revised signed 0.15.0 APK is installed on the Galaxy S22. The wider Twin Towers briefing shows both tower crowns. Twin Towers, Workshop Strip and Clear Access earned three stars in both Portrait and Landscape in two, one and two swings respectively. Twin Towers released and retired all 28 pieces, with no escapes and p95 frame times of 12.41 ms in Portrait and 13.26 ms in Landscape.
+
+The in-place update preserved the existing career. After the six playtests, the save held 28 perfect contracts, 7,300 coins and 5,820 XP. A cold launch verified the original Portrait preference and the saved career. Final Shift is the next contract to author.
