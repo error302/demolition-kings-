@@ -2,8 +2,10 @@ extends Node3D
 
 signal progress_changed(detached: int)
 signal piece_detached(id: StringName, direct_hit: bool)
+signal material_impact(point: Vector3, intensity: float, direct: bool, surface: StringName)
 signal impact_feedback(point: Vector3, intensity: float, direct: bool)
 
+const DebrisPiece := preload("res://scripts/destruction/debris_piece.gd")
 const Graybox := preload("res://scripts/gameplay/graybox.gd")
 const StructureGraph := preload("res://scripts/destruction/structure_graph.gd")
 const DebrisBudget := preload("res://scripts/destruction/debris_budget.gd")
@@ -30,12 +32,13 @@ var direct_hits: Array[StringName] = []
 var peak_cascade := 0
 var protected_damage := false
 var recovered := false
+var salvage_damaged := false
 var _salvage_dwell := 0.0
 var _cascade_releases := 0
 var debris := DebrisBudget.new()
 
 var _graph := StructureGraph.new()
-var _pieces: Dictionary[StringName, RigidBody3D] = {}
+var _pieces: Dictionary[StringName, DebrisPiece] = {}
 var _weights: Dictionary[StringName, int] = {}
 var _thresholds: Dictionary[StringName, float] = {}
 var _materials: Dictionary[Color, StandardMaterial3D] = {}
@@ -43,7 +46,10 @@ var _strikes: Dictionary[StringName, Strike] = {}
 var _pending: Array[StringName] = []
 var _structure_dirty := false
 var _cascade_delay := 0.0
-var _cooldown := 0.0
+var _landing_cooldown := 0.0
+var _landing_strength := 0.0
+var _landing_point := Vector3.ZERO
+var _landing_surface := &"stone"
 var _damage: Dictionary[StringName, float] = {}
 
 
@@ -51,7 +57,7 @@ func _ready() -> void:
 	var spec := Catalog.SPECS[layout]
 	for piece in spec.pieces:
 		add_panel(StringName(piece.id), piece.position, piece.size, Color(piece.tint),
-			piece.supports, piece.weight, piece.resistance)
+			piece.supports, piece.weight, piece.resistance, StringName(piece.get("surface", "stone")))
 		_pieces[StringName(piece.id)].rotation.z = piece.roll
 	for item in spec.protected_objects:
 		_add_protected(item)
@@ -79,8 +85,10 @@ func _add_protected(item: Dictionary) -> void:
 
 
 func add_panel(id: StringName, at: Vector3, size: Vector3, tint: Color,
-		supports: Array, weight: int, threshold := 2.45) -> void:
-	var block := RigidBody3D.new()
+		supports: Array, weight: int, threshold := 2.45, surface := &"stone") -> void:
+	var block := DebrisPiece.new()
+	block.surface = surface
+	block.landed.connect(_queue_landing)
 	block.name = id
 	block.position = at
 	block.mass = 1.5 + weight * 0.9
@@ -121,7 +129,11 @@ func pending_count() -> int:
 func _physics_process(delta: float) -> void:
 	_track_salvage(delta)
 	debris.step(delta)
-	_cooldown = maxf(0.0, _cooldown - delta)
+	_landing_cooldown = maxf(0.0, _landing_cooldown - delta)
+	if _landing_cooldown <= 0.0 and _landing_strength > 0.0:
+		material_impact.emit(_landing_point, _landing_strength * 1.8, false, _landing_surface)
+		_landing_cooldown = 0.085
+		_landing_strength = 0.0
 	_cascade_delay = maxf(0.0, _cascade_delay - delta)
 	var released := 0
 	for id in _strikes.keys():
@@ -137,6 +149,7 @@ func _physics_process(delta: float) -> void:
 		_structure_dirty = true
 		_cascade_delay = 0.075
 		impact_feedback.emit(strike.point, strike.intensity, true)
+		material_impact.emit(strike.point, strike.intensity, true, block.surface)
 		released += 1
 	if _structure_dirty:
 		var before := Time.get_ticks_usec()
@@ -160,16 +173,20 @@ func _physics_process(delta: float) -> void:
 			var lateral := clampf(block.position.x * 0.68, -1.35, 1.35)
 			var drift := Vector3(lateral, 0.0, direction * 1.82)
 			_detach(block, drift * block.mass, Vector3.UP * 0.23, false)
-			if _cooldown <= 0.0:
-				impact_feedback.emit(block.global_position, last_intensity, false)
-				_cooldown = 0.18
 			released += 1
 	peak_releases = maxi(peak_releases, released)
 
 
+func _queue_landing(point: Vector3, strength: float, surface: StringName) -> void:
+	if strength > _landing_strength:
+		_landing_point = point
+		_landing_strength = strength
+		_landing_surface = surface
+
+
 func _track_salvage(delta: float) -> void:
 	var spec := Catalog.SPECS[layout]
-	if spec.salvage_piece.is_empty() or recovered:
+	if spec.salvage_piece.is_empty() or recovered or salvage_damaged:
 		return
 	var piece := _pieces.get(spec.salvage_piece) as RigidBody3D
 	if not is_instance_valid(piece) or piece.collision_layer != Graybox.DEBRIS:
@@ -193,12 +210,14 @@ func _lower_first(left: StringName, right: StringName) -> bool:
 func receive_contact(target: Object, velocity: Vector3, normal: Vector3, point: Vector3) -> void:
 	if is_instance_valid(target) and target.has_meta(&"protected") and -velocity.dot(normal) >= 1.25:
 		protected_damage = true
-	var block := target as RigidBody3D
+	var block := target as DebrisPiece
 	if not block or block.get_parent() != self or block.collision_layer != Graybox.TARGET:
 		return
 	var speed := -velocity.dot(normal)
 	if not is_finite(speed) or not point.is_finite() or speed < 1.25 or _strikes.has(block.name):
 		return
+	if block.name == Catalog.SPECS[layout].salvage_piece:
+		salvage_damaged = true
 	var energy := 0.5 * speed * speed
 	var threshold: float = _thresholds[block.name]
 	var accumulated := float(_damage.get(block.name, 0.0)) + energy
@@ -209,6 +228,7 @@ func receive_contact(target: Object, velocity: Vector3, normal: Vector3, point: 
 		cracked.albedo_color = cracked.albedo_color.darkened(0.19)
 		surface.material_override = cracked
 		impact_feedback.emit(point, energy, true)
+		material_impact.emit(point, energy, true, block.surface)
 		return
 	var strike := Strike.new()
 	strike.intensity = minf(0.5 * speed * speed, 24.0)
@@ -220,7 +240,8 @@ func receive_contact(target: Object, velocity: Vector3, normal: Vector3, point: 
 
 func _detach(block: RigidBody3D, impulse: Vector3, offset: Vector3, direct_hit: bool) -> void:
 	block.collision_layer = Graybox.DEBRIS
-	block.collision_mask = Graybox.SITE | Graybox.DEBRIS | Graybox.TARGET
+	block.collision_mask = Graybox.SITE | Graybox.DEBRIS | Graybox.TARGET | Graybox.TOOL
+	block.max_contacts_reported = 2
 	block.freeze = false
 	block.apply_impulse(impulse, offset)
 	# Released modules tip into their travel instead of sliding upright like a stack.

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/contract_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "salvage_bay"
+title = "Salvage Bay"
+district = "Commercial"
+category = 5
+scene_path = "res://scenes/contracts/salvage_bay.tscn"
+primary = "Release the steel crate and let it settle in the green bay."
+efficiency = "Complete the recovery within two swings."
+mastery_label = "Use one swing and strike only the timber cradle."
+tutorial = "Hit the timber cradle. Let the steel crate fall into the marked bay without striking it directly."
+salvage_piece = &"SteelCrate"
+recovery_zone = Rect2(-0.65, -1.75, 2.20, 2.05)
+required_hits = Array[StringName]([&"TimberCradle"])
+ground = Color(0.30, 0.37, 0.39, 1)
+pieces = Array[Dictionary]([
+{"id":"TimberCradle","position":Vector3(0.29, 0.68, -1.20),"size":Vector3(1.18, 1.34, 0.57),"tint":"#c29156","surface":"timber","weight":5,"supports":[],"resistance":2.0,"roll":0.0},
+{"id":"SteelCrate","position":Vector3(0.36, 1.67, -1.62),"size":Vector3(1.04, 0.62, 0.64),"tint":"#5e9298","surface":"steel","weight":4,"supports":["TimberCradle"],"resistance":4.5,"roll":0.0},
+{"id":"RackEnd","position":Vector3(-0.76, 0.52, -1.83),"size":Vector3(0.51, 1.01, 0.48),"tint":"#7f6c59","surface":"timber","weight":3,"supports":["TimberCradle"],"resistance":2.3,"roll":0.0}
+])

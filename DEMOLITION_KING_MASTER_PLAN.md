@@ -388,12 +388,14 @@ The campaign starts with five handcrafted jobs, in the order below. Each job has
 | 04 | Stack Yard | Industrial | Chain reaction | A single hit can release the transfer tower through its support graph |
 | 05 | Service Lane | Industrial | Site clearance | Remove the marked obstructions and preserve the utility cabinet and striped exclusion area |
 
-Jobs 06–30 are an authoring backlog. Build them only after the first five pass physics, objectives, onboarding and physical Android playtests. Advance the campaign with ordinary clears. Keep replay and mastery independent of premium purchases and advertising. Each district introduces a mechanism in a short, readable job before combining it with established rules.
+The five-job Android pass established the baseline for the next two contracts. Job 06, Old Garden Wall, teaches the active job clock with a 25-second limit and a 10-second mastery target. Job 07, Salvage Bay, teaches controlled recovery. The marked steel crate must settle inside its recovery zone, and a direct crane strike ends the job without payout. Inspection and pause do not consume either job's active time.
+
+Jobs 08–30 remain the authoring backlog. Advance the campaign with ordinary clears. Keep replay and mastery independent of premium purchases and advertising. Each district introduces a mechanism in a short, readable job before combining it with established rules.
 
 | District | Remaining authored contract slots | Building and objective progression |
 |---|---|---|
-| Residential | 06 Old Garden Wall, 07 Timber Shed, 08 Keep the Gate, 09 Brick Duplex, 10 Corner Row, 11 Small Storefront, 12 Clear the Drive, 13 Courtyard House | Walls, houses and small storefronts. Teach material resistance, protected props and alternate support before narrow access. |
-| Commercial | 14 Warehouse Row, 15 Salvage Bay, 16 Loading Dock, 17 Concrete Office, 18 Three Swings, 19 Glass Annex, 20 Narrow Service Lane, 21 Split-Level Store, 22 Deadline Depot | Bridges, warehouses and larger buildings. Introduce designated salvage and timed work with baseline tools and generous first-job allowances. |
+| Residential | 08 Timber Shed, 09 Keep the Gate, 10 Brick Duplex, 11 Corner Row, 12 Small Storefront, 13 Courtyard House | Walls, houses and small storefronts. Teach material resistance, protected props and alternate support before narrow access. |
+| Commercial | 14 Warehouse Row, 15 Clear the Drive, 16 Loading Dock, 17 Concrete Office, 18 Three Swings, 19 Glass Annex, 20 Narrow Service Lane, 21 Split-Level Store, 22 Deadline Depot | Bridges, warehouses and larger buildings. Introduce designated salvage and timed work with baseline tools and generous first-job allowances. |
 | Industrial | 23 Factory Gatehouse, 24 Sorting Yard, 25 Machinery Annex, 26 Twin Towers, 27 Workshop Strip, 28 Clear Access, 29 Final Shift, 30 King's Contract | Factories, towers and clearance. Combine material resistance, structural chains, protected equipment and different machinery only after the individual mechanics pass. |
 
 ### 6.4 Authoring tools and validation

@@ -146,3 +146,13 @@ The final signed 0.7.1 APK with preview redraw is `build/demolition-king-0.7.1-r
 The final APK also completed a separate portrait First Swing replay by touch. It earned three stars and one normal replay grant of 64 coins and 40 XP, for 1,812 coins and 960 XP after the test.
 
 The S22 saved the in-game Portrait choice across a force-stop and cold relaunch. Follow device was then restored, and the game was relaunched into the briefing.
+
+## 0.8.0 timed and salvage acceptance
+
+The desktop base-crane campaign passed seven three-star results. Old Garden Wall collapsed 5/5 modules in one swing before the mastery limit. Salvage Bay released 3/3 and registered the moving steel crate at rest in the recovery bay in one swing. The same run emitted 47 stone, 3 timber and 4 steel landing cues from actual solver contacts. The field failure test exercises the authored 25-second limit, pause, and a real raised crane strike into the crate. Both failures grant zero coins.
+
+Run `tests/pendulum_ccd_smoke.gd -- --moving-debris` with `--fixed-fps 20`, 30, and 60. Each cadence registered 120/120 moving contacts and momentum transfers, zero observed pre-contact pass-through samples and 4 mm peak rope error. These fixtures use moving boxes with central and edge approaches. They do not model every trajectory a player can produce.
+
+Signed final debug build SHA-256 `EFEE78D3F60E90DA1698AFA32A5E5DEF492354CA249C08BFDA87CEA11466F5E3`.
+
+The final S22 APK installed without clearing data. **More contracts** reached Old Garden Wall, which advanced to the Salvage Bay briefing. Both earned three stars by touch. On a Salvage Bay replay, a vertical swipe raised the cable before the next strike. The damaged-crate result awarded zero stars and left the wallet at 2,252 coins with unchanged XP. The app log covers the run and device rotation settings were restored.

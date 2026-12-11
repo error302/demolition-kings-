@@ -164,7 +164,7 @@ func _ready() -> void:
 	crane.swing_released.connect(_record_swing)
 	wall.progress_changed.connect(_update_readout)
 	wall.piece_detached.connect(_score_feedback)
-	wall.impact_feedback.connect(effects.play)
+	wall.material_impact.connect(effects.play)
 	if OS.is_debug_build():
 		wall.impact_feedback.connect(_start_metrics)
 	if brief_on_open and _career.open():
@@ -225,6 +225,9 @@ func _process(delta: float) -> void:
 	_camera_gestures.place($Camera, _camera_focus, _camera_offset, delta)
 	if OS.is_debug_build():
 		_metrics.sample(Catalog.SPECS[site].title.to_upper(), wall)
+	if wall.salvage_damaged and _attempt.fail_salvage():
+		_show_result()
+		return
 	if _attempt.tick(delta, wall.pending_count(), wall.debris.active_count(), wall.direct_hits,
 			{"cascade": wall.peak_cascade, "breach": wall.protected_damage or _restricted_breach,
 				"recovered": wall.recovered}):
@@ -606,6 +609,8 @@ func _show_result() -> void:
 			outcome = "Attempt ended"
 		elif _attempt.outcome == ContractAttempt.Outcome.LIMIT:
 			outcome = "Contract limit reached"
+		elif _attempt.outcome == ContractAttempt.Outcome.SALVAGE_DAMAGED:
+			outcome = "Salvage damaged"
 		_result.present(outcome, "%d%% demolished · 0 coins" % _attempt.progress, "Retry", "Next contract")
 
 
@@ -662,6 +667,8 @@ func _update_readout(detached: int) -> void:
 		objective += " · %d swings left" % maxi(0, spec.swing_limit - _attempt.swings)
 	if spec.time_limit > 0.0 and _attempt.state == ContractAttempt.State.ACTIVE:
 		objective += " · %ds left" % ceili(maxf(0.0, spec.time_limit - _attempt.elapsed))
+	if not spec.salvage_piece.is_empty() and not wall.recovered:
+		objective += " · Waiting for crate recovery"
 	if wall.protected_damage or _restricted_breach:
 		objective += " · Site protection breached"
 	_hint.text = "%s\n%s" % [objective, spec.tutorial]

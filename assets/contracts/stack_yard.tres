@@ -20,7 +20,7 @@ ground = Color(0.403921568627451, 0.3607843137254902, 0.3333333333333333, 1)
 camera_focus = Vector3(0, 2.2, 0.7)
 camera_offset = Vector3(0.15, 0.75, 1.25)
 pieces = Array[Dictionary]([
-{"id": "Plinth", "position": Vector3(0.3, 0.77, -1.19), "size": Vector3(2.1, 1.52, 0.78), "tint": "#64818e", "weight": 9, "supports": [], "resistance": 2.45, "roll": 0},
+{"id": "Plinth", "position": Vector3(0.3, 0.77, -1.19), "size": Vector3(2.1, 1.52, 0.78), "tint": "#64818e", "surface": "steel", "weight": 9, "supports": [], "resistance": 2.45, "roll": 0},
 {"id": "TransferBeam", "position": Vector3(0.3, 1.68, -1.42), "size": Vector3(4.16, 0.26, 0.82), "tint": "#9aadb1", "weight": 7, "supports": ["Plinth"], "resistance": 2.45, "roll": 0},
 {"id": "Floor_0_0", "position": Vector3(-1.4399999999999997, 2.08, -1.42), "size": Vector3(0.565, 0.505, 0.58), "tint": "#c28c70", "weight": 1, "supports": ["TransferBeam"], "resistance": 2.45, "roll": 0},
 {"id": "Floor_0_1", "position": Vector3(-0.8599999999999999, 2.08, -1.42), "size": Vector3(0.565, 0.505, 0.58), "tint": "#dfac8c", "weight": 1, "supports": ["TransferBeam"], "resistance": 2.45, "roll": 0},

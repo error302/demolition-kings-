@@ -48,6 +48,7 @@ func step(delta: float) -> void:
 		var quiet := linear_sq < 0.075 and angular_sq < 0.12
 		if age >= MIN_LIFE and (body.sleeping or (age >= QUIET_TIME and quiet)):
 			_ages.erase(body)
+			body.max_contacts_reported = 0
 			body.freeze = true
 			body.collision_layer = Graybox.DEBRIS
 			body.collision_mask = 0

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/contract_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "old_garden_wall"
+title = "Old Garden Wall"
+district = "Residential"
+category = 3
+scene_path = "res://scenes/contracts/old_garden_wall.tscn"
+primary = "Clear the wall within 25 seconds."
+efficiency = "Clear it in two swings or fewer."
+mastery_label = "Clear it in one swing within 10 active seconds."
+tutorial = "The clock starts after inspection. Strike the low central pier to bring down the curved wall."
+time_limit = 25.0
+mastery = 3
+mastery_seconds = 10.0
+ground = Color(0.35, 0.39, 0.32, 1)
+pieces = Array[Dictionary]([
+{"id":"KeystonePier","position":Vector3(0.34, 0.69, -1.21),"size":Vector3(1.12, 1.36, 0.58),"tint":"#a9a18b","weight":6,"supports":[],"resistance":2.8,"roll":0.0},
+{"id":"LeftWing","position":Vector3(-0.78, 0.50, -1.64),"size":Vector3(1.08, 0.98, 0.45),"tint":"#847d67","weight":4,"supports":["KeystonePier"],"resistance":3.1,"roll":0.0},
+{"id":"RightWing","position":Vector3(1.45, 0.44, -1.65),"size":Vector3(1.03, 0.86, 0.45),"tint":"#8f866f","weight":4,"supports":["KeystonePier"],"resistance":2.6,"roll":0.0},
+{"id":"GardenCoping","position":Vector3(0.34, 1.51, -1.45),"size":Vector3(1.43, 0.24, 0.63),"tint":"#c9c2a7","weight":2,"supports":["KeystonePier"],"resistance":2.1,"roll":0.0},
+{"id":"Lattice","position":Vector3(-0.78, 1.16, -1.73),"size":Vector3(0.95, 0.31, 0.17),"tint":"#705a3a","surface":"timber","weight":1,"supports":["LeftWing"],"resistance":1.7,"roll":0.0}
+])

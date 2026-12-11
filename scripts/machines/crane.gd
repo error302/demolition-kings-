@@ -3,6 +3,7 @@ extends Node3D
 signal contact(target: Object, velocity: Vector3, normal: Vector3, point: Vector3)
 signal swing_released
 
+const MachineryAudio := preload("res://scripts/machines/machinery_audio.gd")
 const PendulumBall := preload("res://scripts/machines/pendulum_ball.gd")
 const Graybox := preload("res://scripts/gameplay/graybox.gd")
 const CHASSIS := preload("res://assets/models/crane/crawler_chassis.glb")
@@ -27,6 +28,7 @@ var touch_pull := 0.0
 var _touch_pulling := false
 
 var _ball := PendulumBall.new()
+var _machinery := MachineryAudio.new()
 var _chassis := Node3D.new()
 var _turret := Node3D.new()
 var _ball_visual: Node3D
@@ -44,10 +46,12 @@ var _swipe_steering := false
 var _height_target := -1.0
 var _drive_vector := Vector2.ZERO
 var _drive_remaining := 0.0
+var _last_contact := "—"
 
 
 func _ready() -> void:
 	var steel := Color("#262f39")
+	add_child(_machinery)
 	add_child(_chassis)
 	var chassis_visual := CHASSIS.instantiate() as Node3D
 	chassis_visual.position.z = -BASE.z
@@ -88,6 +92,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var previous_length := _length
+	var previous_heading := _track_heading
+	var previous_travel := _travel
 	var pressed := not block_swing and Input.is_action_pressed("swing")
 	if pressed and not _holding:
 		_charge_armed = true
@@ -123,6 +130,11 @@ func _physics_process(delta: float) -> void:
 	var drive := (keys + touch_drive + (_drive_vector if _drive_remaining > 0.0 else Vector2.ZERO)).limit_length()
 	_drive_remaining = maxf(0.0, _drive_remaining - delta)
 	_advance_tracks(drive, delta)
+	var track_speed := previous_travel.distance_to(_travel) / (DRIVE_SPEED * delta)
+	track_speed += absf(angle_difference(previous_heading, _track_heading)) / (DRIVE_TURN_SPEED * delta) * 0.25
+	var reel_speed := absf(_length - previous_length) / (hoist_rate * delta)
+	_machinery.position = _travel
+	_machinery.motion(minf(track_speed, 1.0), minf(reel_speed, 1.0), delta)
 	_ball.anchor = _pivot()
 	_ball.cable_length = _length
 	_turret.rotation.y = -_yaw
@@ -133,8 +145,9 @@ func _physics_process(delta: float) -> void:
 
 
 func physics_readout() -> String:
-	return "Ball %.2f m/s · %.1f kg · Cable error %.3f m" % [
-		_ball.linear_velocity.length(), _ball.mass, absf(_ball.position.distance_to(_pivot()) - _length)]
+	return "Ball %.2f m/s · %.1f kg · Cable error %.3f m\n%d contacts · Last %s" % [
+		_ball.linear_velocity.length(), _ball.mass, absf(_ball.position.distance_to(_pivot()) - _length),
+		_ball.contacts, _last_contact]
 
 
 func apply_foundry_finish() -> void:
@@ -175,6 +188,9 @@ func swipe_swing(strength: float, sideways: float) -> void:
 
 func _on_ball_contact(target: Object, velocity: Vector3, normal: Vector3, point: Vector3) -> void:
 	if is_instance_valid(target) and is_physics_processing() and not _ball.brake:
+		_last_contact = String(target.name) if target is Node else str(target.get_class())
+		if "surface" in target:
+			_last_contact += " · " + String(target.surface)
 		contact.emit(target, velocity, normal, point)
 
 

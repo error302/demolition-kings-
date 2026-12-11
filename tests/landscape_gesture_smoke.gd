@@ -79,6 +79,8 @@ func _run() -> void:
 				break
 		_check(wall.detached_count > 0, "Horizontal swipe %s produces a physical target hit" % direction)
 		await create_timer(0.65).timeout
+	unload_current_scene()
+	await create_timer(0.75).timeout
 	quit(0 if _failures == 0 else 1)
 
 

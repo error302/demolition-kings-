@@ -18,8 +18,8 @@ mastery_par = 2
 required_hits = Array[StringName](["LeftSupport", "RightSupport"])
 ground = Color(0.34901960784313724, 0.403921568627451, 0.4196078431372549, 1)
 pieces = Array[Dictionary]([
-{"id": "LeftSupport", "position": Vector3(-1.05, 1.02, -1.2), "size": Vector3(0.74, 2.02, 0.84), "tint": "#64818e", "weight": 7, "supports": [], "resistance": 2.45, "roll": 0},
-{"id": "RightSupport", "position": Vector3(0.46, 1.02, -1.2), "size": Vector3(0.74, 2.02, 0.84), "tint": "#64818e", "weight": 7, "supports": [], "resistance": 2.45, "roll": 0},
+{"id": "LeftSupport", "position": Vector3(-1.05, 1.02, -1.2), "size": Vector3(0.74, 2.02, 0.84), "tint": "#64818e", "surface": "steel", "weight": 7, "supports": [], "resistance": 2.45, "roll": 0},
+{"id": "RightSupport", "position": Vector3(0.46, 1.02, -1.2), "size": Vector3(0.74, 2.02, 0.84), "tint": "#64818e", "surface": "steel", "weight": 7, "supports": [], "resistance": 2.45, "roll": 0},
 {"id": "Deck", "position": Vector3(-0.3, 2.18, -1.4), "size": Vector3(3.55, 0.28, 0.76), "tint": "#9aadb1", "weight": 9, "supports": ["LeftSupport", "RightSupport"], "resistance": 2.45, "roll": 0},
 {"id": "Cargo_0_0", "position": Vector3(-1.62, 2.6, -1.4), "size": Vector3(0.63, 0.49, 0.64), "tint": "#c4a583", "weight": 2, "supports": ["Deck"], "resistance": 2.45, "roll": 0},
 {"id": "Cargo_0_1", "position": Vector3(-0.96, 2.6, -1.4), "size": Vector3(0.63, 0.49, 0.64), "tint": "#c4a583", "weight": 2, "supports": ["Deck"], "resistance": 2.45, "roll": 0},

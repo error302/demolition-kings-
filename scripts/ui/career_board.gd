@@ -25,6 +25,8 @@ var _list: VBoxContainer
 var _tabs: TabBar
 var _scroll: ScrollContainer
 var _summary: Label
+const CONTRACTS_PER_PAGE := 4
+var _contract_page := 0
 var _briefing := false
 var _compact := false
 var _briefing_body: BoxContainer
@@ -125,7 +127,10 @@ func _draw_tab(tab: int) -> void:
 
 
 func _contracts(profile: Dictionary) -> void:
-	for index in Catalog.ORDER:
+	var first := _contract_page * CONTRACTS_PER_PAGE
+	var last := mini(first + CONTRACTS_PER_PAGE, Catalog.ORDER.size())
+	for row_index in range(first, last):
+		var index := Catalog.ORDER[row_index]
 		var spec := Catalog.SPECS[index]
 		var row := _row()
 		var copy := _copy(row)
@@ -133,7 +138,9 @@ func _contracts(profile: Dictionary) -> void:
 		_label(copy, "%s   /   %s" % [spec.district, spec.category_name()], 22, Color("#b9c6ce"))
 		var record: Dictionary = profile.records.get(spec.id, {})
 		if not record.is_empty():
-			_label(copy, "Best  %d%% demolition  ·  %d swings" % [int(record.score), int(record.swings)], 21, Color("#efc774"))
+			var swings := int(record.swings)
+			_label(copy, "Best  %d%% demolition  ·  %d %s" % [int(record.score), swings,
+				"swing" if swings == 1 else "swings"], 21, Color("#efc774"))
 		for star in range(3):
 			row.add_child(_texture(ON if star < _save.best(spec.id) else OFF, Vector2(43, 43)))
 		var inspect := Button.new()
@@ -142,6 +149,27 @@ func _contracts(profile: Dictionary) -> void:
 		inspect.add_theme_font_size_override("font_size", 25)
 		row.add_child(inspect)
 		inspect.pressed.connect(show_briefing.bind(index))
+	var pages := HBoxContainer.new()
+	pages.add_theme_constant_override("separation", 12)
+	_list.add_child(pages)
+	_page_button(pages, "Previous", _contract_page - 1, first > 0)
+	var range_label := _label(pages, "%d–%d of %d" % [first + 1, last, Catalog.ORDER.size()], 23)
+	range_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	range_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	range_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_page_button(pages, "More contracts", _contract_page + 1, last < Catalog.ORDER.size())
+
+
+func _page_button(row: HBoxContainer, label: String, target: int, enabled: bool) -> void:
+	var button := Button.new()
+	button.text = label
+	button.custom_minimum_size = Vector2(230, 64)
+	button.add_theme_font_size_override("font_size", 25)
+	button.disabled = not enabled
+	row.add_child(button)
+	button.pressed.connect(func() -> void:
+		_contract_page = target
+		_draw_tab(0))
 
 
 func show_briefing(index: int) -> void:

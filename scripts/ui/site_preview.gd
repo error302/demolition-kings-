@@ -42,6 +42,10 @@ func _ready() -> void:
 
 func present(spec: Spec) -> void:
 	Graybox.box(_world, Vector3(0, -0.15, -0.6), Vector3(6.2, 0.25, 5.2), spec.ground)
+	if spec.recovery_zone.has_area():
+		var zone := spec.recovery_zone
+		Graybox.box(_world, Vector3(zone.get_center().x, 0.015, zone.get_center().y),
+			Vector3(zone.size.x, 0.025, zone.size.y), Color("#438e7e"))
 	for item in spec.pieces + spec.protected_objects:
 		var box := BoxMesh.new()
 		box.size = item.size

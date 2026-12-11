@@ -36,3 +36,11 @@ The opening scene is `scenes/contracts/dispatch.tscn`. Dispatch shows the First 
 The first five pass the base-crane physics regression. Run `tests/validate_contract_content.gd` after editing a resource and `tests/contract_campaign_smoke.gd` before changing the order or publishing content. The S22 three-star touch run passed on all five in 0.7.1. Before jobs 06–30, test more failure paths, verify resistance under glancing contacts and validate representative timed and salvage jobs. Keep the remaining collision and material feedback gates open.
 
 The mobile orientation preference is saved alongside feedback preferences. The default uses Android's full-user policy. The gameplay HUD adapts to the display size and uses a wider horizontal camera frame in portrait. Briefing previews redraw once after a resize, and a different layout cancels the previous touch sequence.
+
+## 0.8.0 timed and salvage handover
+
+Jobs 06 and 07 are Old Garden Wall (Residential timed demolition) and Salvage Bay (Commercial recovery). Their stable IDs are `old_garden_wall` and `salvage_bay`. Do not rename the IDs or alter existing receipts. Add future jobs through ContractSpec resources. Salvage checks the actual released crate position, low speed and 250 ms dwell. The direct crate strike ends the attempt with zero stars and no coins or XP.
+
+`debris_piece.gd` reports significant solver contact impulses only for active debris. The wall queues the strongest landing behind a short global cooldown. `impact_effects.gd` uses the existing three voices for stone, timber and steel cues. `machinery_audio.gd` uses measured travel, rotation and cable length changes. Recreate the original waveform assets through `source_art/build_site_audio.py` if tuning the audio. Run the seven-job campaign regression, the field failures test and the moving and static CCD variants before changing collapse behavior.
+
+The final S22 build passed the catalog page controls, both new three-star clears, and the damaged-crate zero-reward replay. Keep the next checkpoint focused on the next district puzzles and a sustained Android performance and audio pass.

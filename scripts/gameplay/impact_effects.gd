@@ -1,7 +1,11 @@
 extends Node3D
 
+const CONTACTS := {
+	&"stone": preload("res://assets/audio/stone_contact.wav"),
+	&"timber": preload("res://assets/audio/timber_contact.wav"),
+	&"steel": preload("res://assets/audio/steel_contact.wav"),
+}
 const BALL_IMPACT := preload("res://assets/audio/ball_impact.wav")
-const CONCRETE_BREAK := preload("res://assets/audio/concrete_break.wav")
 const POOL_SIZE := 3
 
 var _dust: Array[CPUParticles3D] = []
@@ -53,21 +57,21 @@ func _ready() -> void:
 		_voices.append(voice)
 
 
-func play(point: Vector3, intensity: float, direct: bool) -> void:
+func play(point: Vector3, intensity: float, direct: bool, surface: StringName) -> void:
 	var puff := _dust[_cursor]
 	var voice := _voices[_cursor]
 	_cursor = (_cursor + 1) % POOL_SIZE
 	var strength := clampf(intensity / 12.0, 0.25, 1.0)
 	puff.global_position = point
-	puff.color = Color.WHITE
+	puff.color = Color("#efc18f") if surface == &"timber" else Color.WHITE
 	puff.scale_amount_min = 0.5
 	puff.scale_amount_max = 1.75
 	puff.initial_velocity_min = 0.8 if direct else 0.45
 	puff.initial_velocity_max = (4.1 if direct else 2.7) * strength + 0.5
 	puff.restart()
-	puff.emitting = true
+	puff.emitting = surface != &"steel" or direct
 	voice.global_position = point
-	voice.stream = BALL_IMPACT if direct else CONCRETE_BREAK
+	voice.stream = BALL_IMPACT if direct and surface == &"stone" else CONTACTS.get(surface, CONTACTS[&"stone"])
 	voice.pitch_scale = lerpf(1.12, 0.86, strength)
-	voice.volume_db = lerpf(-11.0, -3.0, strength) if direct else -12.0
+	voice.volume_db = lerpf(-11.0, -3.0, strength) if direct else lerpf(-23.0, -13.0, strength)
 	voice.play()
