@@ -194,6 +194,10 @@ func _on_ball_contact(target: Object, velocity: Vector3, normal: Vector3, point:
 		contact.emit(target, velocity, normal, point)
 
 
+func hoist_fraction() -> float:
+	return inverse_lerp(3.65, 2.52, _length)
+
+
 func swipe_height(amount: float) -> void:
 	_height_target = clampf((_height_target if _height_target >= 0.0 else _length) + amount, 2.52, 3.65)
 

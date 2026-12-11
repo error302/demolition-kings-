@@ -54,3 +54,13 @@ The full campaign regression now runs all thirteen jobs. The Courtyard House and
 The owner asked for more finished site art and a clearer mobile control layout. The current site assets are assembled from authored Godot modules. The crawler crane is the asset modeled in Blender. The initial control direction to playtest is a touch-down thumbstick for continuous driving, a dedicated drag-and-release swing with a power preview, a separate hoist control, and a camera drag region that never dispatches machinery input. Reference material includes the [Apple game control guidance](https://developer.apple.com/design/human-interface-guidelines/game-controls), [Construction Simulator 4 mobile control FAQ](https://www.construction-simulator.com/en/faq-cs4.php), and the [Golf Clash power guide](https://playdemic.helpshift.com/hc/en/6-golf-clash/faq/1499-how-do-i-add-perfect-power-to-my-shots/?p=android&s=new-to-golf-clash).
 
 The S22 Portrait playtest awarded three stars for Timber Shed, Keep the Gate and Small Storefront. The first strike and reposition were exercised on the other three. Focus the next device check on second-strike alignment for Brick Duplex, Corner Row and Courtyard House before marking the district fully verified on Android.
+
+## 0.10.0 mobile controls and environment handover
+
+`touch_controls.gd` owns touches by initiating region and sends a held site-axis drive vector to the crane. The swing scales by distance, with a power arc and aim bias. Hoist movement has its own region. Single-finger camera drags and pinches stay inside camera ownership. On pause, resize or focus loss, held inputs clear.
+
+`contract_briefing.gd` provides the full-screen orbitable preview with safe-area overlays. The same optional `ContractSpec.scenery` loads in preview and gameplay. The Blender source and generator are `source_art/residential_scenery.blend` and `source_art/build_residential_scenery.py`. Export with Blender's factory startup to keep add-ons out of the batch run. The environment GLBs are visual and have four to seven material batches per site.
+
+The desktop portrait-control scene test exercises the real input router against the three remaining Residential jobs and verifies two-swing payouts. The test helper at `tests/device/S22Touch.java` adds portrait camera, hoist and held-joystick routes. Preserve the S22's saved Portrait preference during physical testing.
+
+The S22 0.10.0 portrait run closed the outstanding Brick Duplex, Corner Row and Courtyard House device gate. Each cleared in two swings with a 1.39 m left reposition. The original save and phone Portrait choice stayed intact. The next authored contract is Warehouse Row in the Commercial district.

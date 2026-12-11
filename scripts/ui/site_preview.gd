@@ -14,7 +14,7 @@ var _mouse_drag := false
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(440, 320)
+	custom_minimum_size = Vector2.ZERO
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	stretch = true
@@ -42,7 +42,9 @@ func _ready() -> void:
 
 
 func present(spec: Spec) -> void:
-	Graybox.box(_world, Vector3(0, -0.15, 0.0), Vector3(7.4, 0.25, 7.4), spec.ground)
+	Graybox.box(_world, Vector3(0, -0.15, 0.0), Vector3(12.0, 0.25, 14.0), spec.ground)
+	if spec.scenery:
+		_world.add_child(spec.scenery.instantiate())
 	Graybox.mark_restricted(_world, spec.restricted, Crane.BASE.z)
 	if spec.recovery_zone.has_area():
 		var zone := spec.recovery_zone
@@ -55,6 +57,13 @@ func present(spec: Spec) -> void:
 		visual.rotation.z = item.get("roll", 0.0)
 		Graybox.add_details(visual, item)
 	_frame()
+
+
+func compose(portrait: bool) -> void:
+	_camera.v_offset = -1.35 if portrait else -0.45
+	_camera.h_offset = 0.0 if portrait else 1.2
+	_camera.keep_aspect = Camera3D.KEEP_WIDTH if portrait else Camera3D.KEEP_HEIGHT
+	_view.set_deferred("render_target_update_mode", SubViewport.UPDATE_ONCE)
 
 
 func _gui_input(event: InputEvent) -> void:

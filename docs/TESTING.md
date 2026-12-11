@@ -173,3 +173,11 @@ The validator accepted all thirteen authored resources. The desktop base-crane r
 The save regression confirms the combined Courtyard House mastery loses its third star when the protection condition is breached. The signed APK SHA-256 is `31093FB917F63BEAE8B00B2E0CABC852EBEF89A84B8F96623B0F06C122DE734B`.
 
 The final APK installed over the existing Galaxy S22 career. The portrait run used the saved in-game Portrait choice and left Android rotation settings alone. Timber Shed, Keep the Gate and Small Storefront earned three stars. Brick Duplex reached 3/7 after the first support. Corner Row and Courtyard House were exercised from their actual portrait briefings. The two-swing S22 runs remained incomplete after repositioning. Their desktop golden paths still pass. The next device playtest should measure the commanded drive displacement and verify second-strike alignment while the ball is returning.
+
+## 0.10.0 mobile control and briefing pass
+
+Godot 4.7.2 rendered the full-screen briefing in desktop portrait and landscape. Content validation passed all 13 resources. Gesture checks verify power by pull distance, independent camera and hoist ownership, touch cancellation, pinch isolation and joystick release. The three affected jobs each saved three stars in the desktop portrait-control scene test using two swing releases and one held joystick movement. The measured reposition was about 1.42 m left.
+
+The Blender GLBs contain 1,320 triangles for Brick Duplex, 1,892 for Corner Row and 2,332 for Courtyard House. No scene wiring adds physics bodies for these meshes. Signed APK SHA-256 `BD830D606D4894255941164CB81FDEC4978F0E0A74C6B2D54198568557D8F0C2`.
+
+The final 0.10.0 APK installed over the existing S22 career. The physical portrait run stayed at 1080 × 2340 and used the player's saved Portrait setting. The full-screen briefing changed its view after a camera drag without issuing an attempt. Brick Duplex, Corner Row and Courtyard House each saved three stars in two swings. Logcat recorded a left joystick displacement of about 1.39 m. The next swing reported the same crane position, confirming movement stopped on release. No app settings changed during the run.

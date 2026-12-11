@@ -33,6 +33,7 @@ const CATEGORIES := ["Standard demolition", "Precision", "Limited swings", "Time
 @export var restricted := Rect2()
 @export var salvage_piece: StringName
 @export var recovery_zone := Rect2()
+@export var scenery: PackedScene
 @export var ground := Color("#555e62")
 @export var camera_focus := Vector3(0, 1.65, 0.7)
 @export var camera_offset := Vector3.ZERO

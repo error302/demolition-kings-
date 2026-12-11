@@ -6,15 +6,15 @@ Open `project.godot` with Godot 4.7.2 and press F6 with the contract scene open 
 
 | Action | Desktop | Android |
 |---|---|---|
-| Drive | I / J / K / L or left stick | Start a swipe on Drive and release |
-| Aim | A / D, Left / Right, or right stick | Diagonal swing swipes bias the aim toward that side |
-| Change height | Q / E or shoulders | Swipe up to raise and down to lower |
-| Swing | Hold then release Space or A | Swipe left or right and release |
-| Camera | Default follow view | Drag with two fingers to orbit, pinch to zoom, or double-tap open space to reset |
+| Drive | I / J / K / L or left stick | Press and drag the floating joystick. Release to stop |
+| Aim | A / D, Left / Right, or right stick | Pull the swing control sideways to bias the aim |
+| Change height | Q / E or shoulders | Slide up or down on the separate hoist |
+| Swing | Hold then release Space or A | Drag the swing control and release |
+| Camera | Default follow view | Drag the site to orbit, pinch to zoom, or double-tap open space to reset |
 | Pause | Esc or Pause button | Back or Pause button |
 | Reset | R | Pause, then Retry |
 
-Swipe faster for a stronger swing. Use Pause to adjust swipe and camera sensitivity. Each contract has a demolition target, an efficiency objective and a site-specific mastery objective. Aim at the supported base of the practice wall, Cedar House’s timber sill, both blue supports in Loading Bay, Stack Yard’s transfer plinth, Service Lane’s barrier, Old Garden Wall’s central pier, or Salvage Bay’s timber cradle. The Service Lane cabinet and striped zone are protected for mastery.
+Pull farther for a stronger swing. Use Pause to adjust swipe and camera sensitivity. Each contract has a demolition target, an efficiency objective and a site-specific mastery objective. Aim at the supported base of the practice wall, Cedar House’s timber sill, both blue supports in Loading Bay, Stack Yard’s transfer plinth, Service Lane’s barrier, Old Garden Wall’s central pier, or Salvage Bay’s timber cradle. The Service Lane cabinet and striped zone are protected for mastery.
 
 Results appear after queued pieces release. Coins are saved automatically. **Replay** starts a new attempt and earns the displayed replay reward when completed. Retrying or leaving an unfinished site discards that attempt.
 

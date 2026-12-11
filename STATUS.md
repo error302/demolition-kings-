@@ -1,6 +1,6 @@
 # Demolition King current status
 
-Updated 2026-12-11 against Godot 4.7.2. The current contract build is 0.9.0.
+Updated 2026-12-11 against Godot 4.7.2. The current contract build is 0.10.0.
 
 | ID | State | Evidence / gate |
 |---|---|---|
@@ -35,3 +35,7 @@ On the Galaxy S22, 0.8.0 installed over the existing save. Catalog paging expose
 Build 0.9.0 adds Timber Shed, Keep the Gate, Brick Duplex, Corner Row, Small Storefront and Courtyard House. The base-crane regression earned three stars on all thirteen contracts. The new jobs require low or raised strikes, protected objects, alternate supports, a timed reposition or a protected structural chain. The next planned job is Commercial contract 14, Warehouse Row.
 
 The signed 0.9.0 build is installed on the Galaxy S22. All six new jobs were exercised at 1080 × 2340 with the saved Portrait setting. Timber Shed, Keep the Gate and Small Storefront saved three-star results. The S22 attempts on Brick Duplex, Corner Row and Courtyard House did not complete the second strike. Improving and retesting the mobile repositioning path remains open.
+
+The 0.10.0 APK adds held joystick drive, pull-and-release swing, independent hoist input and a full-screen 3D briefing. Brick Duplex, Corner Row and Courtyard House have original static Blender details. The desktop portrait-control fixture cleared all three in two swings with measured left travel of 1.42 m.
+
+The final 0.10.0 APK is installed on the S22. Brick Duplex, Corner Row and Courtyard House all earned three stars in two swings at 1080 × 2340. The phone measured 1.39 m of left joystick travel and held its position on release. The full-screen preview orbited before any attempt was issued. The saved Portrait and feedback settings remained intact. The Residential campaign now has three-star S22 results for all of its authored jobs across the recorded playtests.

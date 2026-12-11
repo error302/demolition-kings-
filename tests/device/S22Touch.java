@@ -11,7 +11,7 @@ import java.lang.reflect.Method;
 public final class S22Touch {
     private final Object inputManager;
     private final Method inject;
-    private final long downTime = SystemClock.uptimeMillis();
+    private long downTime = SystemClock.uptimeMillis();
 
     private S22Touch() throws Exception {
         Class<?> manager = Class.forName("android.hardware.input.InputManagerGlobal");
@@ -21,6 +21,24 @@ public final class S22Touch {
 
     public static void main(String[] args) throws Exception {
         S22Touch test = new S22Touch();
+        if (args.length > 0 && "portrait-crane".equals(args[0])) {
+            long travel = args.length > 1 ? Long.parseLong(args[1]) : 1190;
+            long settle = args.length > 2 ? Long.parseLong(args[2]) : 270;
+            test.stroke(728, 2080, 755, 2250, 100);
+            SystemClock.sleep(1250);
+            test.stroke(244, 2169, 146, 2169, travel);
+            SystemClock.sleep(settle);
+            test.stroke(728, 2080, 755, 2250, 100);
+            return;
+        }
+        if (args.length == 1 && "portrait-camera".equals(args[0])) {
+            test.stroke(540, 1050, 715, 1110, 120);
+            return;
+        }
+        if (args.length == 1 && "portrait-hoist".equals(args[0])) {
+            test.stroke(968, 2170, 968, 2060, 120);
+            return;
+        }
         if (args.length == 1 && args[0].startsWith("landscape-")) {
             test.landscape(args[0]);
             return;
@@ -42,6 +60,15 @@ public final class S22Touch {
         SystemClock.sleep(2600);
         test.send(MotionEvent.ACTION_UP, 910, 2240);
         System.out.println("Swing released");
+    }
+
+    private void stroke(float x, float y, float targetX, float targetY, long hold) throws Exception {
+        downTime = SystemClock.uptimeMillis();
+        send(MotionEvent.ACTION_DOWN, x, y);
+        SystemClock.sleep(45);
+        send(MotionEvent.ACTION_MOVE, targetX, targetY);
+        SystemClock.sleep(hold);
+        send(MotionEvent.ACTION_UP, targetX, targetY);
     }
 
     private void landscape(String mode) throws Exception {

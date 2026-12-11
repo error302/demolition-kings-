@@ -3,10 +3,11 @@ extends PanelContainer
 signal closed
 signal site_chosen(index: int)
 signal settings_changed
+signal briefing_changed
 
 const Progress := preload("res://scripts/gameplay/career_progress.gd")
 const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
-const SitePreview := preload("res://scripts/ui/site_preview.gd")
+const Briefing := preload("res://scripts/ui/contract_briefing.gd")
 const Rules := preload("res://scripts/gameplay/contract_rules.gd")
 const Save := preload("res://scripts/gameplay/contract_save.gd")
 const Preferences := preload("res://scripts/ui/reward_preferences.gd")
@@ -27,16 +28,18 @@ var _scroll: ScrollContainer
 var _summary: Label
 const CONTRACTS_PER_PAGE := 4
 var _contract_page := 0
-var _briefing := false
-var _compact := false
-var _briefing_body: BoxContainer
-var _briefing_preview: SitePreview
-var _briefing_objectives: VBoxContainer
+var _catalog: VBoxContainer
+var _briefing_page: Briefing
+var _safe: Rect2
+var _portrait := false
+var _catalog_style: StyleBoxFlat
 
 
 func _ready() -> void:
-	add_theme_stylebox_override("panel", _surface("#141e25", "#c49a52", 28))
+	_catalog_style = _surface("#141e25", "#c49a52", 28)
+	add_theme_stylebox_override("panel", _catalog_style)
 	var column := VBoxContainer.new()
+	_catalog = column
 	column.add_theme_constant_override("separation", 10)
 	add_child(column)
 	var header := HBoxContainer.new()
@@ -57,11 +60,7 @@ func _ready() -> void:
 	close.custom_minimum_size = Vector2(177, 64)
 	close.add_theme_font_size_override("font_size", 26)
 	header.add_child(close)
-	close.pressed.connect(func() -> void:
-		if _briefing:
-			_draw_tab(_tabs.current_tab)
-		else:
-			closed.emit())
+	close.pressed.connect(func() -> void: closed.emit())
 	_tabs = TabBar.new()
 	_tabs.add_theme_font_size_override("font_size", 29)
 	for state: String in ["selected", "unselected", "hovered"]:
@@ -94,19 +93,23 @@ func show_career(save: Save) -> void:
 	_draw_tab(_tabs.current_tab)
 
 
-func set_compact(value: bool) -> void:
-	_compact = value
-	if not is_instance_valid(_briefing_body):
-		return
-	_briefing_body.vertical = value
-	_briefing_preview.custom_minimum_size = Vector2(0, 515) if value else Vector2(440, 320)
-	_briefing_objectives.custom_minimum_size.x = 0 if value else 510
+func is_briefing() -> bool:
+	return is_instance_valid(_briefing_page)
+
+
+func layout_briefing(safe: Rect2, portrait: bool) -> void:
+	_safe = safe
+	_portrait = portrait
+	if is_briefing():
+		_briefing_page.layout.call_deferred(safe, portrait)
+
+
+func display_contracts() -> void:
+	_tabs.current_tab = 0
+	_draw_tab(0)
 
 
 func _reset_list() -> void:
-	_briefing_body = null
-	_briefing_preview = null
-	_briefing_objectives = null
 	for child in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
@@ -116,8 +119,13 @@ func _reset_list() -> void:
 func _draw_tab(tab: int) -> void:
 	if not _save:
 		return
-	_briefing = false
-	_tabs.show()
+	if is_briefing():
+		remove_child(_briefing_page)
+		_briefing_page.queue_free()
+		_briefing_page = null
+	_catalog.show()
+	add_theme_stylebox_override("panel", _catalog_style)
+	briefing_changed.emit()
 	_reset_list()
 	var profile := _save.career()
 	match tab:
@@ -174,47 +182,20 @@ func _page_button(row: HBoxContainer, label: String, target: int, enabled: bool)
 
 func show_briefing(index: int) -> void:
 	var spec := Catalog.SPECS[index]
-	_briefing = true
-	_tabs.hide()
-	_reset_list()
-	_label(_list, spec.title, 44, Color("#ffda85"))
-	_label(_list, "%s   /   %s   /   %s" % [spec.district, spec.category_name(), spec.machine], 24)
-	var body := BoxContainer.new()
-	_briefing_body = body
-	body.add_theme_constant_override("separation", 24)
-	_list.add_child(body)
-	var inspect := VBoxContainer.new()
-	inspect.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_child(inspect)
-	var preview := SitePreview.new()
-	_briefing_preview = preview
-	inspect.add_child(preview)
-	preview.present(spec)
-	_label(inspect, "Drag to inspect the site", 21, Color("#b9c6ce"))
-	var objectives := _copy(body)
-	_briefing_objectives = objectives
-	set_compact(_compact)
-	objectives.add_theme_constant_override("separation", 11)
-	var tasks := [spec.primary, spec.efficiency, spec.mastery_label]
-	for index_in_tasks in range(tasks.size()):
-		var line := HBoxContainer.new()
-		line.add_theme_constant_override("separation", 12)
-		objectives.add_child(line)
-		line.add_child(_texture(ON, Vector2(34, 34)))
-		var label := _label(line, tasks[index_in_tasks], 25)
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var tip := _label(objectives, spec.tutorial, 22, Color("#b9c6ce"))
-	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_catalog.hide()
+	if is_briefing():
+		remove_child(_briefing_page)
+		_briefing_page.queue_free()
+	var blank := StyleBoxEmpty.new()
+	add_theme_stylebox_override("panel", blank)
+	_briefing_page = Briefing.new()
+	add_child(_briefing_page)
 	var best := _save.best(spec.id)
-	_label(objectives, "Potential earnings   %d–%d coins" % [Rules.reward(1, best), Rules.reward(3, best)], 23, Color("#ffd481"))
-	var play := Button.new()
-	play.text = "Replay contract" if best > 0 else "Begin contract"
-	play.custom_minimum_size.y = 72
-	play.add_theme_font_size_override("font_size", 27)
-	objectives.add_child(play)
-	play.pressed.connect(func() -> void: site_chosen.emit(index))
-	play.grab_focus()
+	var award := "Potential earnings   %d–%d coins" % [Rules.reward(1, best), Rules.reward(3, best)]
+	_briefing_page.present(spec, award, best > 0)
+	_briefing_page.back.connect(display_contracts)
+	_briefing_page.confirmed.connect(func() -> void: site_chosen.emit(index))
+	briefing_changed.emit()
 
 
 func _trophies(profile: Dictionary) -> void:

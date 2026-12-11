@@ -56,8 +56,6 @@ var _camera_offset: Vector3
 var _camera_gestures := CameraGestures.new()
 var _mobile := false
 var _header: VBoxContainer
-var _drive_hint: Label
-var _tool_hint: Label
 var _settings: GestureSettings
 var _gesture_voice: AudioStreamPlayer3D
 var _last_display := ""
@@ -74,6 +72,8 @@ func _ready() -> void:
 	crane.process_mode = Node.PROCESS_MODE_PAUSABLE
 	wall.process_mode = Node.PROCESS_MODE_PAUSABLE
 	var spec := Catalog.SPECS[site]
+	if spec.scenery:
+		$Site.add_child(spec.scenery.instantiate())
 	$Camera.position += spec.camera_offset
 	_camera_focus = spec.camera_focus
 	Graybox.mark_restricted($Site, spec.restricted, Crane.BASE.z)
@@ -151,6 +151,9 @@ func _ready() -> void:
 	overlay.add_child(_board)
 	_board.closed.connect(_close_board)
 	_board.site_chosen.connect(_open_site)
+	_board.briefing_changed.connect(func() -> void:
+		_last_display = ""
+		_layout_hud())
 	_banner = MedalBanner.new()
 	_banner.preferences = _result.preferences
 	overlay.add_child(_banner)
@@ -197,6 +200,8 @@ func _process(delta: float) -> void:
 			wall.debris.active_count(), Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0]
 	if get_tree().paused:
 		return
+	if is_instance_valid(_touch) and _touch.visible:
+		_touch.set_height(crane.hoist_fraction())
 	var spec := Catalog.SPECS[site]
 	var offset := crane.travel_offset()
 	if not _restricted_breach and spec.restricted.has_point(Vector2(offset.x, offset.z)):
@@ -224,17 +229,6 @@ func _process(delta: float) -> void:
 
 
 func _mount_gestures(overlay: Control) -> void:
-	_drive_hint = _label(overlay, "Drive  ·  Swipe here", 28)
-	_tool_hint = _label(overlay, "Swipe ↔ to swing · ↕ for height\nTwo fingers to orbit or pinch", 25)
-	for hint: Label in [_drive_hint, _tool_hint]:
-		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		hint.add_theme_color_override("font_color", Color("#f5f7fa"))
-		hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color("#17232cbb")
-		style.set_corner_radius_all(12)
-		hint.add_theme_stylebox_override("normal", style)
 	_touch = TouchControls.new()
 	_touch.hud_buttons.assign([_pause, _career_button])
 	overlay.add_child(_touch)
@@ -284,15 +278,18 @@ func _layout_hud() -> void:
 	var margin := Vector2(36.0, 27.0)
 	start += margin
 	end -= margin
-	_board.set_compact(portrait)
 	$Camera.keep_aspect = Camera3D.KEEP_WIDTH if portrait else Camera3D.KEEP_HEIGHT
 	_header.position = start + (Vector2(0, 105) if portrait else Vector2.ZERO)
 	_header.size.x = end.x - start.x - (235.0 if portrait else 385.0)
 	_place(_pause, Vector2(end.x - 152, start.y), Vector2(152, 88))
 	_place(_career_button, Vector2(end.x - 323, start.y), Vector2(152, 88))
 	var board_width := minf(1180.0, end.x - start.x)
-	_place(_board, Vector2((start.x + end.x - board_width) * 0.5, start.y + 12),
-		Vector2(board_width, end.y - start.y - 24))
+	if _board.is_briefing():
+		_place(_board, Vector2.ZERO, size)
+		_board.layout_briefing(Rect2(start, end - start), portrait)
+	else:
+		_place(_board, Vector2((start.x + end.x - board_width) * 0.5, start.y + 12),
+			Vector2(board_width, end.y - start.y - 24))
 	_place(_banner, Vector2((start.x + end.x - 670.0) * 0.5, start.y + (270.0 if portrait else 10.0)),
 		Vector2(670.0, 85.0))
 	_diagnostics.position = start + Vector2(0, 170)
@@ -303,9 +300,7 @@ func _layout_hud() -> void:
 	_place(_result, Vector2((start.x + end.x - result_width) * 0.5, end.y - 393),
 		Vector2(result_width, 393.0))
 	if is_instance_valid(_touch):
-		_place(_drive_hint, Vector2(start.x, end.y - 88), Vector2(264, 88))
-		_place(_tool_hint, Vector2(end.x - 442, end.y - 88), Vector2(442, 88))
-		_touch.drive_area = _drive_hint.get_global_rect()
+		_touch.layout(Rect2(start, end - start))
 		_settings.position = Vector2(end.x - 584, start.y + (386 if portrait else 104))
 		_trace_gesture("layout", {"safe": str(safe), "viewport": str(size)})
 
@@ -317,21 +312,18 @@ func _place(control: Control, point: Vector2, dimensions: Vector2) -> void:
 
 func _swipe_swing(strength: float, sideways: float) -> void:
 	crane.swipe_swing(strength, sideways)
-	_tool_hint.text = "Two fingers  ·  Orbit or pinch\nDouble-tap open space to reset"
 	_play_gesture(lerpf(0.88, 1.23, strength))
-	_trace_gesture("swing", {"power": strength, "direction": sideways})
+	_trace_gesture("swing", {"power": strength, "direction": sideways, "travel": str(crane.travel_offset()), "height": crane.hoist_fraction()})
 
 
 func _swipe_height(amount: float) -> void:
 	crane.swipe_height(amount)
-	_play_gesture(1.27 if amount < 0.0 else 0.9)
-	_trace_gesture("height", {"amount": amount})
 
 
 func _swipe_drive(offset: Vector2) -> void:
-	crane.swipe_drive(_camera_gestures.drive_direction($Camera, offset))
-	_play_gesture(0.76)
-	_trace_gesture("drive")
+	crane.touch_drive = offset
+	if offset.is_zero_approx():
+		_trace_gesture("drive stop", {"travel": str(crane.travel_offset())})
 
 
 func _play_gesture(pitch: float) -> void:
@@ -414,6 +406,9 @@ func _open_board() -> void:
 
 
 func _close_board() -> void:
+	if _board.is_briefing():
+		_board.display_contracts()
+		return
 	if brief_on_open and _attempt.state == ContractAttempt.State.READY:
 		_board.show_career(_career)
 		return
@@ -492,9 +487,9 @@ func _set_paused(value: bool) -> void:
 	_pause_notice.text = "Leaving ends this attempt."
 	if is_instance_valid(_settings):
 		_settings.visible = can_abandon
-		_drive_hint.visible = not value and _attempt.state == ContractAttempt.State.ACTIVE
-		_tool_hint.visible = _drive_hint.visible
-		_touch.set_process_input(not value)
+		var active := not value and _attempt.state == ContractAttempt.State.ACTIVE
+		_touch.visible = active
+		_touch.set_process_input(active)
 
 
 func _save_gesture_settings() -> void:
@@ -540,8 +535,6 @@ func _set_controls_visible(value: bool) -> void:
 	if is_instance_valid(_touch):
 		_touch.visible = value
 		_touch.set_process_input(value)
-		_drive_hint.visible = value
-		_tool_hint.visible = value
 		if not value:
 			_settings.hide()
 
@@ -646,8 +639,6 @@ func _update_readout(detached: int) -> void:
 		if is_instance_valid(_touch):
 			_touch.hide()
 			_touch.set_process_input(false)
-			_drive_hint.hide()
-			_tool_hint.hide()
 	var spec := Catalog.SPECS[site]
 	var percent := ContractRules.percent(wall.detached_weight, wall.total_weight)
 	var objective := "Waiting for debris to settle…" if _attempt.state == ContractAttempt.State.RESOLVING \

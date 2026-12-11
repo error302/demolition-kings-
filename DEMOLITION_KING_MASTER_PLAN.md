@@ -110,17 +110,17 @@ Avoid forced account setup, splash advertising, long cinematics, obligatory shop
 
 ### 2.3 Screen orientation and camera
 
-**Gameplay orientation:** follow the device by default. Players can choose Portrait or Landscape in Career settings. Reflow the briefing from two columns to a stacked preview in portrait. Keep the machine and target in frame in either layout. Rotation must preserve the current attempt and cancel incomplete gestures. Validate both orientations, safe areas, touch zones and relaunch on a physical phone.
+**Gameplay orientation:** follow the device by default. Players can choose Portrait or Landscape in Career settings. Render the orbitable site full-screen. Fit the briefing copy against the bottom of portrait and the lower right of landscape. Keep the machine and target in frame in either layout. Rotation must preserve the current attempt and cancel incomplete gestures. Validate both orientations, safe areas, touch zones and relaunch on a physical phone.
 
-Camera: perspective, initial 40–50° vertical FOV, approximately 35–50° downward view; keep whole contract target in frame, widen based on site bounds. Fixed authored orbit during normal control, with a gentle pan/follow to the active tool. Optional two-finger camera orbit/pinch only in safe non-conflicting gestures; provide reset view. Avoid free camera control during tutorial. Impact shake should be brief and modest; disable via settings. Use smooth spring interpolation, clamp zoom, avoid clipping the ground or passing through large objects. No excessive motion blur.
+Camera: perspective, initial 40–50° vertical FOV, approximately 35–50° downward view; keep whole contract target in frame, widen based on site bounds. Fixed authored orbit during normal control, with a gentle pan/follow to the active tool. A single finger in the site area orbits the camera, and two camera fingers pinch to zoom. Double-tap that area to reset. Crane gestures keep their own fingers and never change the view. Impact shake should be brief and modest; disable via settings. Use smooth spring interpolation, clamp zoom, avoid clipping the ground or passing through large objects. No excessive motion blur.
 
 ### 2.4 Common touch input
 
-The [owner's gesture and camera requirements](docs/GAMEPLAY_DIRECTION.md#3-gesture-based-controls) govern the upcoming control overhaul. The compact joystick and tool-control sketch below describes the earlier graybox input model.
+The mobile crane uses three separate controls. Input is captured by the control where each touch starts.
 
-- Bottom left: virtual thumb joystick for movement or crane slew depending on machine; deadzone and response curves configurable.
-- Bottom right: a large contextual tool control, with a smaller secondary tool-height/boom control; use distinct shapes, icon and label.
-- Aiming preview: subtle projected path/target ring, not a promise of exact outcome. Must account for obstacles approximately and stop at reasonable boundaries.
+- Bottom left: a floating joystick moves the crane while held and stops on release. Axes follow the site so camera orbit cannot change a precise repositioning path.
+- Bottom right: pull the swing control to build power and release to swing. A lateral pull adjusts aim. An adjacent vertical hoist moves the ball height independently.
+- Show a power arc and pull direction before release. Any future trajectory guide should stop at occluding geometry and indicate its accuracy.
 - Top right: pause. Bottom center: contextual reset/recover if machine becomes stuck; confirmation only if it would forfeit the attempt.
 - Touch capture: each action owns its initiating finger ID until release/cancel. Additional fingers must not cancel or hijack the active control. No camera gesture when an active tool thumb is using the same touch.
 - On focus loss, release held inputs, clear stale drag states, prevent stuck acceleration or automatic tool swings.
@@ -228,7 +228,7 @@ Navigation is four clear destinations. Shop is omitted/disabled with honest expl
 
 ### 4.3 Contract selection / map
 
-District header, completion progress, vertically scrolling contract list or compact nodes. Each card: miniature site silhouette, contract name/number, machine icon, challenge type, best stars and lock reason. Distinct badge only for genuine special job. Select a card → briefing preview → start. Locked contracts explain their earned requirement; no ad to unlock mandatory progression. Remember scroll position. Lazy load thumbnails and reuse card nodes where needed.
+District header, completion progress, vertically scrolling contract list or compact nodes. Each card: miniature site silhouette, contract name/number, machine icon, challenge type, best stars and lock reason. Distinct badge only for genuine special job. Select a card → full-screen 3D briefing → start. The briefing lets players inspect the site and check objectives, earning range and equipment before it creates an attempt. Locked contracts explain their earned requirement; no ad to unlock mandatory progression. Remember scroll position. Lazy load thumbnails and reuse card nodes where needed.
 
 ### 4.4 Gameplay HUD
 
