@@ -75,6 +75,10 @@ func _kings_contract() -> void:
 	_check(not site.wall.protected_damage, "kings_contract keeps the foundation stone intact")
 	_check(site._attempt.elapsed <= Catalog.SPECS[29].mastery_seconds,
 		"kings_contract meets the active-time mastery")
+	_check("Campaign complete" in site._result._details.text,
+		"the last contract reports the completed campaign")
+	_check(site._result._primary.text == "First contract",
+		"the final result returns the player to the first job")
 	paused = false
 	unload_current_scene()
 	await create_timer(0.75).timeout

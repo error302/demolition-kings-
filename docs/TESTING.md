@@ -275,6 +275,7 @@ GODOT="C:/Users/user/Desktop/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_w
 | Final Shift, three swings | 2 stars and a reduced replay payout. |
 | King's Contract, idle | Timer expiry, zero stars, zero coins, best preserved. |
 | Settlement | First mastery 220 coins, duplicate settlement leaves 220, distinct two-star replay pays 56. |
+| Final result sheet | Shows "Campaign complete" and its primary action returns to First Swing. |
 | First Swing, structure graph, M2 sites | 13, 4 and 7 checks pass. |
 | M3 save and reward fixture | 43 checks pass. |
 | Gesture and field failures | 10 and 3 checks pass. |
