@@ -210,4 +210,8 @@ Each Blender export has five material batches. Narrow Service Lane has 1,064 tri
 
 The desktop campaign regression earned three stars on all 22 contracts. The idle Deadline Depot fixture stayed active before 26 seconds and settled with zero payout when the clock expired. Offline save and duplicate-reward regression checks passed.
 
-The signed 0.13.0 APK installed on the S22. A preliminary launch showed the 22-contract catalog in Portrait. The phone switched to another foreground app during catalog navigation, before contract inputs began. The phone playtest can resume from catalog page 5, row 4. The final APK SHA-256 is `C20C77F37B4CA5496329E164157412D5262F81472AEBE6AD86A27C1F4C09C24F`.
+The signed 0.13.0 APK installed on the S22. The device test used the saved 1080 × 2340 Portrait layout. Orbiting the briefing left the attempt count unchanged. Narrow Service Lane's initial route demolished all four modules but did not clear the lane. The shorter, 1.32 m left reposition on the retry delivered three stars in two swings. The six-second impact sample measured 11.18 ms p95 frame time, peaked at two active debris bodies, retired all four and recorded no escaped pieces.
+
+Split-Level Store saved three stars in two swings. Its recorded hoist fraction increased from 0.15 to 0.37 before the second swing. Deadline Depot saved three stars in one swing and its idle replay expired with zero payout. The best, coins and XP survived the expired replay. The before and after orientation and feedback settings matched. The S22 career finished at 5,660 coins, 4,420 XP and 22 perfect contracts.
+
+The final APK SHA-256 is `C20C77F37B4CA5496329E164157412D5262F81472AEBE6AD86A27C1F4C09C24F`.

@@ -50,4 +50,4 @@ On the signed 0.12.0 APK, all three new contracts saved three-star bests at 1080
 
 Jobs 20–22 finish Commercial with Narrow Service Lane, Split-Level Store and Deadline Depot. Narrow Service Lane verifies the marked strip is usable after both barricades come down. Split-Level Store combines positioning with a change in ball height. Deadline Depot adds a 26-second job clock and an eight-second mastery target. The next authored slot is Factory Gatehouse.
 
-The signed 0.13.0 APK is installed on the Galaxy S22. The desktop campaign passed at three stars on all 22 contracts. The S22 booted into the saved Portrait layout. The phone playtest is pending after the game lost foreground during catalog navigation.
+The signed 0.13.0 APK is installed on the Galaxy S22. The desktop campaign passed at three stars on all 22 contracts. Narrow Service Lane, Split-Level Store and Deadline Depot each saved a three-star best in the S22's saved Portrait mode. A Deadline Depot timeout paid zero and preserved the best. The phone's career has 22 perfect contracts, 5,660 coins and 4,420 XP.
