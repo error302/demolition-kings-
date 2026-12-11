@@ -21,13 +21,19 @@ public final class S22Touch {
 
     public static void main(String[] args) throws Exception {
         S22Touch test = new S22Touch();
-        if (args.length > 0 && ("portrait-crane".equals(args[0]) || "portrait-three-swings".equals(args[0]))) {
+        if (args.length > 0 && ("portrait-crane".equals(args[0]) || "portrait-three-swings".equals(args[0])
+                || "portrait-split-store".equals(args[0]))) {
             long travel = args.length > 1 ? Long.parseLong(args[1]) : 1190;
             long settle = args.length > 2 ? Long.parseLong(args[2]) : 270;
             test.stroke(728, 2080, 755, 2250, 100);
             SystemClock.sleep(1250);
             test.stroke(244, 2169, 146, 2169, travel);
-            SystemClock.sleep(settle);
+            if ("portrait-split-store".equals(args[0])) {
+                test.stroke(968, 2170, 968, 2060, 120);
+                SystemClock.sleep(860);
+            } else {
+                SystemClock.sleep(settle);
+            }
             test.stroke(728, 2080, 755, 2250, 100);
             if ("portrait-three-swings".equals(args[0])) {
                 long returnTravel = args.length > 3 ? Long.parseLong(args[3]) : 1790;

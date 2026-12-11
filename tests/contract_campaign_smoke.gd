@@ -18,26 +18,31 @@ func _run() -> void:
 		await scene_changed
 		var site = current_scene
 		site.wall.material_impact.connect(_record_landing)
-		await _wait_ticks(32)
+		await _wait_ticks(36 if spec.id == "narrow_service_lane" else 32)
 		site.crane.hoist_rate = 1.2
 		if spec.id in ["small_storefront", "glass_annex"]:
 			site.crane.swipe_height(-0.25)
 			await _wait_ticks(52)
-		site.crane.swipe_swing(0.76 if spec.id == "timber_shed" else 1.0, 0.065)
-		await _wait_ticks(78)
+		var sway := 27.0 / 420.0 if spec.id == "narrow_service_lane" else 0.065
+		site.crane.swipe_swing(0.76 if spec.id == "timber_shed" else 1.0, sway)
+		await _wait_ticks(75 if spec.id == "narrow_service_lane" else 78)
 		if spec.id in ["loading_bay", "brick_duplex", "corner_row", "courtyard_house", "warehouse_row",
-			"concrete_office", "three_swings"]:
+			"concrete_office", "three_swings", "narrow_service_lane", "split_level_store"]:
 			if index == 1 and site.wall.detached_count != 1:
 				failed += 1
-			if spec.id in ["concrete_office", "three_swings"]:
+			if spec.id in ["concrete_office", "three_swings", "narrow_service_lane", "split_level_store"]:
 				site.crane.touch_drive = Vector2.LEFT
 				await _wait_ticks(72)
 				site.crane.touch_drive = Vector2.ZERO
-				await _wait_ticks(16)
+				if spec.id == "split_level_store":
+					site.crane.swipe_height(-0.25)
+					await _wait_ticks(54)
+				else:
+					await _wait_ticks(16)
 			else:
 				site.crane.swipe_drive(Vector2(-0.98, 0))
 				await _wait_ticks(87)
-			site.crane.swipe_swing(1.0, 0.065)
+			site.crane.swipe_swing(1.0, sway)
 		if spec.id == "three_swings":
 			await _wait_ticks(75)
 			site.crane.touch_drive = Vector2.RIGHT
@@ -45,7 +50,7 @@ func _run() -> void:
 			site.crane.touch_drive = Vector2.ZERO
 			await _wait_ticks(16)
 			site.crane.swipe_swing(1.0, 0.065)
-		await create_timer(6.0).timeout
+		await create_timer(9.0 if spec.id == "narrow_service_lane" else 6.0).timeout
 		var attempt = site._attempt
 		print(spec.title, ": ", site.wall.detached_count, "/", site.wall.piece_count(),
 			" | ", attempt.progress, "% | ", attempt.swings, " swings | ", attempt.stars, " stars | hits ",

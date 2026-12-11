@@ -80,3 +80,11 @@ Contracts 17–19 use stable IDs `concrete_office`, `three_swings` and `glass_an
 The editable Blender file is `source_art/office_scenery.blend`. Regenerate it and the three GLBs with `source_art/build_office_scenery.py`. Each GLB appears in the full-screen orbit preview and play site. The target modules and protected objects stay in the `ContractSpec` resources. Run `godot --headless --path . --script tests/portrait_contract_controls_smoke.gd -- --office` to exercise the three new touch routes. Continue with slot 20, Narrow Service Lane.
 
 The S22 contains the final signed 0.12.0 build and has three-star bests for all three. For Three Swings, give the ball time to settle after driving right and before releasing the third swing. For Glass Annex, the passing device route used a roughly 110 px upward hoist drag, then a full swing from the start position. The final career and APK hash are recorded in [TESTING.md](TESTING.md).
+
+## 0.13.0 Commercial completion
+
+Jobs 20–22 use stable IDs `narrow_service_lane`, `split_level_store` and `deadline_depot`. Narrow Service Lane reuses real debris clearance and combines it with a marked restriction and a protected cabinet. Strike the amber post, reposition left for the timber foot and let rubble settle. Split-Level Store takes a normal-height right strike, then a left reposition and a short upward hoist drag for the gallery hanger. Deadline Depot uses the existing active clock and a central transfer plinth that releases both freight spans.
+
+The editable scene is `source_art/commercial_finale.blend`. Regenerate the three scenery models with `source_art/build_commercial_finale.py`. That generator shares the coordinate conversion and material batching in `source_art/scenery_export.py` with the Office sites. Run `godot --headless --path . --script tests/portrait_contract_controls_smoke.gd -- --commercial-finale` for the portrait routes. Continue with slot 23, Factory Gatehouse.
+
+The signed APK is already installed on the S22. Resume portrait gameplay testing at Narrow Service Lane after the game returns to the foreground. The bundle and desktop evidence are recorded in [TESTING.md](TESTING.md).

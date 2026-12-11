@@ -1,6 +1,6 @@
 # Demolition King current status
 
-Updated 2026-12-11 against Godot 4.7.2. The current contract build is 0.12.0.
+Updated 2026-12-11 against Godot 4.7.2. The current contract build is 0.13.0.
 
 | ID | State | Evidence / gate |
 |---|---|---|
@@ -10,7 +10,7 @@ Updated 2026-12-11 against Godot 4.7.2. The current contract build is 0.12.0.
 | M3 | PASS | The offline APK passed swipe-to-result, replay, next contract, abort, cold relaunch and ten consecutive retries on the S22. One first clear earned 220 coins, a distinct replay earned 64, and duplicate taps and restarts left the saved 284-coin balance unchanged. |
 | M4 | IN PROGRESS | Landscape and separated camera controls passed the prior S22 gate. CCD and career rewards are integrated. Sixteen contracts clear with the base crane. Material impact cues, motion-driven tracks and winch audio, and moving-debris collision fixtures are implemented. Extended device profiling and hands-on audio tuning remain open. |
 | M5 | NOT STARTED | Excavator and bulldozer. |
-| M6 | PARTIAL | XP, five earned medal tiers, contract bests and two equipment unlocks are playable on nineteen sites. The planned Residential set and the first six new Commercial contracts are playable. |
+| M6 | PARTIAL | XP, five earned medal tiers, contract bests and two equipment unlocks are playable on 22 sites. The Residential and Commercial sets are authored. Eight planned Industrial contracts remain. |
 | M7 | NOT STARTED | Optimization, accessibility and device matrix. |
 | M8 | NOT STARTED | Optional rewarded ads and consent. |
 | M9 | NOT STARTED | Release AAB, store assets and testing tracks. |
@@ -46,4 +46,8 @@ On the signed 0.11.0 APK, Warehouse Row, Clear the Drive and Loading Dock each e
 
 Jobs 17–19 add Concrete Office, Three Swings and Glass Annex. The base crane earned three stars on all nineteen contracts in the desktop campaign test. Concrete Office dropped 10/10 modules in two swings. Three Swings dropped 9/9 in three. Glass Annex dropped 7/7 in one raised strike and preserved the entrance. The next authored slot is Narrow Service Lane.
 
-The signed 0.12.0 APK is installed on the Galaxy S22. All three new contracts saved three-star bests at 1080 × 2340 in the player's Portrait mode. The existing career reached 19 perfect contracts, 4,936 coins and 3,780 XP. The final device check preserved the orientation and feedback settings.
+On the signed 0.12.0 APK, all three new contracts saved three-star bests at 1080 × 2340 in the player's Portrait mode. The Galaxy S22 career reached 19 perfect contracts, 4,936 coins and 3,780 XP. The device check preserved the orientation and feedback settings.
+
+Jobs 20–22 finish Commercial with Narrow Service Lane, Split-Level Store and Deadline Depot. Narrow Service Lane verifies the marked strip is usable after both barricades come down. Split-Level Store combines positioning with a change in ball height. Deadline Depot adds a 26-second job clock and an eight-second mastery target. The next authored slot is Factory Gatehouse.
+
+The signed 0.13.0 APK is installed on the Galaxy S22. The desktop campaign passed at three stars on all 22 contracts. The S22 booted into the saved Portrait layout. The phone playtest is pending after the game lost foreground during catalog navigation.

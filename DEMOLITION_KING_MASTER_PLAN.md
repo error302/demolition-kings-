@@ -401,7 +401,7 @@ Jobs 08–13 complete the planned Residential contract set. The sequence reuses 
 | 12 | Small Storefront | Precision | Raise the ball for the canopy bracket and spare the service counter |
 | 13 | Courtyard House | Chain reaction | Release both wings, reach a five-piece chain and protect the fountain |
 
-Jobs 14–19 build the Commercial run with the base crawler crane.
+Jobs 14–22 complete the Commercial run with the base crawler crane.
 
 | Order | Contract | Category | Distinct lesson |
 |---|---|---|---|
@@ -411,12 +411,14 @@ Jobs 14–19 build the Commercial run with the base crawler crane.
 | 17 | Concrete Office | Standard demolition | Charge full swings on two resistant concrete piers to drop the mezzanine and spare the survey station |
 | 18 | Three Swings | Limited swings | Travel from the middle frame to the left and then the right, with one swing per frame and a protected gate motor |
 | 19 | Glass Annex | Precision | Raise the ball to release the glass gallery from its hanger while preserving the entrance |
+| 20 | Narrow Service Lane | Site clearance | Clear two barricades from a confined delivery approach while preserving the service cabinet and striped access |
+| 21 | Split-Level Store | Precision | Remove the lower loading pier, then reposition and raise the ball for the upper gallery hanger |
+| 22 | Deadline Depot | Timed job | Release the twin freight spans before the 26-second deadline. A single strike within eight active seconds earns mastery |
 
-Jobs 20–30 remain the authoring backlog. Advance the campaign with ordinary clears. Keep replay and mastery independent of premium purchases and advertising. Each district introduces a mechanism in a short, readable job before combining it with established rules.
+Jobs 23–30 remain the authoring backlog. Advance the campaign with ordinary clears. Keep replay and mastery independent of premium purchases and advertising. Each district introduces a mechanism in a short, readable job before combining it with established rules.
 
 | District | Remaining authored contract slots | Building and objective progression |
 |---|---|---|
-| Commercial | 20 Narrow Service Lane, 21 Split-Level Store, 22 Deadline Depot | Build on clearance and precision in confined spaces, then combine elevation changes and timed work with baseline tools. |
 | Industrial | 23 Factory Gatehouse, 24 Sorting Yard, 25 Machinery Annex, 26 Twin Towers, 27 Workshop Strip, 28 Clear Access, 29 Final Shift, 30 King's Contract | Factories, towers and clearance. Combine material resistance, structural chains, protected equipment and different machinery only after the individual mechanics pass. |
 
 ### 6.4 Authoring tools and validation

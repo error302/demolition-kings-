@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/contract_spec.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/deadline_depot.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+scenery = ExtResource("2")
+id = "deadline_depot"
+district = "Commercial"
+scene_path = "res://scenes/contracts/deadline_depot.tscn"
+title = "Deadline Depot"
+category = 3
+primary = "Bring down the freight depot before the 26-second deadline."
+efficiency = "Complete the demolition in two swings or fewer."
+mastery_label = "Release the depot with one strike within eight active seconds."
+tutorial = "Find the amber transfer plinth before starting. One full pull can drop both loading spans."
+hud_hint = "Strike the amber plinth to drop both loading spans."
+time_limit = 26.0
+mastery = 3
+mastery_seconds = 8.0
+ground = Color(0.32, 0.36, 0.40, 1)
+camera_focus = Vector3(0, 1.80, 0.62)
+camera_offset = Vector3(0, 0.31, 0.81)
+pieces = Array[Dictionary]([
+{"id": "TransferPlinth", "position": Vector3(0.37, 0.71, -1.12), "size": Vector3(1.03, 1.42, 0.72), "tint": "#cb884d", "weight": 9, "supports": [], "resistance": 3.35, "surface": "stone", "roll": 0},
+{"id": "TransferBeam", "position": Vector3(0.08, 1.55, -1.54), "size": Vector3(3.71, 0.27, 0.7), "tint": "#617780", "weight": 8, "supports": ["TransferPlinth"], "resistance": 2.65, "surface": "steel", "roll": 0},
+{"id": "EastJamb", "position": Vector3(1.48, 0.96, -1.87), "size": Vector3(0.35, 1.18, 0.43), "tint": "#8a8070", "weight": 4, "supports": ["TransferBeam"], "resistance": 2.6, "surface": "stone", "roll": 0},
+{"id": "WestJamb", "position": Vector3(-1.28, 0.96, -1.87), "size": Vector3(0.35, 1.18, 0.43), "tint": "#8a8070", "weight": 4, "supports": ["TransferBeam"], "resistance": 2.6, "surface": "stone", "roll": 0},
+{"id": "EastLintel", "position": Vector3(0.97, 1.88, -1.7), "size": Vector3(1.58, 0.26, 0.48), "tint": "#9a9b85", "weight": 4, "supports": ["TransferBeam"], "resistance": 2.6, "surface": "stone", "roll": 0},
+{"id": "WestLintel", "position": Vector3(-0.79, 1.88, -1.7), "size": Vector3(1.58, 0.26, 0.48), "tint": "#9a9b85", "weight": 4, "supports": ["TransferBeam"], "resistance": 2.6, "surface": "stone", "roll": 0},
+{"id": "WestTruss", "position": Vector3(-0.79, 2.25, -2.08), "size": Vector3(1.63, 0.45, 0.47), "tint": "#9c6e4f", "weight": 5, "supports": ["WestLintel"], "resistance": 2.28, "surface": "steel", "roll": 0},
+{"id": "EastTruss", "position": Vector3(0.97, 2.25, -2.08), "size": Vector3(1.63, 0.45, 0.47), "tint": "#9c6e4f", "weight": 5, "supports": ["EastLintel"], "resistance": 2.28, "surface": "steel", "roll": 0},
+{"id": "RoofCrown", "position": Vector3(0.08, 2.54, -2.2), "size": Vector3(3.73, 0.16, 0.55), "tint": "#adac8e", "weight": 5, "supports": ["WestTruss","EastTruss"], "resistance": 2.28, "surface": "steel", "roll": 0},
+{"id": "RoofWest", "position": Vector3(-1.25, 2.51, -2.61), "size": Vector3(0.86, 0.15, 1.23), "tint": "#698891", "weight": 3, "supports": ["RoofCrown"], "resistance": 2.35, "surface": "steel", "roll": -0.06},
+{"id": "RoofMidWest", "position": Vector3(-0.34, 2.61, -2.61), "size": Vector3(0.86, 0.15, 1.23), "tint": "#819699", "weight": 3, "supports": ["RoofCrown"], "resistance": 2.35, "surface": "steel", "roll": -0.05},
+{"id": "RoofMidEast", "position": Vector3(0.57, 2.61, -2.61), "size": Vector3(0.86, 0.15, 1.23), "tint": "#819699", "weight": 3, "supports": ["RoofCrown"], "resistance": 2.35, "surface": "steel", "roll": 0.05},
+{"id": "RoofEast", "position": Vector3(1.48, 2.51, -2.61), "size": Vector3(0.86, 0.15, 1.23), "tint": "#698891", "weight": 3, "supports": ["RoofCrown"], "resistance": 2.35, "surface": "steel", "roll": 0.06},
+])

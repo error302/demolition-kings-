@@ -1,26 +1,15 @@
 """Rebuild the editable Commercial sites and their batched Godot scenery."""
 from pathlib import Path
+import sys
 
 import bpy
 
-
-ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "assets" / "models" / "environment"
-bpy.ops.object.select_all(action="SELECT")
-bpy.ops.object.delete(use_global=False)
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from scenery_export import ROOT, beam, export, finish, reset_scene, site
 
 
-def finish(name, color, roughness=.68, metal=0):
-    material = bpy.data.materials.new(name)
-    material.diffuse_color = (*color, 1)
-    material.use_nodes = True
-    shader = material.node_tree.nodes.get("Principled BSDF")
-    shader.inputs["Base Color"].default_value = (*color, 1)
-    shader.inputs["Roughness"].default_value = roughness
-    shader.inputs["Metallic"].default_value = metal
-    return material
-
-
+reset_scene()
 concrete = finish("Warm board-formed concrete", (.42, .38, .31))
 band = finish("Dark exposed aggregate", (.24, .23, .20))
 slate = finish("Slate powder coat", (.074, .105, .119), .53, .27)
@@ -28,32 +17,6 @@ glass = finish("Blue solar glazing", (.105, .25, .30), .23, .33)
 zinc = finish("Galvanized steel", (.35, .45, .49), .44, .43)
 yellow = finish("Plant safety enamel", (.77, .49, .10))
 green = finish("Drought-tolerant planting", (.19, .28, .15))
-
-
-def site(name):
-    group = bpy.data.collections.new(name)
-    bpy.context.scene.collection.children.link(group)
-    return group
-
-
-def beam(group, name, world, dimensions, material, bevel=.012):
-    x, height, z = world
-    width, tall, depth = dimensions
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(x, -z, height))
-    obj = bpy.context.object
-    obj.name = name
-    obj.dimensions = (width, depth, tall)
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    obj.data.materials.append(material)
-    if bevel:
-        edge = obj.modifiers.new("Edge bevel", "BEVEL")
-        edge.width = bevel
-        edge.segments = 1
-        bpy.ops.object.modifier_apply(modifier=edge.name)
-    for parent in list(obj.users_collection):
-        parent.objects.unlink(obj)
-    group.objects.link(obj)
-    return obj
 
 
 office = site("Concrete Office")
@@ -97,25 +60,6 @@ for x in (-3.09, 3.32):
     for offset, height in ((-.39, .36), (0, .49), (.36, .39)):
         beam(annex, "Clipped planting", (x + offset, .30 + height / 2, -4.12),
              (.43, height, .46), green, .14)
-
-
-def export(group, filename):
-    bpy.ops.object.select_all(action="DESELECT")
-    batches = {}
-    for obj in group.objects:
-        batches.setdefault(obj.data.materials[0].name, []).append(obj)
-    for name, objects in batches.items():
-        for obj in objects:
-            obj.select_set(True)
-        bpy.context.view_layer.objects.active = objects[0]
-        if len(objects) > 1:
-            bpy.ops.object.join()
-        objects[0].name = name
-        objects[0].select_set(False)
-    for obj in group.objects:
-        obj.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=str(OUT / filename), export_format="GLB",
-                              use_selection=True, export_animations=False)
 
 
 bpy.context.preferences.filepaths.save_version = 0

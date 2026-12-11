@@ -201,3 +201,13 @@ The S22 was exercised at 1080 × 2340 using its saved Portrait preference. The b
 Glass Annex's first device clear scored two stars after rubble hit the protected sill. After moving the sill to the side of the debris path, a one-swing replay paid three stars. Its saved result awarded 84 coins and 40 XP under the existing replay and mastery rules. The final save contains three-star bests for all three new contracts, with 4,936 coins, 3,780 XP and 19 perfect contracts. The final replay left the orientation and feedback file byte-for-byte identical. The structure graph, debris cap, release budget and offline save regressions passed.
 
 The final signed S22 APK SHA-256 is `9A2BD1EF197346B094B7D152F7D1F815E46B2713C1D0496DB1BD441E93B11064`.
+
+## 0.13.0 Commercial completion
+
+The content validator accepts all 22 contracts. The desktop portrait routes release 4/4 modules in Narrow Service Lane, 9/9 in Split-Level Store and 13/13 in Deadline Depot. Narrow Service Lane waits until the marked lane is clear and debris settles outside it. Split-Level Store records the lower loading pier before the raised gallery hanger. Deadline Depot releases a 12-piece chain from the transfer plinth.
+
+Each Blender export has five material batches. Narrow Service Lane has 1,064 triangles, Split-Level Store has 1,276 and Deadline Depot has 1,576.
+
+The desktop campaign regression earned three stars on all 22 contracts. The idle Deadline Depot fixture stayed active before 26 seconds and settled with zero payout when the clock expired. Offline save and duplicate-reward regression checks passed.
+
+The signed 0.13.0 APK installed on the S22. A preliminary launch showed the 22-contract catalog in Portrait. The phone switched to another foreground app during catalog navigation, before contract inputs began. The phone playtest can resume from catalog page 5, row 4. The final APK SHA-256 is `C20C77F37B4CA5496329E164157412D5262F81472AEBE6AD86A27C1F4C09C24F`.
