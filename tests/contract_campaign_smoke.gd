@@ -2,11 +2,15 @@ extends SceneTree
 
 const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
 const Attempt := preload("res://scripts/gameplay/contract_attempt.gd")
+const Save := preload("res://scripts/gameplay/contract_save.gd")
 var failed := 0
 var landings: Dictionary[StringName, int] = {}
+var _save_path := ""
 
 
 func _initialize() -> void:
+	_save_path = Save.fixture_path("campaign")
+	Save.override_path = _save_path
 	_run.call_deferred()
 
 
@@ -72,6 +76,7 @@ func _run() -> void:
 	if not [&"stone", &"timber", &"steel", &"glass"].all(func(surface: StringName) -> bool: return landings.has(surface)):
 		push_error("The campaign must report consequential contacts for each authored surface")
 		failed += 1
+	Save.remove_files(_save_path)
 	quit(0 if failed == 0 else 1)
 
 

@@ -10,9 +10,12 @@ const Rules := preload("res://scripts/gameplay/contract_rules.gd")
 const Graybox := preload("res://scripts/gameplay/graybox.gd")
 
 var _failures := 0
+var _save_path := ""
 
 
 func _initialize() -> void:
+	_save_path = Save.fixture_path("finale")
+	Save.override_path = _save_path
 	_run.call_deferred()
 
 
@@ -24,6 +27,7 @@ func _run() -> void:
 	await _timeout_failure()
 	_settlement_rules()
 	print("FINALE FAILURES: ", _failures)
+	Save.remove_files(_save_path)
 	quit(0 if _failures == 0 else 1)
 
 
@@ -154,7 +158,7 @@ func _timeout_failure() -> void:
 
 
 func _settlement_rules() -> void:
-	var path := "user://finale-test-" + Crypto.new().generate_random_bytes(7).hex_encode()
+	var path := Save.fixture_path("finale-settlement")
 	var save := Save.new(path)
 	_check(save.open(), "finale settlement fixture opens a fresh career")
 	var first := save.begin("final_shift")
@@ -176,6 +180,7 @@ func _settlement_rules() -> void:
 			_check(false, "every catalog scene exists")
 	_check(Catalog.next(28) == 29 and Catalog.next(29) == Catalog.ORDER[0],
 		"the campaign advances from Final Shift to King's Contract and wraps to the first job")
+	Save.remove_files(path)
 
 
 func _gap(a: Rect2, b: Rect2) -> float:

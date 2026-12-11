@@ -99,3 +99,9 @@ Every variant that cleared the job left the approach lane empty. The extra swing
 The lane therefore cannot be an honest puzzle gate without changing the collapse, which would put the tested route at risk. It stays out of the fall path, and the briefing now says so: the span is cut to fall into the yard, away from the approach. The briefing no longer says "reopen the approach", the mastery line is only the two-swing, sixteen-second finish with the foundation stone intact, and the HUD objective reads "Keep the marked approach clear of rubble".
 
 The lane moved to `Rect2(-3.55, 0.45, 2.05, 1.70)`, clear of the crane and further from the debris field. The finale fixture now measures the gap from settled debris to the lane and fails below 0.5 m. The authored route measures 0.87 m.
+
+## 0.17.3 isolated test careers
+
+Scene fixtures no longer share the player's career save. `ContractSave.override_path` lets a fixture point the save at its own random `user://test-<name>-<id>` file before it loads a scene, and `ContractSave.fixture_path()` and `ContractSave.remove_files()` create and clean up that file. The game itself still uses `user://career` when no override is set.
+
+The campaign and finale fixtures pass after the change. The campaign clears all 30 contracts at three stars, and the finale fixture reports 0 failures. Two scene fixtures were also run at the same time as a direct check: First Swing passed 13 checks and the M2 sites fixture passed 7 checks, with both processes exiting 0. No `test-...` save files remained after those runs.

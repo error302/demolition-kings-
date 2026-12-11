@@ -4,11 +4,15 @@ const SITE := preload("res://scenes/contracts/first_swing.tscn")
 const Crane := preload("res://scripts/machines/crane.gd")
 const Graybox := preload("res://scripts/gameplay/graybox.gd")
 const TargetWall := preload("res://scripts/destruction/target_wall.gd")
+const Save := preload("res://scripts/gameplay/contract_save.gd")
 
 var _failures := 0
+var _save_path := ""
 
 
 func _initialize() -> void:
+	_save_path = Save.fixture_path("first-swing")
+	Save.override_path = _save_path
 	_run.call_deferred()
 
 
@@ -81,6 +85,7 @@ func _run() -> void:
 	_check(restored.detached_count == 2, "A quick pull and release builds a physical swing and collapse")
 	unload_current_scene()
 	await create_timer(1.0).timeout
+	Save.remove_files(_save_path)
 	quit(0 if _failures == 0 else 1)
 
 

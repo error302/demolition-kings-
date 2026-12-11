@@ -297,7 +297,7 @@ Campaign material landings were 113 stone, 26 timber, 85 steel and 6 glass conta
 
 The briefing and live-site captures in both orientations used `tests/framing_capture.gd` at 540 × 1170 and 1170 × 540. The breakable structures, protected props and the marked approach are inside the frame. The approach marking sits to the left of the crane because the crane body hides any marking placed directly under it.
 
-Do not run two fixtures that settle rewards at the same time. They share `user://career`; one combined run produced one false Clear Access failure (0 swings, 0 stars) while another fixture was writing the same save. The campaign passes when it runs alone.
+Scene fixtures no longer share a career. Each one sets `ContractSave.override_path` to a random `user://test-<name>-<id>` path before it loads a scene and removes its files at exit. Two fixtures can now run at the same time. The old shared-save failure (one false Clear Access result in a combined run) came from two writers on `user://career`; the override removes that cause.
 
 ## 0.17.0 startup and menu
 
@@ -340,3 +340,19 @@ A temporary headless probe (deleted after the run) opened `kings_contract.tscn`,
 The extra swings produced no new direct hit, so the ball never reached the rubble. A grid search of 1.6 × 1.2 m lanes over x −3.6..0.8 and z −2.6..2.6 found zero lanes that the authored route keeps clear and a careless route fouls with two or more pieces.
 
 `final_contracts_smoke.gd` keeps the authored route at three stars and now asserts that settled debris stays at least 0.5 m outside the lane. The measured gap is 0.87 m. Rerun the probe before changing the abutments, the span supports or the cascade drift.
+
+## 0.17.3 isolated test careers
+
+```powershell
+& $godot --headless --path . --script res://tests/contract_campaign_smoke.gd
+& $godot --headless --path . --script res://tests/final_contracts_smoke.gd
+& $godot --headless --path . --script res://tests/menu_flow_smoke.gd
+```
+
+- `tests/contract_campaign_smoke.gd`: 30/30 contracts at three stars, exit 0. Material contacts: 115 stone, 29 timber, 86 steel and 5 glass.
+- `tests/final_contracts_smoke.gd`: `FINALE FAILURES: 0`.
+- `tests/menu_flow_smoke.gd`: 38 checks pass. Because the fixture now starts with a new career, the first menu button is "Start career" rather than "Continue career".
+- `tests/first_swing_smoke.gd`: 13 checks pass. `tests/m2_sites_smoke.gd`: 7 checks pass. `tests/landscape_gesture_smoke.gd`: 10 checks pass.
+- Parallel check: First Swing and the M2 sites fixture ran at the same time. Both exited 0 and no `user://test-...` files remained afterwards.
+
+This change only affects test fixtures. The real game still writes to `user://career`.

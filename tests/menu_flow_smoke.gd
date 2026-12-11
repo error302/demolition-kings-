@@ -13,9 +13,11 @@ const HUBS := [
 	["res://scenes/contracts/hub_settings.tscn", 4, false],
 	["res://scenes/contracts/dispatch_briefing.tscn", 2, true],
 ]
-const EXPECTED := ["Continue career", "Contracts", "Machinery garage", "Trophy room", "Settings"]
+const EXPECTED := ["Start career", "Contracts", "Machinery garage", "Trophy room", "Settings"]
+const Save := preload("res://scripts/gameplay/contract_save.gd")
 
 var _fails: Array[String] = []
+var _save_path := ""
 var _checks := 0
 
 
@@ -35,6 +37,8 @@ func _buttons(node: Node, found: Array[String] = []) -> Array[String]:
 
 
 func _initialize() -> void:
+	_save_path = Save.fixture_path("menu")
+	Save.override_path = _save_path
 	var main: Variant = ProjectSettings.get_setting("application/run/main_scene")
 	check(main == BOOT, "project starts at the studio splash")
 	var boot := (load(BOOT) as PackedScene).instantiate()
@@ -101,4 +105,5 @@ func _report() -> void:
 		print("MENU FLOW SMOKE FAIL · %d checks · %d failed" % [_checks, _fails.size()])
 		for failure in _fails:
 			print("  - " + failure)
+	Save.remove_files(_save_path)
 	quit(0 if _fails.is_empty() else 1)

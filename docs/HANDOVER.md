@@ -121,7 +121,7 @@ Both resources follow the existing ContractSpec fields and need no new code. The
 
 `source_art/build_final_shift.py` writes `source_art/final_shift.blend` and exports `final_shift.glb`, `kings_contract.glb`, `facade_forge_skin.glb` and `facade_crown_skin.glb`. Run it with Blender's factory startup and a local `BLENDER_USER_RESOURCES` directory. The forge and crown facade skins attach to existing scored modules through `Graybox.add_details`; the validator checks that the skins carry no collision nodes. All scenery is static and adds no debris bodies.
 
-Run `tests/final_contracts_smoke.gd` for the two golden routes, a three-swing two-star route, a timed failure and the settlement replay checks. Use `tests/portrait_contract_controls_smoke.gd -- --finale` and add `--landscape` for the touch routes. `tests/framing_capture.gd` saves briefing and live-site frames for framing review. Do not run fixtures that settle rewards at the same time: they share `user://career`.
+Run `tests/final_contracts_smoke.gd` for the two golden routes, a three-swing two-star route, a timed failure and the settlement replay checks. Use `tests/portrait_contract_controls_smoke.gd -- --finale` and add `--landscape` for the touch routes. `tests/framing_capture.gd` saves briefing and live-site frames for framing review. Scene fixtures set `ContractSave.override_path` to their own random `user://test-...` career before they load a scene, so parallel runs are safe. Use `ContractSave.fixture_path()` and `ContractSave.remove_files()` for a new fixture. The real `user://career` is only used by the game itself.
 
 Remaining: the S22 has not played either new contract. A physical run should confirm the two-swing routes, the approach clearance, the frame times and the "Campaign complete" transition. The Final Shift physics monitor peak of 589 ms in one headless portrait run disagrees with its 21 ms worst frame and needs a device measurement. Broader device-matrix, audio and thermal gates stay open as before.
 
@@ -146,3 +146,11 @@ Only `assets/contracts/final_shift.tres` uses it: `ChargingHanger` stays locked 
 `kings_contract.tres` keeps `clearance_zone = Rect2(-3.55, 0.45, 2.05, 1.70)`. The lane is a guarantee line on the open pad left of the crane, outside the measured debris field: the authored route leaves 0.87 m of clearance, and the fixture fails if that drops below 0.5 m.
 
 Do not claim the lane adds a second puzzle. Measurements in `TESTING.md` show that extra swings, a lower strike, a wide drive, a reversed order and a span-first strike all leave it empty. Making it a real gate needs a debris source or a fall change that the tested two-swing route does not have. If that work happens, rerun the variant probe and keep the route at three stars.
+
+## 0.17.3 test career isolation
+
+`contract_save.gd` has a static `override_path`. When a fixture sets it, `Save.new()` uses that path unless the caller passes an explicit path. Use `ContractSave.fixture_path("<name>")` to make a random `user://test-<name>-<id>` path and `ContractSave.remove_files(path)` to delete the `.0.json`, `.1.json` and `.tmp` files at exit.
+
+Every scene-level fixture sets the override before it loads a scene: campaign, field failures, finale, first swing, landscape gestures, M2 sites, menu flow, portrait controls, pendulum comparison and the framing capture. The finale settlement check also uses `fixture_path()` for its separate save. `m3_contract_smoke.gd` is not a scene fixture; it already passes an explicit random path to `Save.new(path)`, so it needed no change.
+
+The menu fixture now expects "Start career" as the first button, because its isolated career is new. The campaign (30/30 at three stars) and finale (0 failures) fixtures pass after the change. A same-time run of First Swing and M2 sites also passed with exit 0 from both.

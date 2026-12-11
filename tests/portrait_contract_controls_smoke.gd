@@ -3,11 +3,15 @@ extends SceneTree
 const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
 const TouchControls := preload("res://scripts/ui/touch_controls.gd")
 const Attempt := preload("res://scripts/gameplay/contract_attempt.gd")
+const Save := preload("res://scripts/gameplay/contract_save.gd")
 
 var _failures := 0
+var _save_path := ""
 
 
 func _initialize() -> void:
+	_save_path = Save.fixture_path("portrait")
+	Save.override_path = _save_path
 	_run.call_deferred()
 
 
@@ -89,6 +93,7 @@ func _run() -> void:
 	paused = false
 	unload_current_scene()
 	await create_timer(0.75).timeout
+	Save.remove_files(_save_path)
 	quit(0 if _failures == 0 else 1)
 
 

@@ -7,14 +7,18 @@ extends SceneTree
 
 const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
 const Briefing := preload("res://scripts/ui/contract_briefing.gd")
+const Save := preload("res://scripts/gameplay/contract_save.gd")
 
 var _out := ""
 var _mode := "briefing"
 var _site := 28
 var _scene := ""
+var _save_path := ""
 
 
 func _initialize() -> void:
+	_save_path = Save.fixture_path("capture")
+	Save.override_path = _save_path
 	for argument: String in OS.get_cmdline_user_args():
 		var parts := argument.trim_prefix("--").split("=", true, 1)
 		if parts.size() != 2:
@@ -33,6 +37,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	if _out.is_empty():
+		Save.remove_files(_save_path)
 		quit(2)
 		return
 	var viewport := root
@@ -61,4 +66,5 @@ func _run() -> void:
 	await RenderingServer.frame_post_draw
 	var image := viewport.get_texture().get_image()
 	print("CAPTURED ", image.get_size(), " → ", _out, " exit ", image.save_png(_out))
+	Save.remove_files(_save_path)
 	quit(0)

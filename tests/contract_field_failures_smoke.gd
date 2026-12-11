@@ -2,10 +2,14 @@ extends SceneTree
 
 const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
 const Attempt := preload("res://scripts/gameplay/contract_attempt.gd")
+const Save := preload("res://scripts/gameplay/contract_save.gd")
 var failures := 0
+var _save_path := ""
 
 
 func _initialize() -> void:
+	_save_path = Save.fixture_path("field")
+	Save.override_path = _save_path
 	_run.call_deferred()
 
 
@@ -35,6 +39,7 @@ func _run() -> void:
 	paused = false
 	unload_current_scene()
 	await process_frame
+	Save.remove_files(_save_path)
 	quit(1 if failures > 0 else 0)
 
 

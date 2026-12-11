@@ -10,6 +10,9 @@ const MAX_BYTES := 16_384
 
 enum Status { FAILED, APPLIED, DUPLICATE, STALE }
 
+# Fixtures point this at their own file before they load a scene, so two test
+# runs never share a career.
+static var override_path := ""
 var error := ""
 var notice := ""
 var _path: String
@@ -18,8 +21,8 @@ var _slot := -1
 var _loaded := false
 
 
-func _init(path: String = PATH) -> void:
-	_path = path
+func _init(path: String = "") -> void:
+	_path = path if not path.is_empty() else (override_path if not override_path.is_empty() else PATH)
 
 
 func open() -> bool:
@@ -130,6 +133,17 @@ func _commit(next: Dictionary) -> bool:
 	_data = next
 	error = ""
 	return true
+
+
+static func fixture_path(name: String) -> String:
+	return "user://test-%s-%s" % [name, Crypto.new().generate_random_bytes(6).hex_encode()]
+
+
+static func remove_files(path: String) -> void:
+	for suffix: String in [".0.json", ".1.json", ".tmp"]:
+		var file: String = path + suffix
+		if FileAccess.file_exists(file):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
 
 
 func _slot_path(index: int) -> String:
