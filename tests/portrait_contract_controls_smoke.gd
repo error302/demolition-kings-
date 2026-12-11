@@ -12,7 +12,11 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var contracts := [13, 14, 15] if "--commercial" in OS.get_cmdline_user_args() else [9, 10, 12, 13, 14, 15]
+	var contracts := [9, 10, 12, 13, 14, 15, 16, 17, 18]
+	if "--office" in OS.get_cmdline_user_args():
+		contracts = [16, 17, 18]
+	elif "--commercial" in OS.get_cmdline_user_args():
+		contracts = Catalog.ORDER.slice(13)
 	for index in contracts:
 		var spec := Catalog.SPECS[index]
 		paused = false
@@ -23,29 +27,39 @@ func _run() -> void:
 		root.add_child(input)
 		input.layout(Rect2(36, 108, 1008, 2205))
 		input.swung.connect(site.crane.swipe_swing)
+		input.lifted.connect(site.crane.swipe_height)
 		input.driven.connect(func(value: Vector2) -> void: site.crane.touch_drive = value)
 		await _ticks(36)
 		var swing := Vector2(728, 2080)
 		var end := Vector2(755, 2250)
+		if spec.id == "glass_annex":
+			_pull(input, Vector2(968, 2170), Vector2(968, 2060))
+			await _ticks(52)
 		_pull(input, swing, end)
-		var reposition := spec.id in ["brick_duplex", "corner_row", "courtyard_house", "warehouse_row"]
+		var reposition := spec.id in ["brick_duplex", "corner_row", "courtyard_house", "warehouse_row",
+			"concrete_office", "three_swings"]
 		if reposition:
 			await _ticks(75)
 			_check(site.wall.direct_hits.size() == 1, spec.title + " releases its first support")
-			var stick := Vector2(244, 2169)
-			input.touch(0, stick, true, false, false, 2500)
-			input.drag(0, stick + Vector2(-98, 0))
-			await _ticks(72)
-			input.touch(0, stick + Vector2(-98, 0), false, false, false, 3700)
+			await _drive(input, -98, 72)
 			var travel: Vector3 = site.crane.travel_offset()
 			_check(travel.x < -1.0 and absf(travel.z) < 0.35, spec.title + " repositions on the site axis")
+			await _ticks(16)
+			_pull(input, swing, end)
+		if spec.id == "three_swings":
+			await _ticks(75)
+			_check(site.wall.direct_hits.size() == 2, "Three Swings releases its middle and west frames")
+			await _drive(input, 98, 108)
 			await _ticks(16)
 			_pull(input, swing, end)
 		await create_timer(6.0).timeout
 		_check(site._attempt.state == Attempt.State.RESULTS and site._attempt.stars == 3 and site._result_saved,
 			spec.title + " settles with three stars from the authored route")
+		if spec.id == "three_swings":
+			_check(site._attempt.swings == 3 and not site.wall.protected_damage,
+				"Three Swings uses all three releases and preserves the motor")
 		print(spec.title, " | ", site.wall.direct_hits, " | ", site.crane.travel_offset(), " | ", site._attempt.stars,
-			" stars | ", site.wall.detached_count, "/", site.wall.piece_count(), " pieces | chain ", site.wall.peak_cascade,
+			" stars in ", site._attempt.swings, " swings | ", site.wall.detached_count, "/", site.wall.piece_count(), " pieces | chain ", site.wall.peak_cascade,
 			" | recovered ", site.wall.recovered, " | cleared ", site.wall.clearance_ready)
 		if spec.clearance_zone.has_area() and not site.wall.clearance_ready:
 			for body in site.wall.get_children():
@@ -66,6 +80,15 @@ func _pull(input: TouchControls, origin: Vector2, end: Vector2) -> void:
 	input.touch(0, origin, true, false, false, 1000)
 	input.drag(0, end)
 	input.touch(0, end, false, false, false, 1100)
+
+
+func _drive(input: TouchControls, displacement: float, count: int) -> void:
+	var stick := Vector2(244, 2169)
+	var end := stick + Vector2(displacement, 0)
+	input.touch(0, stick, true, false, false, 2500)
+	input.drag(0, end)
+	await _ticks(count)
+	input.touch(0, end, false, false, false, 3700)
 
 
 func _ticks(count: int) -> void:

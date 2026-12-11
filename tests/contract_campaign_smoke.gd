@@ -20,16 +20,30 @@ func _run() -> void:
 		site.wall.material_impact.connect(_record_landing)
 		await _wait_ticks(32)
 		site.crane.hoist_rate = 1.2
-		if spec.id == "small_storefront":
+		if spec.id in ["small_storefront", "glass_annex"]:
 			site.crane.swipe_height(-0.25)
 			await _wait_ticks(52)
 		site.crane.swipe_swing(0.76 if spec.id == "timber_shed" else 1.0, 0.065)
 		await _wait_ticks(78)
-		if spec.id in ["loading_bay", "brick_duplex", "corner_row", "courtyard_house", "warehouse_row"]:
+		if spec.id in ["loading_bay", "brick_duplex", "corner_row", "courtyard_house", "warehouse_row",
+			"concrete_office", "three_swings"]:
 			if index == 1 and site.wall.detached_count != 1:
 				failed += 1
-			site.crane.swipe_drive(Vector2(-0.98, 0))
-			await _wait_ticks(87)
+			if spec.id in ["concrete_office", "three_swings"]:
+				site.crane.touch_drive = Vector2.LEFT
+				await _wait_ticks(72)
+				site.crane.touch_drive = Vector2.ZERO
+				await _wait_ticks(16)
+			else:
+				site.crane.swipe_drive(Vector2(-0.98, 0))
+				await _wait_ticks(87)
+			site.crane.swipe_swing(1.0, 0.065)
+		if spec.id == "three_swings":
+			await _wait_ticks(75)
+			site.crane.touch_drive = Vector2.RIGHT
+			await _wait_ticks(108)
+			site.crane.touch_drive = Vector2.ZERO
+			await _wait_ticks(16)
 			site.crane.swipe_swing(1.0, 0.065)
 		await create_timer(6.0).timeout
 		var attempt = site._attempt
@@ -47,7 +61,7 @@ func _run() -> void:
 	unload_current_scene()
 	await create_timer(0.75).timeout
 	print("Physical debris contacts by material: ", landings)
-	if landings.size() < 3:
+	if not [&"stone", &"timber", &"steel", &"glass"].all(func(surface: StringName) -> bool: return landings.has(surface)):
 		push_error("The campaign must report consequential contacts for each authored surface")
 		failed += 1
 	quit(0 if failed == 0 else 1)

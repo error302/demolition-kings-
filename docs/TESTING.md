@@ -189,3 +189,15 @@ The content validator accepted all 16 resources. The real-time desktop portrait-
 The Blender exports use five material batches and 2,616 triangles for Warehouse Row, six batches and 648 triangles for Clear the Drive, and six batches and 2,464 triangles for Loading Dock. The current signed APK SHA-256 is `745475BBE4E94D95259318A31092960F63B732F7B0198EBFC1BAA705518B8FFD`.
 
 The 0.11.0 APK installed and cold-launched on the Galaxy S22. The playtest used the saved Portrait mode at 1080 × 2340. Dragging the Warehouse Row preview left the attempt counter untouched. Warehouse Row paid three stars in two swings. Clear the Drive and Loading Dock paid three stars in one swing apiece. Their physical clearance and recovery gates settled before the receipt. The before and after settings files matched. The final career held 4,232 coins and 3,160 XP. The existing loading bridge, tower debris cap, release budget and retry smoke checks passed on desktop.
+
+## 0.12.0 Commercial contract playtest
+
+The content validator accepts 19 contracts. The desktop base-crane regression cleared all 19 at three stars. Concrete Office detached 10/10 pieces in two swings, with eight pieces released in the mezzanine chain. Three Swings detached 9/9 in exactly three swings. Glass Annex detached 7/7 in a single raised swing and the physics fixture observed a glass debris contact. The offline regression checks that Three Swings awards zero stars if a frame remains after three swings.
+
+The exported Blender GLBs contain 924 triangles across three material batches for Concrete Office, 1,080 triangles across four batches for Three Swings and 1,188 triangles across six batches for Glass Annex.
+
+The S22 was exercised at 1080 × 2340 using its saved Portrait preference. The briefing camera moved without issuing an attempt. Concrete Office paid three stars in two swings. Three Swings reached the swing limit with the last gate still standing and paid zero. After tuning the last frame, it paid three stars in three swings. On the passing route, the joystick moved 1.42 m left and then returned to 1.08 m right of the start. The ball had about four seconds to settle before the last release.
+
+Glass Annex's first device clear scored two stars after rubble hit the protected sill. After moving the sill to the side of the debris path, a one-swing replay paid three stars. Its saved result awarded 84 coins and 40 XP under the existing replay and mastery rules. The final save contains three-star bests for all three new contracts, with 4,936 coins, 3,780 XP and 19 perfect contracts. The final replay left the orientation and feedback file byte-for-byte identical. The structure graph, debris cap, release budget and offline save regressions passed.
+
+The final signed S22 APK SHA-256 is `9A2BD1EF197346B094B7D152F7D1F815E46B2713C1D0496DB1BD441E93B11064`.

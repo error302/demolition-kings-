@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/contract_spec.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/concrete_office.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+scenery = ExtResource("2")
+id = "concrete_office"
+district = "Commercial"
+scene_path = "res://scenes/contracts/concrete_office.tscn"
+title = "Concrete Office"
+category = 0
+primary = "Take down the concrete office and its suspended mezzanine."
+efficiency = "Finish in three swings or fewer."
+mastery_label = "Remove both amber piers with two swings and leave the survey station intact."
+tutorial = "Concrete needs a full pull. Strike the near right pier, then drive left to line up the second."
+hud_hint = "Full pull on each amber pier. Spare the survey station."
+par = 3
+mastery_par = 2
+required_hits = Array[StringName](["EastPier", "WestPier"])
+require_preservation = true
+protected_objects = [{"id": "SurveyStation", "position": Vector3(2.78, 0.48, -0.65), "size": Vector3(0.58, 0.95, 0.59), "tint": "#68afa4"}]
+ground = Color(0.39, 0.388, 0.35, 1)
+camera_focus = Vector3(0, 1.90, 0.48)
+camera_offset = Vector3(0, 0.28, 0.6)
+pieces = Array[Dictionary]([
+{"id": "EastPier", "position": Vector3(0.43, 0.71, -1.14), "size": Vector3(0.86, 1.42, 0.68), "tint": "#b28757", "weight": 9, "supports": [], "resistance": 3.55, "surface": "stone", "roll": 0},
+{"id": "WestPier", "position": Vector3(-1.1, 0.71, -1.21), "size": Vector3(0.86, 1.42, 0.68), "tint": "#b28757", "weight": 9, "supports": [], "resistance": 3.55, "surface": "stone", "roll": 0},
+{"id": "Mezzanine", "position": Vector3(-0.29, 1.53, -1.6), "size": Vector3(3.2, 0.23, 1.25), "tint": "#aba39a", "weight": 9, "supports": ["EastPier","WestPier"], "resistance": 2.75, "surface": "stone", "roll": 0},
+{"id": "EastScreen", "position": Vector3(0.65, 2.09, -1.82), "size": Vector3(0.75, 0.88, 0.23), "tint": "#637f80", "weight": 4, "supports": ["Mezzanine"], "resistance": 2.75, "surface": "stone", "roll": 0},
+{"id": "WestScreen", "position": Vector3(-1.26, 2.09, -1.82), "size": Vector3(0.75, 0.88, 0.23), "tint": "#708a89", "weight": 4, "supports": ["Mezzanine"], "resistance": 2.75, "surface": "stone", "roll": 0},
+{"id": "WindowBand", "position": Vector3(-0.3, 2.4, -1.75), "size": Vector3(1.14, 0.32, 0.43), "tint": "#41696d", "weight": 4, "supports": ["Mezzanine"], "resistance": 2.6, "surface": "steel", "roll": 0},
+{"id": "SouthLintel", "position": Vector3(-0.3, 2.63, -1.61), "size": Vector3(3.24, 0.2, 0.36), "tint": "#c2b7a1", "weight": 6, "supports": ["EastScreen","WestScreen"], "resistance": 2.75, "surface": "stone", "roll": 0},
+{"id": "RoofDeck", "position": Vector3(-0.3, 2.8, -1.98), "size": Vector3(3.28, 0.15, 1.15), "tint": "#848782", "weight": 7, "supports": ["SouthLintel"], "resistance": 2.75, "surface": "stone", "roll": 0},
+{"id": "EastParapet", "position": Vector3(0.84, 3.02, -2.12), "size": Vector3(0.89, 0.3, 0.36), "tint": "#a4a298", "weight": 4, "supports": ["RoofDeck"], "resistance": 2.75, "surface": "stone", "roll": 0},
+{"id": "WestParapet", "position": Vector3(-1.43, 3.02, -2.12), "size": Vector3(0.89, 0.3, 0.36), "tint": "#a4a298", "weight": 4, "supports": ["RoofDeck"], "resistance": 2.75, "surface": "stone", "roll": 0},
+])

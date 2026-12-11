@@ -73,6 +73,14 @@ func _check_constraints() -> void:
 	_check(not house.tick(4.9, 1, 0)
 		and house.tick(0.2, 0, 0) and house.outcome == Attempt.Outcome.LIMIT,
 		"Cedar House waits for the last swing to settle before a limit failure")
+	var gates := Attempt.new()
+	gates.start(1, 17)
+	for swing in range(3):
+		gates.record_swing()
+	gates.update_progress(27, 40)
+	_check(not gates.tick(5.0, 0, 1) and gates.tick(0.1, 0, 0)
+		and gates.outcome == Attempt.Outcome.LIMIT and gates.stars == 0,
+		"Three Swings awards nothing after three releases if a gate remains standing")
 	var spec := Catalog.SPECS[4]
 	spec.time_limit = 2.0
 	var timed := Attempt.new()

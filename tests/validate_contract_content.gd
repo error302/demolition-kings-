@@ -27,7 +27,7 @@ func _initialize() -> void:
 			_check(piece.position.is_finite() and piece.size.is_finite() and piece.size.x >= 0.04
 				and piece.size.y >= 0.04 and piece.size.z >= 0.04 and piece.resistance >= 1.25
 				and piece.weight > 0, spec, "valid collision dimensions, resistance and weight")
-			_check(piece.get("surface", "stone") in ["stone", "timber", "steel"], spec, "known contact surface")
+			_check(piece.get("surface", "stone") in ["stone", "timber", "steel", "glass"], spec, "known contact surface")
 			total += int(piece.weight)
 			var edges: Array[StringName] = []
 			edges.assign(piece.supports)

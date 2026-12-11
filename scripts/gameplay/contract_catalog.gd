@@ -18,8 +18,11 @@ const SPECS: Array[Spec] = [
 	preload("res://assets/contracts/warehouse_row.tres"),
 	preload("res://assets/contracts/clear_the_drive.tres"),
 	preload("res://assets/contracts/loading_dock.tres"),
+	preload("res://assets/contracts/concrete_office.tres"),
+	preload("res://assets/contracts/three_swings.tres"),
+	preload("res://assets/contracts/glass_annex.tres"),
 ]
-const ORDER: Array[int] = [0, 3, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+const ORDER: Array[int] = [0, 3, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
 
 
 static func next(site: int) -> int:

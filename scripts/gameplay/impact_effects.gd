@@ -4,6 +4,7 @@ const CONTACTS := {
 	&"stone": preload("res://assets/audio/stone_contact.wav"),
 	&"timber": preload("res://assets/audio/timber_contact.wav"),
 	&"steel": preload("res://assets/audio/steel_contact.wav"),
+	&"glass": preload("res://assets/audio/glass_contact.wav"),
 }
 const BALL_IMPACT := preload("res://assets/audio/ball_impact.wav")
 const POOL_SIZE := 3
@@ -66,6 +67,10 @@ func play(point: Vector3, intensity: float, direct: bool, surface: StringName) -
 	puff.color = Color("#efc18f") if surface == &"timber" else Color.WHITE
 	puff.scale_amount_min = 0.5
 	puff.scale_amount_max = 1.75
+	if surface == &"glass":
+		puff.color = Color("#b4e5f7")
+		puff.scale_amount_min = 0.21
+		puff.scale_amount_max = 0.65
 	puff.initial_velocity_min = 0.8 if direct else 0.45
 	puff.initial_velocity_max = (4.1 if direct else 2.7) * strength + 0.5
 	puff.restart()
