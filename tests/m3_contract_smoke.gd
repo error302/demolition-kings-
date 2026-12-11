@@ -61,6 +61,11 @@ func _check_constraints() -> void:
 	court.update_progress(10, 10)
 	_check(court.tick(2.0, 0, 0, [], {"cascade": 5, "breach": true}) and court.stars == 2,
 		"Courtyard House needs both the full chain and the protected fountain for mastery")
+	var clearance := Attempt.new()
+	clearance.start(3, 14)
+	clearance.record_swing()
+	_check(not clearance.update_progress(9, 9) and clearance.update_progress(9, 9, false, true),
+		"Clear the Drive requires verified clearance after all pieces are detached")
 	var house := Attempt.new()
 	house.start(1, 3)
 	for swing in range(3):

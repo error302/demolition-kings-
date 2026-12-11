@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/contract_spec.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/warehouse_row.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+scenery = ExtResource("2")
+id = "warehouse_row"
+title = "Warehouse Row"
+district = "Commercial"
+category = 4
+scene_path = "res://scenes/contracts/warehouse_row.tscn"
+primary = "Bring down both warehouse bays and their shared roof."
+efficiency = "Complete the demolition in three swings or fewer."
+mastery_label = "Use two swings and release at least ten pieces in the same collapse."
+tutorial = "Strike the right amber column first. Drive left and strike the second column to release the shared roof."
+hud_hint = "Strike both amber columns. The roof drops after the second."
+par = 3
+mastery_par = 2
+mastery = 1
+chain_goal = 10
+ground = Color(0.33, 0.38, 0.389, 1)
+camera_focus = Vector3(0, 1.85, 0.55)
+camera_offset = Vector3(0, 0.25, 0.7)
+pieces = Array[Dictionary]([
+{"id": "EastColumn", "position": Vector3(0.46, 0.7, -1.18), "size": Vector3(0.82, 1.4, 0.62), "tint": "#ba8043", "weight": 8, "supports": [], "resistance": 2.9, "roll": 0, "surface": "steel"},
+{"id": "WestColumn", "position": Vector3(-1.11, 0.7, -1.22), "size": Vector3(0.82, 1.4, 0.62), "tint": "#ba8043", "weight": 8, "supports": [], "resistance": 2.9, "roll": 0, "surface": "steel"},
+{"id": "PortalBeam", "position": Vector3(-0.3, 1.72, -1.61), "size": Vector3(3.46, 0.28, 0.71), "tint": "#597d84", "weight": 7, "supports": ["EastColumn", "WestColumn"], "resistance": 2.45, "roll": 0, "surface": "steel"},
+{"id": "HighRack", "position": Vector3(-0.3, 2.17, -2.01), "size": Vector3(1.58, 0.31, 0.62), "tint": "#a7ac9b", "weight": 4, "supports": ["PortalBeam"], "resistance": 2.45, "roll": 0, "surface": "steel"},
+{"id": "RoofEave", "position": Vector3(-0.3, 2.59, -1.84), "size": Vector3(3.86, 0.2, 0.3), "tint": "#607576", "weight": 4, "supports": ["PortalBeam"], "resistance": 2.45, "roll": 0, "surface": "steel"},
+{"id": "SignBand", "position": Vector3(-0.3, 1.99, -1.63), "size": Vector3(2.39, 0.21, 0.24), "tint": "#d3a45d", "weight": 2, "supports": ["PortalBeam"], "resistance": 2.45, "roll": 0, "surface": "steel"},
+{"id": "RoofSheet0", "position": Vector3(-1.59, 2.62, -2.15), "size": Vector3(0.82, 0.14, 1.12), "tint": "#738b8d", "weight": 3, "supports": ["RoofEave"], "resistance": 2.45, "roll": -0.065, "surface": "steel"},
+{"id": "UpperBay0", "position": Vector3(-1.59, 2.18, -1.87), "size": Vector3(0.76, 0.45, 0.34), "tint": "#9c9e87", "weight": 2, "supports": ["PortalBeam"], "resistance": 2.45, "roll": 0},
+{"id": "RoofSheet1", "position": Vector3(-0.7400000000000001, 2.62, -2.15), "size": Vector3(0.82, 0.14, 1.12), "tint": "#8e9f9e", "weight": 3, "supports": ["RoofEave"], "resistance": 2.45, "roll": 0.065, "surface": "steel"},
+{"id": "UpperBay1", "position": Vector3(-0.7400000000000001, 2.18, -1.87), "size": Vector3(0.76, 0.45, 0.34), "tint": "#9c9e87", "weight": 2, "supports": ["PortalBeam"], "resistance": 2.45, "roll": 0},
+{"id": "RoofSheet2", "position": Vector3(0.10999999999999988, 2.62, -2.15), "size": Vector3(0.82, 0.14, 1.12), "tint": "#738b8d", "weight": 3, "supports": ["RoofEave"], "resistance": 2.45, "roll": -0.065, "surface": "steel"},
+{"id": "UpperBay2", "position": Vector3(0.10999999999999988, 2.18, -1.87), "size": Vector3(0.76, 0.45, 0.34), "tint": "#9c9e87", "weight": 2, "supports": ["PortalBeam"], "resistance": 2.45, "roll": 0},
+{"id": "RoofSheet3", "position": Vector3(0.9599999999999997, 2.62, -2.15), "size": Vector3(0.82, 0.14, 1.12), "tint": "#8e9f9e", "weight": 3, "supports": ["RoofEave"], "resistance": 2.45, "roll": 0.065, "surface": "steel"},
+{"id": "UpperBay3", "position": Vector3(0.9599999999999997, 2.18, -1.87), "size": Vector3(0.76, 0.45, 0.34), "tint": "#9c9e87", "weight": 2, "supports": ["PortalBeam"], "resistance": 2.45, "roll": 0},
+])

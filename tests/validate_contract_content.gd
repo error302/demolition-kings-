@@ -45,6 +45,9 @@ func _initialize() -> void:
 			_check(not spec.protected_objects.is_empty() or spec.restricted.has_area(), spec, "authored preservation target")
 		_check(graph.unsupported().is_empty(), spec, "all modules start grounded")
 		_check(total > 0 and pieces.size() <= 64, spec, "scoring denominator and authored body budget")
+		if spec.clearance_zone.has_area():
+			_check(spec.category == Spec.Category.CLEARANCE and spec.target_percent == 100,
+				spec, "physical clearance requires every target to detach")
 		if spec.category == Spec.Category.SALVAGE:
 			_check(pieces.has(String(spec.salvage_piece)) and spec.recovery_zone.has_area(), spec, "authored salvage and recovery zone")
 		if spec.category == Spec.Category.TIMED:

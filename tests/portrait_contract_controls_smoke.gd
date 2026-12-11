@@ -1,0 +1,81 @@
+extends SceneTree
+
+const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
+const TouchControls := preload("res://scripts/ui/touch_controls.gd")
+const Attempt := preload("res://scripts/gameplay/contract_attempt.gd")
+
+var _failures := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var contracts := [13, 14, 15] if "--commercial" in OS.get_cmdline_user_args() else [9, 10, 12, 13, 14, 15]
+	for index in contracts:
+		var spec := Catalog.SPECS[index]
+		paused = false
+		change_scene_to_file(spec.scene_path)
+		await scene_changed
+		var site = current_scene
+		var input := TouchControls.new()
+		root.add_child(input)
+		input.layout(Rect2(36, 108, 1008, 2205))
+		input.swung.connect(site.crane.swipe_swing)
+		input.driven.connect(func(value: Vector2) -> void: site.crane.touch_drive = value)
+		await _ticks(36)
+		var swing := Vector2(728, 2080)
+		var end := Vector2(755, 2250)
+		_pull(input, swing, end)
+		var reposition := spec.id in ["brick_duplex", "corner_row", "courtyard_house", "warehouse_row"]
+		if reposition:
+			await _ticks(75)
+			_check(site.wall.direct_hits.size() == 1, spec.title + " releases its first support")
+			var stick := Vector2(244, 2169)
+			input.touch(0, stick, true, false, false, 2500)
+			input.drag(0, stick + Vector2(-98, 0))
+			await _ticks(72)
+			input.touch(0, stick + Vector2(-98, 0), false, false, false, 3700)
+			var travel: Vector3 = site.crane.travel_offset()
+			_check(travel.x < -1.0 and absf(travel.z) < 0.35, spec.title + " repositions on the site axis")
+			await _ticks(16)
+			_pull(input, swing, end)
+		await create_timer(6.0).timeout
+		_check(site._attempt.state == Attempt.State.RESULTS and site._attempt.stars == 3 and site._result_saved,
+			spec.title + " settles with three stars from the authored route")
+		print(spec.title, " | ", site.wall.direct_hits, " | ", site.crane.travel_offset(), " | ", site._attempt.stars,
+			" stars | ", site.wall.detached_count, "/", site.wall.piece_count(), " pieces | chain ", site.wall.peak_cascade,
+			" | recovered ", site.wall.recovered, " | cleared ", site.wall.clearance_ready)
+		if spec.clearance_zone.has_area() and not site.wall.clearance_ready:
+			for body in site.wall.get_children():
+				if body is RigidBody3D:
+					print(body.name, " | ", body.position, " | frozen ", body.freeze, " | in lane ", site.wall._blocks_clearance(body))
+		if not spec.salvage_piece.is_empty() and not site.wall.recovered:
+			var crate := site.wall.get_node_or_null(NodePath(spec.salvage_piece)) as RigidBody3D
+			if crate:
+				print(crate.name, " | ", crate.position, " | speed ", crate.linear_velocity.length())
+		input.queue_free()
+	paused = false
+	unload_current_scene()
+	await create_timer(0.75).timeout
+	quit(0 if _failures == 0 else 1)
+
+
+func _pull(input: TouchControls, origin: Vector2, end: Vector2) -> void:
+	input.touch(0, origin, true, false, false, 1000)
+	input.drag(0, end)
+	input.touch(0, end, false, false, false, 1100)
+
+
+func _ticks(count: int) -> void:
+	for index in range(count):
+		await physics_frame
+
+
+func _check(ok: bool, description: String) -> void:
+	if ok:
+		print("PASS ", description)
+	else:
+		push_error(description)
+		_failures += 1

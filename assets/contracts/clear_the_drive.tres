@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/contract_spec.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/clear_the_drive.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+scenery = ExtResource("2")
+id = "clear_the_drive"
+title = "Clear the Drive"
+district = "Commercial"
+category = 6
+scene_path = "res://scenes/contracts/clear_the_drive.tscn"
+primary = "Remove the blockade and leave the marked lane clear of settled debris."
+efficiency = "Clear the lane in two swings or fewer."
+mastery_label = "Use one swing and preserve the teal access controls."
+tutorial = "Strike the orange post. Wait for the rubble to settle clear of the marked lane and leave the teal controls alone."
+hud_hint = "Hit the orange post and keep the marked lane clear."
+mastery = 2
+clearance_zone = Rect2(-0.12, -1.17, 0.82, 0.95)
+ground = Color(0.39, 0.41, 0.36, 1)
+protected_objects = [{"id": "GateReader", "position": Vector3(2.27, 0.69, -1.52), "size": Vector3(0.37, 1.35, 0.38), "tint": "#468483"}, {"id": "LaneBollard", "position": Vector3(1.85, 0.37, -0.93), "size": Vector3(0.17, 0.73, 0.17), "tint": "#4a8c87"}]
+pieces = Array[Dictionary]([
+{"id": "BarrierPost", "position": Vector3(0.31, 0.73, -0.90), "size": Vector3(1.1, 1.42, 0.55), "tint": "#bc6e37", "weight": 5, "supports": [], "resistance": 2.3, "roll": 0},
+{"id": "BoomArm", "position": Vector3(0.32, 1.50, -1.64), "size": Vector3(1.66, 0.15, 0.37), "tint": "#d7b26b", "weight": 2, "supports": ["BarrierPost"], "resistance": 2.45, "roll": 0, "surface": "timber"},
+{"id": "TrafficBase", "position": Vector3(-0.7, 0.35, -1.83), "size": Vector3(0.53, 0.67, 0.43), "tint": "#918579", "weight": 2, "supports": ["BarrierPost"], "resistance": 2.45, "roll": 0},
+])

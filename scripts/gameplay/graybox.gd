@@ -37,6 +37,15 @@ static func add_details(parent: Node3D, module: Dictionary) -> void:
 		box(parent, detail.position, detail.size, Color(detail.tint))
 
 
+static func mark_clearance(parent: Node3D, rect: Rect2) -> void:
+	if not rect.has_area():
+		return
+	var center := rect.get_center()
+	box(parent, Vector3(center.x, 0.012, center.y), Vector3(rect.size.x, 0.017, rect.size.y), Color("#a18a52"))
+	for x: float in [rect.position.x, rect.end.x]:
+		box(parent, Vector3(x, 0.027, center.y), Vector3(0.045, 0.017, rect.size.y), Color("#ffda74"))
+
+
 static func mark_restricted(parent: Node3D, rect: Rect2, spawn_z: float) -> void:
 	if not rect.has_area():
 		return

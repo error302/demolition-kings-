@@ -77,6 +77,7 @@ func _ready() -> void:
 	$Camera.position += spec.camera_offset
 	_camera_focus = spec.camera_focus
 	Graybox.mark_restricted($Site, spec.restricted, Crane.BASE.z)
+	Graybox.mark_clearance($Site, spec.clearance_zone)
 	if spec.recovery_zone.has_area():
 		var zone := spec.recovery_zone
 		Graybox.box($Site, Vector3(zone.get_center().x, 0.014, zone.get_center().y),
@@ -633,7 +634,7 @@ func _result_secondary() -> void:
 
 func _update_readout(detached: int) -> void:
 	_readout.text = "%s   %d / %d" % [Catalog.SPECS[site].title.to_upper(), detached, wall.piece_count()]
-	if _attempt.update_progress(wall.detached_weight, wall.total_weight, wall.recovered):
+	if _attempt.update_progress(wall.detached_weight, wall.total_weight, wall.recovered, wall.clearance_ready):
 		_clear_controls()
 		crane.set_physics_process(false)
 		if is_instance_valid(_touch):
@@ -647,6 +648,8 @@ func _update_readout(detached: int) -> void:
 		objective += " · %d swings left" % maxi(0, spec.swing_limit - _attempt.swings)
 	if spec.time_limit > 0.0 and _attempt.state == ContractAttempt.State.ACTIVE:
 		objective += " · %ds left" % ceili(maxf(0.0, spec.time_limit - _attempt.elapsed))
+	if spec.clearance_zone.has_area() and wall.detached_weight == wall.total_weight and not wall.clearance_ready:
+		objective = "Clear settled rubble from the marked lane"
 	if not spec.salvage_piece.is_empty() and not wall.recovered:
 		objective += " · Waiting for crate recovery"
 	if wall.protected_damage or _restricted_breach:

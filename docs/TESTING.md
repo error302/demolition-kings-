@@ -181,3 +181,11 @@ Godot 4.7.2 rendered the full-screen briefing in desktop portrait and landscape.
 The Blender GLBs contain 1,320 triangles for Brick Duplex, 1,892 for Corner Row and 2,332 for Courtyard House. No scene wiring adds physics bodies for these meshes. Signed APK SHA-256 `BD830D606D4894255941164CB81FDEC4978F0E0A74C6B2D54198568557D8F0C2`.
 
 The final 0.10.0 APK installed over the existing S22 career. The physical portrait run stayed at 1080 × 2340 and used the player's saved Portrait setting. The full-screen briefing changed its view after a camera drag without issuing an attempt. Brick Duplex, Corner Row and Courtyard House each saved three stars in two swings. Logcat recorded a left joystick displacement of about 1.39 m. The next swing reported the same crane position, confirming movement stopped on release. No app settings changed during the run.
+
+## 0.11.0 Commercial contract playtest
+
+The content validator accepted all 16 resources. The real-time desktop portrait-control regression paid three stars for the three new jobs. The save regression checked that demolition alone cannot finish Clear the Drive. It waits for the physical clearance result. Warehouse Row released 14/14 pieces with a 12-piece chain. Clear the Drive removed 3/3 and verified the marked lane. Loading Dock removed 3/3 and recovered the steel crate.
+
+The Blender exports use five material batches and 2,616 triangles for Warehouse Row, six batches and 648 triangles for Clear the Drive, and six batches and 2,464 triangles for Loading Dock. The current signed APK SHA-256 is `745475BBE4E94D95259318A31092960F63B732F7B0198EBFC1BAA705518B8FFD`.
+
+The 0.11.0 APK installed and cold-launched on the Galaxy S22. The playtest used the saved Portrait mode at 1080 × 2340. Dragging the Warehouse Row preview left the attempt counter untouched. Warehouse Row paid three stars in two swings. Clear the Drive and Loading Dock paid three stars in one swing apiece. Their physical clearance and recovery gates settled before the receipt. The before and after settings files matched. The final career held 4,232 coins and 3,160 XP. The existing loading bridge, tower debris cap, release budget and retry smoke checks passed on desktop.

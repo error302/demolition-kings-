@@ -1,6 +1,6 @@
 # Demolition King current status
 
-Updated 2026-12-11 against Godot 4.7.2. The current contract build is 0.10.0.
+Updated 2026-12-11 against Godot 4.7.2. The current contract build is 0.11.0.
 
 | ID | State | Evidence / gate |
 |---|---|---|
@@ -8,9 +8,9 @@ Updated 2026-12-11 against Godot 4.7.2. The current contract build is 0.10.0.
 | M1 | PASS | Galaxy S22 aim, height, physical strike, Back, reset, two-finger ownership and interrupted charge verified. Five desktop trials per pendulum completed. |
 | M2 | PASS | Desktop fixtures and the S22 three-site profile passed. The bridge stayed up on one support. Stack Yard released 37/37 with a 24-body peak and a drained queue. Across four collapse windows, p95 was 11.27–12.31 ms and the worst observed frame was 18.54 ms. |
 | M3 | PASS | The offline APK passed swipe-to-result, replay, next contract, abort, cold relaunch and ten consecutive retries on the S22. One first clear earned 220 coins, a distinct replay earned 64, and duplicate taps and restarts left the saved 284-coin balance unchanged. |
-| M4 | IN PROGRESS | Landscape and separated camera controls passed the prior S22 gate. CCD and career rewards are integrated. Thirteen contracts clear with the base crane. Material impact cues, motion-driven tracks and winch audio, and moving-debris collision fixtures are implemented. Extended device profiling and hands-on audio tuning remain open. |
+| M4 | IN PROGRESS | Landscape and separated camera controls passed the prior S22 gate. CCD and career rewards are integrated. Sixteen contracts clear with the base crane. Material impact cues, motion-driven tracks and winch audio, and moving-debris collision fixtures are implemented. Extended device profiling and hands-on audio tuning remain open. |
 | M5 | NOT STARTED | Excavator and bulldozer. |
-| M6 | PARTIAL | XP, five earned medal tiers, contract bests and two equipment unlocks are playable on thirteen sites. The planned Residential set is playable. Commercial and Industrial expansion remains in the backlog. |
+| M6 | PARTIAL | XP, five earned medal tiers, contract bests and two equipment unlocks are playable on sixteen sites. The planned Residential set and the first three new Commercial contracts are playable. |
 | M7 | NOT STARTED | Optimization, accessibility and device matrix. |
 | M8 | NOT STARTED | Optional rewarded ads and consent. |
 | M9 | NOT STARTED | Release AAB, store assets and testing tracks. |
@@ -32,10 +32,14 @@ The 0.8.0 desktop campaign clears all seven with the base crane. Old Garden Wall
 
 On the Galaxy S22, 0.8.0 installed over the existing save. Catalog paging exposed both new jobs. Touch play earned three stars in Old Garden Wall and Salvage Bay. A raised hit on a Salvage Bay replay returned zero stars and left the wallet and XP unchanged. Android rotation preferences were restored.
 
-Build 0.9.0 adds Timber Shed, Keep the Gate, Brick Duplex, Corner Row, Small Storefront and Courtyard House. The base-crane regression earned three stars on all thirteen contracts. The new jobs require low or raised strikes, protected objects, alternate supports, a timed reposition or a protected structural chain. The next planned job is Commercial contract 14, Warehouse Row.
+Build 0.9.0 adds Timber Shed, Keep the Gate, Brick Duplex, Corner Row, Small Storefront and Courtyard House. The base-crane regression earned three stars on all thirteen contracts. The new jobs require low or raised strikes, protected objects, alternate supports, a timed reposition or a protected structural chain. Warehouse Row was the next planned Commercial job.
 
 The signed 0.9.0 build is installed on the Galaxy S22. All six new jobs were exercised at 1080 × 2340 with the saved Portrait setting. Timber Shed, Keep the Gate and Small Storefront saved three-star results. The S22 attempts on Brick Duplex, Corner Row and Courtyard House did not complete the second strike. Improving and retesting the mobile repositioning path remains open.
 
 The 0.10.0 APK adds held joystick drive, pull-and-release swing, independent hoist input and a full-screen 3D briefing. Brick Duplex, Corner Row and Courtyard House have original static Blender details. The desktop portrait-control fixture cleared all three in two swings with measured left travel of 1.42 m.
 
 The final 0.10.0 APK is installed on the S22. Brick Duplex, Corner Row and Courtyard House all earned three stars in two swings at 1080 × 2340. The phone measured 1.39 m of left joystick travel and held its position on release. The full-screen preview orbited before any attempt was issued. The saved Portrait and feedback settings remained intact. The Residential campaign now has three-star S22 results for all of its authored jobs across the recorded playtests.
+
+Jobs 14–16 add Warehouse Row, Clear the Drive and Loading Dock. All three cleared at three stars in the desktop portrait-control regression. Warehouse Row released all 14 pieces with a 12-piece chain. Clear the Drive settled with the painted lane clear. Loading Dock recovered the freight crate within its 30-second deadline.
+
+The signed 0.11.0 APK is installed on the Galaxy S22. Warehouse Row, Clear the Drive and Loading Dock each earned three stars at 1080 × 2340 in the saved Portrait mode. The final career had 4,232 coins and 3,160 XP. The next Commercial contract is Concrete Office.

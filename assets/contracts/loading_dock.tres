@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/contract_spec.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/loading_dock.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+scenery = ExtResource("2")
+id = "loading_dock"
+title = "Loading Dock"
+district = "Commercial"
+category = 5
+scene_path = "res://scenes/contracts/loading_dock.tscn"
+primary = "Recover the steel freight crate in the green bay within 30 seconds."
+efficiency = "Recover the crate in two swings or fewer."
+mastery_label = "Use one swing and preserve the blue dock controls."
+tutorial = "Swing low into timber. A direct hit on the crate fails recovery. Keep the dock controls clear."
+hud_hint = "Strike the timber cradle. Let the crate settle in green."
+mastery = 2
+require_preservation = true
+time_limit = 30.0
+salvage_piece = &"FreightCrate"
+recovery_zone = Rect2(-0.65, -1.75, 2.2, 2.15)
+ground = Color(0.3, 0.36, 0.405, 1)
+protected_objects = [{"id": "DockControls", "position": Vector3(2.43, 0.7, -1.48), "size": Vector3(0.54, 1.38, 0.49), "tint": "#517b9e"}]
+pieces = Array[Dictionary]([
+{"id": "LoadingCradle", "position": Vector3(0.29, 0.68, -1.2), "size": Vector3(1.18, 1.34, 0.57), "tint": "#c29156", "weight": 5, "supports": [], "resistance": 2.0, "roll": 0, "surface": "timber"},
+{"id": "FreightCrate", "position": Vector3(0.36, 1.67, -1.62), "size": Vector3(1.04, 0.62, 0.64), "tint": "#62938e", "weight": 4, "supports": ["LoadingCradle"], "resistance": 4.5, "roll": 0, "surface": "steel"},
+{"id": "RackStop", "position": Vector3(-0.76, 0.52, -1.83), "size": Vector3(0.51, 1.01, 0.48), "tint": "#7f6c59", "weight": 3, "supports": ["LoadingCradle"], "resistance": 2.45, "roll": 0, "surface": "timber"},
+])

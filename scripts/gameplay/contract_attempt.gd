@@ -38,13 +38,14 @@ func record_swing() -> void:
 		swings += 1
 
 
-func update_progress(weight: int, total: int, recovered := false) -> bool:
+func update_progress(weight: int, total: int, recovered := false, clearance_ready := false) -> bool:
 	if state != State.ACTIVE and state != State.RESOLVING:
 		return false
 	progress = Rules.percent(weight, total)
 	var spec := Catalog.SPECS[site]
 	if state == State.ACTIVE and Rules.objective_met(site, weight, total) \
-			and (spec.category != Spec.Category.SALVAGE or recovered):
+			and (spec.category != Spec.Category.SALVAGE or recovered) \
+			and (not spec.clearance_zone.has_area() or clearance_ready):
 		state = State.RESOLVING
 		return true
 	return false

@@ -27,7 +27,7 @@ func track(body: RigidBody3D) -> void:
 	peak = maxi(peak, _ages.size())
 
 
-func step(delta: float) -> void:
+func step(delta: float, keep_mobile := Callable()) -> void:
 	for body: RigidBody3D in _ages.keys():
 		var point := body.global_position
 		if not point.is_finite() or point.y < -2.5 or absf(point.x) > 7.0 or absf(point.z) > 8.0:
@@ -46,7 +46,8 @@ func step(delta: float) -> void:
 		if angular_sq > ANGULAR_LIMIT * ANGULAR_LIMIT:
 			body.angular_velocity = body.angular_velocity.limit_length(ANGULAR_LIMIT)
 		var quiet := linear_sq < 0.075 and angular_sq < 0.12
-		if age >= MIN_LIFE and (body.sleeping or (age >= QUIET_TIME and quiet)):
+		if age >= MIN_LIFE and (body.sleeping or (age >= QUIET_TIME and quiet)) \
+				and (not keep_mobile.is_valid() or not keep_mobile.call(body)):
 			_ages.erase(body)
 			body.max_contacts_reported = 0
 			body.freeze = true

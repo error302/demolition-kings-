@@ -32,6 +32,8 @@ var direct_hits: Array[StringName] = []
 var peak_cascade := 0
 var protected_damage := false
 var recovered := false
+var clearance_ready := false
+var _clearance_zone := Rect2()
 var salvage_damaged := false
 var _salvage_dwell := 0.0
 var _cascade_releases := 0
@@ -55,6 +57,7 @@ var _damage: Dictionary[StringName, float] = {}
 
 func _ready() -> void:
 	var spec := Catalog.SPECS[layout]
+	_clearance_zone = spec.clearance_zone
 	for piece in spec.pieces:
 		add_panel(StringName(piece.id), piece.position, piece.size, Color(piece.tint),
 			piece.supports, piece.weight, piece.resistance, StringName(piece.get("surface", "stone")))
@@ -131,7 +134,10 @@ func pending_count() -> int:
 
 func _physics_process(delta: float) -> void:
 	_track_salvage(delta)
-	debris.step(delta)
+	debris.step(delta, _blocks_clearance if _clearance_zone.has_area() else Callable())
+	if _clearance_zone.has_area() and not clearance_ready and detached_weight == total_weight and debris.active_count() == 0:
+		clearance_ready = true
+		progress_changed.emit(detached_count)
 	_landing_cooldown = maxf(0.0, _landing_cooldown - delta)
 	if _landing_cooldown <= 0.0 and _landing_strength > 0.0:
 		material_impact.emit(_landing_point, _landing_strength * 1.8, false, _landing_surface)
@@ -185,6 +191,12 @@ func _queue_landing(point: Vector3, strength: float, surface: StringName) -> voi
 		_landing_point = point
 		_landing_strength = strength
 		_landing_surface = surface
+
+
+func _blocks_clearance(body: RigidBody3D) -> bool:
+	var mesh := body.get_child(1) as MeshInstance3D
+	var bounds := mesh.global_transform * mesh.get_aabb()
+	return Rect2(Vector2(bounds.position.x, bounds.position.z), Vector2(bounds.size.x, bounds.size.z)).intersects(_clearance_zone)
 
 
 func _track_salvage(delta: float) -> void:
