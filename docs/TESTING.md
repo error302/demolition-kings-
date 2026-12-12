@@ -366,3 +366,11 @@ Each fixture prints one exact verdict line, `TEST PASS <fixture> checks=<n> fail
 The runner also fails if a `.gd` test file in `tests/` is not in its list, so a new test cannot be forgotten. The run exits 1 if any fixture or the seam check fails.
 
 The standard run is headless only and draws no picture. For the windowed PNG path, run the slow check by hand: `tests/run_slow_capture.ps1`. It draws one briefing at 1170x540 in a real window and passes only if the PNG is written.
+
+## 0.17.5 review verification
+
+The full desktop campaign earned three stars on all 30 contracts. Final Shift released 18/18 modules in two swings with a 16-piece chain. King's Contract released 15/15 in two swings with a 13-piece chain. The 34-check finale fixture also verified an actual low strike can foul the lane. A separate controlled obstruction kept King's Contract active at 100% demolition with zero stars. The menu smoke checked the Error302 Studios splash and that a two-star clear advances Continue to the next uncleared briefing.
+
+The content validator accepted 30 contracts. The save, portrait and landscape gestures, CCD, debris budget and briefing layout fixtures passed. Layout checks covered all 30 briefings in both main orientations, plus six compact cases. Actual desktop renders of the menu and both finale briefings are in `build/review-menu-*` and `build/review-briefing-*` at 1170 × 540 and 540 × 1170. Six audio loop seams and 43 asset fingerprints passed the local Python check. The headless menu fixture passed but emitted ObjectDB warnings at exit. Device audio and sustained memory usage still need measurement.
+
+The standard runner passed all 14 Godot fixtures and its Python audio check. The Android export `build/demolition-king-0.17.5-review.apk` reports version 0.17.5 and code 23. Signed APK SHA-256 is `F26894235D1BEF14E7300EF0636C65E97E48194B95A0BB89E36A40F2D991E586`. The package and signing certificate match the 0.15.0 S22 build, and the only declared permission is vibration. Installation, Android safe-area behavior and frame times on the S22 remain pending.

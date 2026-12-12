@@ -56,7 +56,8 @@ func present(spec: Spec, earned: String, replay: bool) -> void:
 	add_child(_details)
 	_details.add_theme_constant_override("separation", 13)
 	_details.mouse_filter = MOUSE_FILTER_IGNORE
-	for objective: String in [spec.primary, spec.efficiency, spec.mastery_label]:
+	var objectives := [spec.primary, spec.efficiency, spec.mastery_label]
+	for index in range(objectives.size()):
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 12)
 		line.mouse_filter = MOUSE_FILTER_IGNORE
@@ -69,7 +70,8 @@ func present(spec: Spec, earned: String, replay: bool) -> void:
 		star.mouse_filter = MOUSE_FILTER_IGNORE
 		line.add_child(star)
 		_objective_stars.append(star)
-		_objective_labels.append(_text(line, objective, 27))
+		var tint := Color("#f5d88c") if index == 2 else Color("#f2efe6")
+		_objective_labels.append(_text(line, objectives[index], 27, tint))
 	_tutorial_label = _text(_details, spec.tutorial, 23, Color("#bdcbd3"))
 	_earned_label = _text(_details, earned, 26, GOLD)
 	var start := Button.new()
@@ -92,7 +94,10 @@ func layout(safe: Rect2, portrait: bool) -> void:
 	else:
 		# A wider panel in short landscape screens wraps text onto fewer lines,
 		# which is what lets the whole briefing fit the available height.
-		_details_width = minf(safe.size.x, clampf(safe.size.x * 0.64, 480.0, 900.0)) if safe.size.x > 480.0 else safe.size.x
+		# Short landscape windows: use most of the width so text wraps
+		# onto fewer lines. Taller landscape keeps the narrower panel.
+		var share := 0.88 if safe.size.y < 480.0 else 0.64
+		_details_width = minf(safe.size.x, clampf(safe.size.x * share, 480.0, 900.0)) if safe.size.x > 480.0 else safe.size.x
 	_details.size.x = _details_width
 	_details.position.x = safe.position.x if portrait else safe.end.x - _details_width
 	_details_bottom = safe.end.y
@@ -114,10 +119,13 @@ func _position_details() -> void:
 	var available := _details_bottom - header_bottom - 16.0
 	if available < 120.0:
 		available = maxf(120.0, _details_bottom * 0.45)
-	while _tier < 2 and _details.get_combined_minimum_size().y > available:
+	while _tier < 4 and _details.get_combined_minimum_size().y > available:
 		_tier += 1
 		_apply_tier()
 		_details.reset_size()
+		_details.size.x = _details_width
+		await get_tree().process_frame
+		_details.size.x = _details_width
 		await get_tree().process_frame
 	var needed := _details.get_combined_minimum_size().y
 	_details.size = Vector2(_details_width, minf(needed, available))
@@ -130,18 +138,18 @@ func _position_details() -> void:
 
 
 func _apply_tier() -> void:
-	var district_size: int = [25, 21, 18][_tier]
-	var title_size: int = [53, 44, 36][_tier]
-	var machine_size: int = [24, 20, 18][_tier]
-	var back_size: Vector2 = [Vector2(192, 69), Vector2(160, 58), Vector2(138, 50)][_tier]
-	var back_font: int = [27, 23, 20][_tier]
-	var objective_size: int = [27, 23, 20][_tier]
-	var star_size: float = [36.0, 30.0, 26.0][_tier]
-	var separation: int = [13, 9, 6][_tier]
-	var tutorial_size: int = [23, 20, 18][_tier]
-	var earned_size: int = [26, 22, 20][_tier]
-	var start_height: float = [82.0, 68.0, 58.0][_tier]
-	var start_font: int = [30, 26, 23][_tier]
+	var district_size: int = [25, 21, 18, 16, 14][_tier]
+	var title_size: int = [53, 44, 36, 30, 26][_tier]
+	var machine_size: int = [24, 20, 18, 15, 13][_tier]
+	var back_size: Vector2 = [Vector2(192, 69), Vector2(160, 58), Vector2(138, 50), Vector2(112, 42), Vector2(96, 36)][_tier]
+	var back_font: int = [27, 23, 20, 17, 15][_tier]
+	var objective_size: int = [27, 23, 20, 17, 15][_tier]
+	var star_size: float = [36.0, 30.0, 26.0, 22.0, 19.0][_tier]
+	var separation: int = [13, 9, 6, 4, 3][_tier]
+	var tutorial_size: int = [23, 20, 18, 15, 13][_tier]
+	var earned_size: int = [26, 22, 20, 17, 15][_tier]
+	var start_height: float = [82.0, 68.0, 58.0, 48.0, 42.0][_tier]
+	var start_font: int = [30, 26, 23, 19, 17][_tier]
 	_district_label.add_theme_font_size_override("font_size", district_size)
 	_title_label.add_theme_font_size_override("font_size", title_size)
 	_machine_label.add_theme_font_size_override("font_size", machine_size)
@@ -160,7 +168,10 @@ func _apply_tier() -> void:
 
 func _gradient(visual: TextureRect, top: Color, bottom: Color) -> void:
 	var ramp := Gradient.new()
-	ramp.colors = PackedColorArray([top, bottom])
+	if bottom.a > top.a:
+		ramp.add_point(0.42, Color("#0c161fd4"))
+	ramp.set_color(0, top)
+	ramp.set_color(ramp.get_point_count() - 1, bottom)
 	var texture := GradientTexture2D.new()
 	texture.gradient = ramp
 	texture.width = 4
@@ -177,6 +188,8 @@ func _text(parent: Control, value: String, points: int, tint := Color.WHITE) -> 
 	label.text = value
 	label.add_theme_font_size_override("font_size", points)
 	label.add_theme_color_override("font_color", tint)
+	label.add_theme_color_override("font_outline_color", Color("#0e161ee6"))
+	label.add_theme_constant_override("outline_size", 4)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.size_flags_horizontal = SIZE_EXPAND_FILL
 	label.mouse_filter = MOUSE_FILTER_IGNORE

@@ -71,8 +71,8 @@ func present(spec: Spec) -> void:
 		Graybox.add_details(visual, item)
 		top = maxf(top, item.position.y + item.size.y * 0.5)
 	var tall_offset := maxf(0.0, top - 3.25)
-	_site_target.y = 1.3 + tall_offset * 0.55
-	_site_distance = 8.3 + tall_offset * 0.9
+	_site_target.y = 1.3 + tall_offset * 0.73
+	_site_distance = 8.3 + tall_offset * 1.55
 	_frame()
 
 

@@ -47,7 +47,6 @@ func _ready() -> void:
 	_world.reduced = _preferences.reduced
 	add_child(_world)
 	_save.open()
-	_preferences.load_settings()
 	_sounds = SoundLibrary.new()
 	add_child(_sounds)
 	_sounds.play_loop("music", "lib_loop_music_menu.wav", &"Music", -16.0)
@@ -69,38 +68,35 @@ func _build_ui() -> void:
 	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_overlay.modulate.a = 1.0
 	_panel = PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#101a23e8")
-	style.border_color = Color("#eab83f")
-	style.border_width_top = 4
-	style.border_width_right = 1
-	style.corner_radius_top_right = 16
-	style.corner_radius_bottom_right = 16
-	style.content_margin_left = 30
-	style.content_margin_right = 30
-	style.content_margin_top = 24
-	style.content_margin_bottom = 24
-	style.shadow_color = Color(0, 0, 0, 0.40)
-	style.shadow_size = 18
-	_panel.add_theme_stylebox_override("panel", style)
 	_overlay.add_child(_panel)
 	_stack = VBoxContainer.new()
 	_stack.add_theme_constant_override("separation", 12)
 	_panel.add_child(_stack)
+	var logo_plate := PanelContainer.new()
+	logo_plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var enamel := StyleBoxFlat.new()
+	enamel.bg_color = Color("#fdfdfd")
+	enamel.border_color = Color("#a58a59")
+	enamel.set_border_width_all(2)
+	enamel.set_corner_radius_all(8)
+	enamel.set_content_margin_all(8.0)
+	logo_plate.add_theme_stylebox_override("panel", enamel)
+	_stack.add_child(logo_plate)
 	_logo = TextureRect.new()
 	_logo.texture = BRAND
 	_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_logo.custom_minimum_size = Vector2(0, 118)
-	_stack.add_child(_logo)
-	var studio := _label("NURHELI SOLUTIONS", 20, Color("#a9b8c0"))
+	_logo.custom_minimum_size = Vector2(118, 118)
+	logo_plate.add_child(_logo)
+	var studio := _label("ERROR302 STUDIOS", 19, Color("#bac8ce"))
 	studio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	studio.add_theme_constant_override("outline_size", 0)
 	var record := HBoxContainer.new()
 	record.add_theme_constant_override("separation", 8)
 	_stack.add_child(record)
-	_rank = _chip(record, "")
-	_wallet = _chip(record, "")
+	_rank = _profile_label(record, HORIZONTAL_ALIGNMENT_LEFT)
+	_wallet = _profile_label(record, HORIZONTAL_ALIGNMENT_RIGHT)
+	_stack.add_child(HSeparator.new())
 	_next_title = _label("", 27, Color("#eab83f"))
 	_next_title.theme_type_variation = &"Title"
 	_next_title.add_theme_font_size_override("font_size", 34)
@@ -109,11 +105,16 @@ func _build_ui() -> void:
 	_next_detail = _label("", 20, Color("#b9c6ce"))
 	_next_detail.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_next_detail.clip_text = true
-	_primary = _action("Continue career", _open.bind("briefing"), true)
-	_action("Contracts", _open.bind("contracts"))
-	_action("Machinery garage", _open.bind("garage"))
-	_action("Trophy room", _open.bind("trophies"))
-	_action("Settings", _open.bind("settings"))
+	_primary = _action(_stack, "Continue career", _open.bind("briefing"), true)
+	var destinations := GridContainer.new()
+	destinations.columns = 2
+	destinations.add_theme_constant_override("h_separation", 9)
+	destinations.add_theme_constant_override("v_separation", 9)
+	_stack.add_child(destinations)
+	_action(destinations, "Contracts", _open.bind("contracts"))
+	_action(destinations, "Machinery garage", _open.bind("garage"))
+	_action(destinations, "Trophy room", _open.bind("trophies"))
+	_action(destinations, "Settings", _open.bind("settings"))
 	_fade = ColorRect.new()
 	_fade.color = Color("#0d171f")
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -131,38 +132,26 @@ func _label(title: String, size: int, tint: Color) -> Label:
 	return label
 
 
-func _chip(parent: Control, title: String) -> Label:
-	var plate := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#1c2a33")
-	style.border_color = Color("#38505b")
-	style.border_width_bottom = 2
-	style.set_corner_radius_all(8)
-	style.content_margin_left = 12
-	style.content_margin_right = 12
-	style.content_margin_top = 5
-	style.content_margin_bottom = 5
-	plate.add_theme_stylebox_override("panel", style)
-	plate.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	parent.add_child(plate)
+func _profile_label(parent: Control, alignment: HorizontalAlignment) -> Label:
 	var label := Label.new()
-	label.text = title
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.add_theme_font_size_override("font_size", 21)
 	label.add_theme_color_override("font_color", Color("#f2efe6"))
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.horizontal_alignment = alignment
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	plate.add_child(label)
+	parent.add_child(label)
 	return label
 
 
-func _action(title: String, action: Callable, primary := false) -> Button:
+func _action(parent: Control, title: String, action: Callable, primary := false) -> Button:
 	var button := Button.new()
 	button.text = title
-	button.custom_minimum_size.y = 74
-	button.add_theme_font_size_override("font_size", 31)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.custom_minimum_size.y = 76 if primary else 68
+	button.add_theme_font_size_override("font_size", 31 if primary else 24)
 	if primary:
 		button.theme_type_variation = &"PrimaryButton"
-	_stack.add_child(button)
+	parent.add_child(button)
 	button.pressed.connect(func() -> void:
 		_sounds.play_ui("ui_confirm", -8.0)
 		action.call())
@@ -177,14 +166,10 @@ func _refresh() -> void:
 	_wallet.text = "%s coins" % _thousands(_save.coins())
 	var cleared := int(profile.clears) > 0
 	_primary.text = "Continue career" if cleared else "Start career"
-	var next := -1
-	for index in Catalog.ORDER:
-		if _save.best(Catalog.SPECS[index].id) == 0:
-			next = index
-			break
+	var next := _save.next_uncleared_site()
 	if not cleared:
 		_next_title.text = "Your first contract"
-		_next_detail.text = "Learn the crawler crane and clear the practice wall."
+		_next_detail.text = "Learn the crane on the practice wall."
 	elif next >= 0:
 		var spec := Catalog.SPECS[next]
 		_next_title.text = spec.title
@@ -234,16 +219,16 @@ func _layout() -> void:
 	var margin := 22.0
 	_world.compose(_portrait)
 	if _portrait:
-		_logo.custom_minimum_size = Vector2(0, 86)
-		var width := minf(_safe.size.x - margin * 2.0, 760.0)
+		_logo.custom_minimum_size = Vector2(126, 126)
+		var width := minf(_safe.size.x - margin * 2.0, 930.0)
 		var height := minf(_stack.get_combined_minimum_size().y + 44.0, _safe.size.y * 0.62)
 		_panel.position = Vector2(_safe.position.x + (_safe.size.x - width) * 0.5,
 			_safe.end.y - height - margin)
 		_panel.size = Vector2(width, height)
 		_panel.add_theme_stylebox_override("panel", _panel_style(true))
 	else:
-		_logo.custom_minimum_size = Vector2(0, 132)
-		var width := 460.0
+		_logo.custom_minimum_size = Vector2(152, 152)
+		var width := minf(540.0, _safe.size.x - margin * 2.0)
 		var height := minf(_stack.get_combined_minimum_size().y + 48.0, _safe.size.y - margin * 2.0)
 		_panel.position = Vector2(_safe.position.x + margin,
 			_safe.position.y + (_safe.size.y - height) * 0.5)
@@ -255,7 +240,7 @@ func _panel_style(portrait: bool) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color("#101a23ea")
 	style.border_color = Color("#eab83f")
-	style.border_width_top = 4 if not portrait else 4
+	style.border_width_top = 4
 	style.border_width_right = 0 if portrait else 1
 	style.border_width_bottom = 0 if portrait else 1
 	style.corner_radius_top_left = 16

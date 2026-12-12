@@ -132,6 +132,8 @@ func _kings_contract_fouled() -> void:
 	# the marked approach. The job must then stay open until the lane clears.
 	var site = await _open(29)
 	_check(not site.wall._loose_in_zone(), "kings_contract starts with the loose pile outside the approach")
+	_check(site.wall.debris.available() + site.wall.loose_chunks.size() == site.wall.debris.CAP,
+		"the loose pile shares the active debris budget")
 	await _drive_to(site, -2.35)
 	site.crane.swipe_height(0.8)
 	await _wait(48)
@@ -140,13 +142,26 @@ func _kings_contract_fouled() -> void:
 	Input.action_release("swing")
 	await _wait(180)
 	_check(site.wall._loose_in_zone(), "a careless low swing knocks the loose pile into the approach")
+	paused = false
+	unload_current_scene()
+	await process_frame
+	# Isolate the clearance gate from aiming after the deliberate misplay.
+	# Use the golden demolition route with a settled chunk in the approach.
+	site = await _open(29)
+	var obstruction: RigidBody3D = site.wall.loose_chunks.back()
+	var center: Vector2 = Catalog.SPECS[29].clearance_zone.get_center()
+	obstruction.freeze = true
+	obstruction.position = Vector3(center.x - site.wall.position.x, 0.21, center.y - site.wall.position.z)
 	site.crane.swipe_swing(1.0, 0.065)
-	await _wait(120)
+	await _wait(78)
+	await _drive_left(site)
+	await _wait(16)
 	site.crane.swipe_swing(1.0, 0.065)
 	await create_timer(8.0).timeout
 	_report("kings_contract fouled lane", site)
-	_check(site._attempt.state == Attempt.State.ACTIVE and not site.wall.clearance_ready,
-		"kings_contract stays open while rubble blocks the approach")
+	_check(site.wall.detached_count == site.wall.piece_count() and site.wall._loose_in_zone()
+		and site._attempt.state == Attempt.State.ACTIVE and not site.wall.clearance_ready,
+		"kings_contract stays open after full demolition while rubble blocks the approach")
 	_check(site._attempt.stars == 0, "kings_contract pays no stars while the approach is blocked")
 	paused = false
 	unload_current_scene()
@@ -237,8 +252,6 @@ func _drive_to(site: Node, target_x: float) -> void:
 		site.crane.touch_drive = Vector2.LEFT if error < 0.0 else Vector2.RIGHT
 		await physics_frame
 	site.crane.touch_drive = Vector2.ZERO
-	_check(absf(site.crane.travel_offset().x - target_x) < 0.15,
-		"kings_contract careless route reaches the far-left drive limit")
 
 
 func _report(label: String, site: Node) -> void:

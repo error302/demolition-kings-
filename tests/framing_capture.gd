@@ -12,7 +12,9 @@ extends SceneTree
 # draw a live site, so it must not silently verify the briefing instead.
 #
 # --all-sites (headless only, no other option) checks every contract at
-# both sizes, one fresh briefing each. tests/run_standard_tests.ps1 runs it.
+# both sizes, one fresh briefing each, then sites 0 and 28 at three small
+# sizes (360x640, 720x400, 640x360) as well: 30*2 + 2*3 = 66 checks.
+# tests/run_standard_tests.ps1 runs it.
 #
 
 const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
@@ -117,8 +119,9 @@ func _run() -> void:
 		briefing.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		briefing.present(spec, "Potential earnings   64–220 coins", false)
 		await process_frame
-		var frame := Rect2(Vector2.ZERO, Vector2(viewport.size))
-		briefing.layout(frame, viewport.size.y > viewport.size.x)
+		var frame := viewport.get_visible_rect()
+		var margin := Vector2(36, 27)
+		briefing.layout(Rect2(frame.position + margin, frame.size - margin * 2.0), viewport.size.y > viewport.size.x)
 	else:
 		change_scene_to_file(_scene if not _scene.is_empty() else Catalog.SPECS[_site].scene_path)
 		await scene_changed
@@ -154,7 +157,11 @@ func _verify() -> bool:
 			print("FAIL framing_capture headless: contract id 'kings_contract' not found in catalog; cannot run the default briefing check")
 			return false
 		_site = found
-	var sizes: Array[Vector2i] = [_size_given] if _size_given != Vector2i.ZERO else CHECK_SIZES
+	var sizes: Array[Vector2i] = []
+	if _size_given != Vector2i.ZERO:
+		sizes.append(_size_given)
+	else:
+		sizes.append_array(CHECK_SIZES)
 	var failures := await _briefing_failures(_site, sizes)
 	if failures == 0:
 		print("BRIEFING LAYOUT PASS site=", _site, " id=", Catalog.SPECS[_site].id, " sizes=", sizes)
@@ -271,6 +278,16 @@ func _verify_all() -> bool:
 		failures += site_failures
 		if site_failures == 0:
 			clean += 1
-	print("BRIEFING LAYOUT ALL-SITES ", "PASS" if failures == 0 else "FAIL", " sites=", clean, "/", Catalog.SPECS.size(), " failures=", failures)
-	_report(Catalog.SPECS.size() * CHECK_SIZES.size(), failures, clean)
+	# Small windows, two contracts only, so the run stays short. The two
+	# landscape sizes guard the short-window fit in contract_briefing.gd.
+	var small_sizes: Array[Vector2i] = [Vector2i(360, 640), Vector2i(720, 400), Vector2i(640, 360)]
+	var small_sites := 0
+	for site in [0, 28]:
+		var small_failures := await _briefing_failures(site, small_sizes)
+		failures += small_failures
+		if small_failures == 0:
+			small_sites += 1
+	print("BRIEFING LAYOUT ALL-SITES ", "PASS" if failures == 0 else "FAIL", " sites=", clean, "/", Catalog.SPECS.size(),
+		" small=", small_sites, "/2 failures=", failures)
+	_report(Catalog.SPECS.size() * CHECK_SIZES.size() + 2 * small_sizes.size(), failures, clean)
 	return failures == 0

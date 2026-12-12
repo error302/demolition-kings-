@@ -154,3 +154,11 @@ Do not claim the lane adds a second puzzle. Measurements in `TESTING.md` show th
 Every scene-level fixture sets the override before it loads a scene: campaign, field failures, finale, first swing, landscape gestures, M2 sites, menu flow, portrait controls, pendulum comparison and the framing capture. The finale settlement check also uses `fixture_path()` for its separate save. `m3_contract_smoke.gd` is not a scene fixture; it already passes an explicit random path to `Save.new(path)`, so it needed no change.
 
 The menu fixture now expects "Start career" as the first button, because its isolated career is new. The campaign (30/30 at three stars) and finale (0 failures) fixtures pass after the change. A same-time run of First Swing and M2 sites also passed with exit 0 from both.
+
+## 0.17.5 review fixes and interface
+
+The player-facing identity is Error302 Studios. `boot.gd` owns the startup wordmark and `main_menu.gd` displays the studio credit beneath the game logo. The Android package ID is retained for in-place upgrades and existing saves. The menu, career board and dispatch briefing now share `ContractSave.next_uncleared_site()`. Completed one- and two-star jobs are still available from Contracts.
+
+King's Contract now ships with four loose rubble bodies behind the approach. A low hit from the far left can knock them into the lane. They share the 24-body cap with released modules. The authored golden route still hits east then west in two swings. The finale fixture verifies the low hit can foul the lane and separately checks full demolition with a controlled obstruction. It checks that a blocked lane holds the attempt open and awards no stars.
+
+For the next S22 session, install `build/demolition-king-0.17.5-review.apk` over the current build. Confirm the splash and in-game orientation preference survive launch and verify both finale routes, the final results transition and collapse telemetry in Portrait and Landscape. The windowed desktop reference captures are named `build/review-menu-*` and `build/review-briefing-*`.

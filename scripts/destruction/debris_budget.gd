@@ -11,11 +11,12 @@ const ANGULAR_LIMIT := 13.0
 var peak := 0
 var retired := 0
 var escaped := 0
+var reserved_slots := 0
 var _ages: Dictionary[RigidBody3D, float] = {}
 
 
 func available() -> int:
-	return CAP - _ages.size()
+	return CAP - reserved_slots - _ages.size()
 
 
 func active_count() -> int:

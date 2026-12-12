@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
-"""Measure seam clicks and silence for every generated loop file."""
+"""Measure seam clicks and silence for every generated loop file.
+
+Also checks the sha256 fingerprint of every lib_*.wav file against
+tests/sound_fingerprints.txt. A changed sound file fails here, so a
+change in the generator, in Python, or in the files themselves is
+caught with the file named. Regenerate the fingerprints only after
+a sound change you trust: python tests/make_sound_fingerprints.py
+"""
+import hashlib
 import math
 import struct
 import sys
@@ -63,4 +71,27 @@ for path in FILES:
         )
     )
 print("files=%d bad=%d" % (len(FILES), bad))
-sys.exit(1 if bad else 0)
+
+# Fingerprint check: one sha256 per generated sound file.
+fp_path = Path(__file__).with_name("sound_fingerprints.txt")
+expected = {}
+if fp_path.exists():
+    for line in fp_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split()
+        if len(parts) == 2:
+            expected[parts[1]] = parts[0]
+changed = []
+for path in sorted(Path("assets/audio").glob("lib_*.wav")):
+    now = hashlib.sha256(path.read_bytes()).hexdigest()
+    if expected.get(path.name) != now:
+        changed.append(path.name)
+        print("CHANGED %s fingerprint differs from tests/sound_fingerprints.txt" % path.name)
+missing_fp = [name for name in expected
+              if not (Path("assets/audio") / name).exists()]
+for name in missing_fp:
+    print("MISSING %s listed in fingerprints but file is gone" % name)
+print("fingerprints=%d changed=%d" % (len(expected), len(changed) + len(missing_fp)))
+sys.exit(1 if bad or changed or missing_fp else 0)

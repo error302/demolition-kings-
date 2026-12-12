@@ -78,6 +78,7 @@ func _ready() -> void:
 			_add_brace(held, pin)
 	for item in spec.loose_rubble:
 		_add_loose_rubble(item)
+	debris.reserved_slots = loose_chunks.size()
 	for item in spec.protected_objects:
 		_add_protected(item)
 
@@ -209,7 +210,8 @@ func pending_count() -> int:
 func _physics_process(delta: float) -> void:
 	_track_salvage(delta)
 	debris.step(delta, _blocks_clearance if _clearance_zone.has_area() else Callable())
-	if _clearance_zone.has_area() and not clearance_ready and detached_weight == total_weight and debris.active_count() == 0 and not _loose_in_zone():
+	if _clearance_zone.has_area() and not clearance_ready and detached_weight == total_weight \
+			and debris.active_count() == 0 and not _loose_in_zone(true):
 		clearance_ready = true
 		progress_changed.emit(detached_count)
 	_landing_cooldown = maxf(0.0, _landing_cooldown - delta)
@@ -273,12 +275,9 @@ func _blocks_clearance(body: RigidBody3D) -> bool:
 	return Rect2(Vector2(bounds.position.x, bounds.position.z), Vector2(bounds.size.x, bounds.size.z)).intersects(_clearance_zone)
 
 
-func _loose_in_zone() -> bool:
+func _loose_in_zone(require_settled := false) -> bool:
 	for chunk in loose_chunks:
-		var mesh := chunk.get_child(1) as MeshInstance3D
-		var bounds := mesh.get_aabb()
-		var world := chunk.global_transform * bounds
-		if Rect2(Vector2(world.position.x, world.position.z), Vector2(world.size.x, world.size.z)).intersects(_clearance_zone):
+		if (require_settled and not chunk.sleeping) or _blocks_clearance(chunk):
 			return true
 	return false
 

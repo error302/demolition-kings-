@@ -1,6 +1,6 @@
 # Demolition King current status
 
-Updated 2026-12-11 against Godot 4.7.2. The current contract build is 0.16.0.
+Updated 2026-12-12 against Godot 4.7.2. The current review build is 0.17.5.
 
 | ID | State | Evidence / gate |
 |---|---|---|
@@ -72,7 +72,7 @@ Blender 5.3 generated `final_shift.glb`, `kings_contract.glb` and two facade ski
 
 ## 0.17.0 startup and menu pass
 
-Build 0.17.0 replaces the direct-to-contract start with an application flow: a Nurheli Solutions splash, a threaded load of the menu, then an animated main menu. `project.godot` now starts at `scenes/boot/boot.tscn`. The old `scenes/contracts/dispatch.tscn` still opens the career board, but only when the player asks for it.
+Build 0.17.0 replaces the direct-to-contract start with a studio splash, a threaded load of the menu and an animated main menu. `project.godot` now starts at `scenes/boot/boot.tscn`. The old `scenes/contracts/dispatch.tscn` still opens the career board on request.
 
 The menu is a real 3D diorama: the shared street, an authored site backdrop, the crawler crane with a slow turret sway and a hanging ball on a live cable, drifting camera, sky environment and slow dust. It shows the player rank, coins and the next contract, and it offers Continue career (Start career for a new save), Contracts, Machinery garage, Trophy room and Settings. Free Demolition is not offered because it is not implemented. The layout is a bottom sheet in portrait and a left panel in landscape, with a 1080 × 1600 and 1920 × 1080 reference canvas and Android safe-area clamping.
 
@@ -105,3 +105,9 @@ The lane moved to `Rect2(-3.55, 0.45, 2.05, 1.70)`, clear of the crane and furth
 Scene fixtures no longer share the player's career save. `ContractSave.override_path` lets a fixture point the save at its own random `user://test-<name>-<id>` file before it loads a scene, and `ContractSave.fixture_path()` and `ContractSave.remove_files()` create and clean up that file. The game itself still uses `user://career` when no override is set.
 
 The campaign and finale fixtures pass after the change. The campaign clears all 30 contracts at three stars, and the finale fixture reports 0 failures. Two scene fixtures were also run at the same time as a direct check: First Swing passed 13 checks and the M2 sites fixture passed 7 checks, with both processes exiting 0. No `test-...` save files remained after those runs.
+
+## 0.17.5 finale review and studio branding
+
+The splash and main menu now identify Error302 Studios. The menu seats the existing logo in an inset plate, gives the primary career action its own row and uses a two-column layout for secondary destinations. The briefing has stronger text contrast and wider framing for tall structures. Desktop captures cover both orientations.
+
+Continue career now opens the first uncleared contract after any successful clear. King's Contract reserves four of the 24 debris slots for loose rubble and waits for those pieces to settle outside the approach. Desktop tests verified both two-swing finale routes and a blocked approach with all 15 scored modules detached. Install and profile the review build on the S22 to close the physical-device gate.

@@ -1,7 +1,7 @@
 # DEMOLITION KING
 ## Canonical Game Design, Engineering and Commercial Release Master Plan
 
-**Studio:** Nurheli Solutions / Nurheli Game Studio (working studio label)
+**Studio:** Error302 Studios
 **Project:** Demolition King
 **Document version:** 1.2 — 11 December 2026
 **Status:** Canonical design and implementation specification. See STATUS.md for verified gates.
@@ -873,7 +873,7 @@ References are starting points; agents must check documentation against installe
 
 ## 17. Handoff prompt — paste into any coding agent
 
-> You are the lead engineer for Demolition King, an offline-first, premium-feeling 3D mobile arcade demolition game by Nurheli Solutions. Read `DEMOLITION_KING_MASTER_PLAN.md` in full. It is the canonical product and engineering specification. Inspect the actual local project, Git status, Godot/Blender/Android tools, STATUS.md, decisions, tests and last handover before editing. Do not restart from scratch or discard working functionality. Determine the first incomplete milestone and implement the next smallest coherent task. Prioritize real satisfying demolition physics, mobile touch controls, support graph, performance, scoring and the offline contract loop before menus, ads or monetization. Use GDScript, original modular Blender assets and approved free tools. No paid services or production releases without owner approval. Run actual tests and Android device builds where possible; never invent success. Document changes, commands, measured results, remaining blockers and next task in STATUS and HANDOVER, keeping this specification aligned with any approved decisions. Work toward the final release by passing every milestone gate, not by pretending the entire game is complete. If no project exists, begin DK-001/M0. If one exists, continue from the first verified incomplete milestone.
+> You are the lead engineer for Demolition King, an offline-first, premium-feeling 3D mobile arcade demolition game by Error302 Studios. Read `DEMOLITION_KING_MASTER_PLAN.md` in full. It is the canonical product and engineering specification. Inspect the actual local project, Git status, Godot/Blender/Android tools, STATUS.md, decisions, tests and last handover before editing. Do not restart from scratch or discard working functionality. Determine the first incomplete milestone and implement the next smallest coherent task. Prioritize real satisfying demolition physics, mobile touch controls, support graph, performance, scoring and the offline contract loop before menus, ads or monetization. Use GDScript, original modular Blender assets and approved free tools. No paid services or production releases without owner approval. Run actual tests and Android device builds where possible; never invent success. Document changes, commands, measured results, remaining blockers and next task in STATUS and HANDOVER, keeping this specification aligned with any approved decisions. Work toward the final release by passing every milestone gate, not by pretending the entire game is complete. If no project exists, begin DK-001/M0. If one exists, continue from the first verified incomplete milestone.
 
 **END OF CANONICAL MASTER PLAN**
 

@@ -43,18 +43,12 @@ func _ready() -> void:
 	_mark.custom_minimum_size = Vector2(0, 168)
 	column.add_child(_mark)
 	_studio = Label.new()
-	_studio.text = "NURHELI SOLUTIONS"
+	_studio.text = "ERROR302 STUDIOS"
 	_studio.theme_type_variation = &"Display"
 	_studio.add_theme_font_size_override("font_size", 62)
 	_studio.add_theme_color_override("font_color", Color("#eab83f"))
 	_studio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(_studio)
-	var sub := Label.new()
-	sub.text = "GAME STUDIO"
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.add_theme_font_size_override("font_size", 22)
-	sub.add_theme_color_override("font_color", Color("#a9b8c0"))
-	column.add_child(sub)
 	var spacer := Control.new()
 	spacer.custom_minimum_size.y = 26
 	column.add_child(spacer)

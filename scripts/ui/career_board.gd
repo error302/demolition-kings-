@@ -95,11 +95,7 @@ func show_home(initial_site: int) -> void:
 	_reset_list()
 	_tabs.hide()
 	_close.hide()
-	var resume := initial_site
-	for index in Catalog.ORDER:
-		if _save.best(Catalog.SPECS[index].id) == 0:
-			resume = index
-			break
+	var resume := _save.next_uncleared_site(initial_site)
 	var preview := SitePreview.new()
 	_home_preview = preview
 	preview.size_flags_vertical = Control.SIZE_FILL

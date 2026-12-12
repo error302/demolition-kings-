@@ -15,6 +15,7 @@ const HUBS := [
 ]
 const EXPECTED := ["Start career", "Contracts", "Machinery garage", "Trophy room", "Settings"]
 const Save := preload("res://scripts/gameplay/contract_save.gd")
+const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
 
 var _fails: Array[String] = []
 var _save_path := ""
@@ -47,7 +48,9 @@ func _initialize() -> void:
 	while current_scene == null and frames < 600:
 		await process_frame
 		frames += 1
-	check(current_scene != null, "splash loads the next scene")
+	check(current_scene != null and boot._studio.text == "ERROR302 STUDIOS",
+		"Error302 Studios splash loads the next scene")
+	boot.queue_free()
 	if current_scene == null:
 		_report()
 		return
@@ -67,6 +70,10 @@ func _initialize() -> void:
 	var portrait_layout: bool = menu.get("_portrait")
 	check(menu.get_window().content_scale_size == Vector2i(1080, 1600) if portrait_layout else true,
 		"portrait keeps the phone reference size")
+	var first := Catalog.SPECS[Catalog.ORDER[0]]
+	var next := Catalog.SPECS[Catalog.ORDER[1]]
+	var receipt: Dictionary = save.settle(save.begin(first.id), first.id, 2, {"progress": 100, "swings": 2})
+	menu._refresh()
 	await process_frame
 	for entry in HUBS:
 		var path: String = entry[0]
@@ -84,7 +91,9 @@ func _initialize() -> void:
 			check(bool(hub.get("exit_to_menu")), "%s returns to the menu when closed" % path.get_file())
 			check(board.get("_close").text == "Main menu", "%s labels the back button" % path.get_file())
 			if bool(entry[2]):
-				check(board.is_briefing(), "%s opens the briefing" % path.get_file())
+				check(receipt.status == Save.Status.APPLIED and board.is_briefing()
+					and board._briefing_page._title_label.text == next.title,
+					"Continue opens the next uncleared briefing after a two-star clear")
 			else:
 				check(board.get("_selected_tab") == int(entry[1]), "%s opens tab %d" % [path.get_file(), int(entry[1])])
 				board.closed.emit()

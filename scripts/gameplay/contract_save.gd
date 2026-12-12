@@ -67,6 +67,13 @@ func best(contract_id: String) -> int:
 	return int(_data.get("best", {}).get(contract_id, 0))
 
 
+func next_uncleared_site(fallback := -1) -> int:
+	for index in Catalog.ORDER:
+		if best(Catalog.SPECS[index].id) == 0:
+			return index
+	return fallback
+
+
 func career() -> Dictionary:
 	return _data.get("career", Progress.initial({})).duplicate(true)
 

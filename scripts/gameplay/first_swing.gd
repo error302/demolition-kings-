@@ -283,7 +283,7 @@ func _ready() -> void:
 			_board.show_home(site)
 		elif open_view == "briefing":
 			_board.show_home(site)
-			_board.show_briefing(_resume_site())
+			_board.show_briefing(_career.next_uncleared_site(Catalog.ORDER[0]))
 		else:
 			_board.open_view(open_view)
 	else:
@@ -553,13 +553,6 @@ func _open_board() -> void:
 	_board.show_career(_career)
 	_career_button.hide()
 	_set_paused(true)
-
-
-func _resume_site() -> int:
-	for index in Catalog.ORDER:
-		if _career.best(Catalog.SPECS[index].id) < 3:
-			return index
-	return Catalog.ORDER[0]
 
 
 func _close_board() -> void:
