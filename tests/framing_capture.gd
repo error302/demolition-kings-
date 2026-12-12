@@ -5,21 +5,14 @@ extends SceneTree
 # Usage: godot --path . --script res://tests/framing_capture.gd -- \
 #            --site=28 --mode=briefing|game --size=540x1170 --out=<path>
 #
-# The headless display server draws no picture, so a headless run instead
-# verifies one thing in code: at 1170x540 and 540x1170 (or at --size when
-# given), no two briefing controls overlap. Guards keep that honest:
-# the briefing fit pass must run and finish, and the panel clip guard
-# must stay off, or text could tell the rects apart while still being
-# hidden. A bad option, an out-of-range site, or a capture option
-# (--out or --scene) also fails, so a pass always means this check ran.
-# A headless run with any mode other than briefing fails: it cannot draw
-# a picture or a live site, so it must not silently verify the briefing
-# instead and report a pass for a check that never ran.
+# Headless runs draw no picture, so they verify instead: at 1170x540 and
+# 540x1170 (or --size), no two briefing controls overlap. A bad option, an
+# out-of-range site, or a capture option (--out/--scene) fails, so a pass
+# always means the check ran. Headless --mode=game also fails: it cannot
+# draw a live site, so it must not silently verify the briefing instead.
 #
-# --all-sites checks every contract in the catalog at both sizes, one
-# fresh briefing per contract. It is headless-only and takes no other
-# option. tests/run_standard_tests.ps1 runs it as part of the
-# standard test run. Windowed runs ignore it.
+# --all-sites (headless only, no other option) checks every contract at
+# both sizes, one fresh briefing each. tests/run_standard_tests.ps1 runs it.
 #
 
 const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
@@ -35,15 +28,15 @@ var _scene := ""
 var _save_path := ""
 var _size_given := Vector2i.ZERO
 var _parse_failed := ""
-var _all_sites := false
+var _all := false
 
 
 func _initialize() -> void:
 	_save_path = Save.fixture_path("capture")
 	Save.override_path = _save_path
 	for argument: String in OS.get_cmdline_user_args():
-		if argument.trim_prefix("--") == "all-sites":
-			_all_sites = true
+		if argument == "--all-sites":
+			_all = true
 			continue
 		var parts := argument.trim_prefix("--").split("=", true, 1)
 		if parts.size() != 2:
@@ -75,42 +68,35 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+func _fail(message: String) -> void:
+	print("FAIL framing_capture: ", message)
+	Save.remove_files(_save_path)
+	quit(1)
+
 func _run() -> void:
-	var bad_all_sites := _all_sites and (not _out.is_empty() or not _scene.is_empty()
-			or _size_given != Vector2i.ZERO or _site_given or _mode != "briefing")
-	if bad_all_sites:
-		print("FAIL framing_capture: --all-sites takes no other option")
-		Save.remove_files(_save_path)
-		quit(1)
+	if _all and (not _out.is_empty() or not _scene.is_empty()
+			or _size_given != Vector2i.ZERO or _site_given or _mode != "briefing"):
+		_fail("--all-sites takes no other option")
 		return
 	if _parse_failed != "" or _site < 0 or _site >= Catalog.SPECS.size():
-		print("FAIL framing_capture: ", _parse_failed if _parse_failed != "" \
-			else "--site=%d is out of range 0-%d" % [_site, Catalog.SPECS.size() - 1])
-		Save.remove_files(_save_path)
-		quit(1)
+		_fail(_parse_failed if _parse_failed != "" else "--site=%d is out of range 0-%d" % [_site, Catalog.SPECS.size() - 1])
 		return
 	# Elif chain: exactly one branch runs, so each path is plain to read.
 	if DisplayServer.get_name() == "headless":
-		if _all_sites:
+		if _all:
 			var all_ok := await _verify_all()
 			Save.remove_files(_save_path)
 			quit(0 if all_ok else 1)
 			return
-		# The single-site check below runs when _all_sites is false.
+		# The single-site check below runs when _all is false.
 		# (An earlier bug hid this path: a print after the all-sites
 		# branch never ran, so the check hung. Keep the branches apart
 		# with elif so each path is plain to read.)
 		elif not _out.is_empty() or not _scene.is_empty():
-			print("FAIL framing_capture headless: --out and --scene need a window; headless draws no picture. Run windowed for a capture, or drop them for the layout check.")
-			Save.remove_files(_save_path)
-			quit(1)
+			_fail("headless: --out and --scene need a window; headless draws no picture. Run windowed for a capture, or drop them for the layout check.")
 			return
 		elif _mode != "briefing":
-			print("FAIL framing_capture headless: --mode=", _mode,
-				" cannot run headless (headless draws no picture and no live site). ",
-				"Use --mode=briefing for the layout check, or run windowed for a capture.")
-			Save.remove_files(_save_path)
-			quit(1)
+			_fail("headless: --mode=%s cannot run headless (headless draws no picture and no live site). Use --mode=briefing for the layout check, or run windowed for a capture." % _mode)
 			return
 		var ok := await _verify()
 		Save.remove_files(_save_path)
@@ -169,14 +155,11 @@ func _verify() -> bool:
 			return false
 		_site = found
 	var sizes: Array[Vector2i] = [_size_given] if _size_given != Vector2i.ZERO else CHECK_SIZES
-	var ok := await _briefing_failures(_site, sizes)
-	if ok == 0:
+	var failures := await _briefing_failures(_site, sizes)
+	if failures == 0:
 		print("BRIEFING LAYOUT PASS site=", _site, " id=", Catalog.SPECS[_site].id, " sizes=", sizes)
-		print("TEST PASS framing_capture checks=%d failures=0" % sizes.size())
-		return true
-	print("BRIEFING LAYOUT FAILURES: ", ok)
-	print("TEST FAIL framing_capture checks=%d failures=%d" % [sizes.size(), ok])
-	return false
+	_report(sizes.size(), failures, -1)
+	return failures == 0
 
 # Checks one contract at the listed sizes. The briefing fit pass must
 # have run and finished, the clip guard must be off, and every control
@@ -270,6 +253,14 @@ func _briefing_failures(site: int, sizes: Array[Vector2i]) -> int:
 	return failures
 
 
+func _report(checks: int, failures: int, clean_sites: int) -> void:
+	var verdict := "TEST PASS" if failures == 0 else "TEST FAIL"
+	if clean_sites >= 0:
+		print("%s framing_capture checks=%d failures=%d sites=%d/%d" % [verdict, checks, failures, clean_sites, Catalog.SPECS.size()])
+	else:
+		print("%s framing_capture checks=%d failures=%d" % [verdict, checks, failures])
+
+
 # Checks every contract in the catalog at both sizes with a fresh
 # briefing per contract, so one contract cannot carry state into the next.
 func _verify_all() -> bool:
@@ -281,8 +272,5 @@ func _verify_all() -> bool:
 		if site_failures == 0:
 			clean += 1
 	print("BRIEFING LAYOUT ALL-SITES ", "PASS" if failures == 0 else "FAIL", " sites=", clean, "/", Catalog.SPECS.size(), " failures=", failures)
-	if failures == 0:
-		print("TEST PASS framing_capture checks=%d failures=0 sites=%d/%d" % [Catalog.SPECS.size() * CHECK_SIZES.size(), clean, Catalog.SPECS.size()])
-	else:
-		print("TEST FAIL framing_capture checks=%d failures=%d sites=%d/%d" % [Catalog.SPECS.size() * CHECK_SIZES.size(), failures, clean, Catalog.SPECS.size()])
+	_report(Catalog.SPECS.size() * CHECK_SIZES.size(), failures, clean)
 	return failures == 0

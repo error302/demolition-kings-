@@ -3,8 +3,7 @@ param(
     [string] $Python = 'C:/Python314/python.exe',
     [int] $TestTimeoutSeconds = 600,
     [int] $Jobs = 3,
-    [string] $WorkerTests = '',
-    [string] $WorkerLog = ''
+    [string] $WorkerTests = ''
 )
 
 # The standard desktop test run. Every test runs headless in its own
@@ -18,24 +17,25 @@ param(
 # Logs go to build/standard-tests/. On failure the runner prints the
 # last 20 lines of the test log.
 #
-# Time limit: each test runs with a timer. If the test does not
-# finish within $TestTimeoutSeconds, the timer kills its Godot
-# process and the test counts as a failure, so one hanging test
-# cannot block the whole run.
+# Time limit: each test runs with WaitForExit($TestTimeoutSeconds).
+# On timeout the runner kills only that test's own process tree (its
+# cmd.exe and the Godot process under it). Tests in other workers
+# are not touched, so one hanging test cannot block or kill the run.
 #
-# Parallel: the runner starts itself as worker processes (-WorkerTests).
-# Each worker runs its share of tests one at a time. Up to $Jobs
-# workers run at the same time. Each fixture uses its own save file,
-# so parallel runs do not fight over one save. Set -Jobs 1 for one
-# test at a time.
+# Parallel: the runner starts itself as worker processes
+# (-WorkerTests). Each worker runs its share one test at a time. Up
+# to $Jobs workers run at the same time. Each fixture uses its own
+# save file, so parallel runs do not fight over one save. Set
+# -Jobs 1 for one test at a time.
 #
-# After the Godot tests, tests/check_loop_seams.py checks every sound
-# loop for a click or silence at the seam (where the end joins the
-# start). A -Python parameter sets the python.exe path.
+# After the Godot tests, tests/check_loop_seams.py checks every
+# sound loop for a click or silence at the seam (where the end joins
+# the start). A -Python parameter sets the python.exe path.
 #
-# Guard: every .gd test file in tests/ must be in the list below.
-# A new test that is not added to the list fails the run, so a new
-# test cannot be forgotten, the way framing_capture was.
+# Guard: every .gd test file in tests/ must be in the list above.
+# The guard runs first. If a test is not listed, the run fails at
+# once, before any long test starts, so a new test cannot be
+# forgotten part-way through a run the way framing_capture was.
 
 $ErrorActionPreference = 'Stop'
 
@@ -66,12 +66,61 @@ $logDir = 'build/standard-tests'
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 if ($Jobs -lt 1) { $Jobs = 1 }
 
-# Kill every Godot process started after $since. Used only on
-# timeout, inside one worker at a time.
-function Stop-GodotSince([datetime] $Since) {
-    Get-Process -Name 'Godot_v4.7.2-stable_win64_console' -ErrorAction SilentlyContinue |
-        Where-Object { $_.StartTime -ge $Since } |
-        ForEach-Object { try { Stop-Process -Id $_.Id -Force } catch { } }
+# Guard: every .gd test file in tests/ must be listed above. This runs
+# first and stops the run at once, before any long test starts.
+$onDisk = @(Get-ChildItem -Path 'tests' -Filter '*.gd' -File | ForEach-Object { $_.BaseName })
+$unlisted = @($onDisk | Where-Object { $_ -notin $tests } | Sort-Object)
+if ($unlisted) {
+    foreach ($missing in $unlisted) {
+        "FAIL unlisted test $missing (add it to `$tests in tests/run_standard_tests.ps1)"
+    }
+    "STANDARD TESTS FAIL: unlisted test $($unlisted -join '; ')"
+    exit 1
+}
+"PASS test list check ($($onDisk.Count) test files in tests/)"
+
+# Kill one test's process tree only: cmd.exe and every process under
+# it. Nothing outside that tree is touched.
+function Stop-TestTree([int] $RootId) {
+    $tree = @($RootId)
+    $grew = $true
+    while ($grew) {
+        $grew = $false
+        foreach ($parent in @($tree)) {
+            Get-CimInstance Win32_Process -Filter "ParentProcessId = $parent" -ErrorAction SilentlyContinue |
+                ForEach-Object {
+                    if ($_.ProcessId -notin $tree) {
+                        $tree += [int]$_.ProcessId
+                        $grew = $true
+                    }
+                }
+        }
+    }
+    # Children first, the root last.
+    for ($i = $tree.Count - 1; $i -ge 0; $i--) {
+        try { Stop-Process -Id $tree[$i] -Force -ErrorAction Stop } catch { }
+    }
+}
+
+# Run one command through cmd.exe, log all output to $Log, wait with
+# the time limit. Returns $true if it finished in time. $Code is the
+# exit code, or $null on timeout.
+function Invoke-Logged([string] $CmdLine, [string] $Log, [int] $TimeoutSeconds, [ref] $Code) {
+    $startInfo = New-Object System.Diagnostics.ProcessStartInfo
+    $startInfo.FileName = 'cmd.exe'
+    $startInfo.Arguments = '/c "' + $CmdLine + '"'
+    $startInfo.UseShellExecute = $false
+    $startInfo.CreateNoWindow = $true
+    $proc = [System.Diagnostics.Process]::Start($startInfo)
+    $finished = $proc.WaitForExit($TimeoutSeconds * 1000)
+    if (-not $finished) {
+        Stop-TestTree $proc.Id
+        $null = $proc.WaitForExit()
+        $Code.Value = $null
+        return $false
+    }
+    try { $Code.Value = $proc.ExitCode } catch { $Code.Value = $null }
+    return $true
 }
 
 function Test-Verdict([string] $Test, [string] $Log, $Code, [bool] $TimedOut) {
@@ -123,18 +172,9 @@ if ($WorkerTests -ne '') {
         }
         $quoted = ($arguments | ForEach-Object { '"' + $_ + '"' }) -join ' '
         $cmdLine = '"' + $Godot + '" ' + $quoted + ' > "' + $log + '" 2>&1'
-        $t0 = Get-Date
-        $timer = New-Object System.Timers.Timer
-        $timer.Interval = $TestTimeoutSeconds * 1000
-        $timer.AutoReset = $false
-        $timer.add_Elapsed({ Stop-GodotSince $t0 })
-        $timer.Start()
-        & cmd.exe /c $cmdLine | Out-Null
-        $code = $LASTEXITCODE
-        $elapsed = ((Get-Date) - $t0).TotalSeconds
-        $timer.Stop()
-        $timer.Dispose()
-        $timedOut = $elapsed -ge $TestTimeoutSeconds
+        $code = $null
+        $finished = Invoke-Logged $cmdLine $log $TestTimeoutSeconds ([ref]$code)
+        $timedOut = -not $finished
         $ok = Test-Verdict $test $log $code $timedOut
         if (-not $ok) {
             $shown = if ($timedOut) { 'timeout' } else { $code }
@@ -160,19 +200,6 @@ if ($WorkerTests -ne '') {
 # ---- Main mode ----
 $failed = @()
 
-# Guard: find every .gd test file in tests/ and fail for each one
-# that is not in the list above.
-$onDisk = @(Get-ChildItem -Path 'tests' -Filter '*.gd' -File | ForEach-Object { $_.BaseName })
-$listed = @($tests)
-$unlisted = @($onDisk | Where-Object { $_ -notin $listed } | Sort-Object)
-if ($unlisted) {
-    foreach ($missing in $unlisted) {
-        $failed += "unlisted test $missing"
-        "FAIL unlisted test $missing (add it to `$tests in tests/run_standard_tests.ps1)"
-    }
-} else {
-    "PASS test list check ($($onDisk.Count) test files in tests/)"
-}
 
 # Split the list into $Jobs round-robin shares. The slowest test
 # (campaign) goes first in share 1, so the run finishes sooner.
@@ -194,7 +221,7 @@ foreach ($share in $shares) {
     $scriptPath = Join-Path $PSScriptRoot 'run_standard_tests.ps1'
     $wargs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$scriptPath`"",
         '-Godot', "`"$Godot`"", '-Python', "`"$Python`"", '-TestTimeoutSeconds', "$TestTimeoutSeconds",
-        '-Jobs', '1', '-WorkerTests', ($share -join ','), '-WorkerLog', "`"$wlog`"")
+        '-Jobs', '1', '-WorkerTests', ($share -join ','))
     $proc = Start-Process -FilePath 'powershell.exe' -ArgumentList $wargs -RedirectStandardOutput $wlog -RedirectStandardError "$wlog.err" -PassThru -WindowStyle Hidden
     $workerProcs += $proc
     "RUN worker $index tests: $($share -join ', ')"
@@ -202,7 +229,8 @@ foreach ($share in $shares) {
 foreach ($proc in $workerProcs) {
     $proc.WaitForExit()
 }
-# Print worker output in share order, then collect failures.
+# Print worker output in share order, then collect failures from the
+# marker files each worker wrote.
 foreach ($wlog in $workerLogs) {
     if (Test-Path $wlog) {
         Get-Content $wlog | ForEach-Object { $_ }
@@ -225,8 +253,9 @@ foreach ($proc in $workerProcs) {
 $seamLog = "$logDir/check_loop_seams.log"
 "RUN check_loop_seams (python)"
 $seamCmd = '"' + $Python + '" "tests/check_loop_seams.py" > "' + $seamLog + '" 2>&1'
-& cmd.exe /c $seamCmd | Out-Null
-$seamCode = $LASTEXITCODE
+$seamCode = $null
+$seamDone = Invoke-Logged $seamCmd $seamLog $TestTimeoutSeconds ([ref]$seamCode)
+if (-not $seamDone) { $seamCode = 'timeout' }
 if ($seamCode -ne 0) {
     $failed += "check_loop_seams exit $seamCode"
     "FAIL check_loop_seams exit $seamCode (log: $seamLog)"
