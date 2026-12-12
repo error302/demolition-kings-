@@ -11,6 +11,7 @@ import math
 import random
 import struct
 import wave
+import zlib
 from pathlib import Path
 
 OUT = Path("assets/audio")
@@ -18,14 +19,17 @@ OUT.mkdir(parents=True, exist_ok=True)
 RATE = 22050
 SEED = 20261211
 manifest = {}
+CHORDS = [(196.0, 246.94, 293.66), (174.61, 220.0, 261.63),
+          (146.83, 174.61, 220.0), (164.81, 196.0, 246.94)]
+BASS = [98.0, 98.0, 110.0, 87.31]
 
 
 def clamp(x):
     return max(-1.0, min(1.0, x))
 
 
-def tone(hz, t, phase=0.0):
-    return math.sin(math.tau * hz * t + phase)
+def tone(hz, t):
+    return math.sin(math.tau * hz * t)
 
 
 def lp(state, x, coeff):
@@ -60,7 +64,7 @@ def impact(rng, partials, decay, scrape, noise_amp, dur=0.6, thump_hz=0.0, thump
     return out
 
 
-def crack(rng, dur, bursts, decay=30.0, bright=1.0):
+def crack(rng, dur, bursts, decay=30.0):
     n = round(RATE * dur)
     out = []
     last = 0
@@ -73,11 +77,11 @@ def crack(rng, dur, bursts, decay=30.0, bright=1.0):
                 noise = rng.uniform(-1, 1)
                 v += gain * (noise - last * 0.35) * math.exp(-decay * age) * min(1.0, age / 0.001)
                 last = noise
-        out.append(v * bright)
+        out.append(v)
     return out
 
 
-def rumble(rng, dur, cutoff, seed_tone=0.0):
+def rumble(rng, dur, cutoff):
     n = round(RATE * dur)
     out = []
     state = 0.0
@@ -86,11 +90,11 @@ def rumble(rng, dur, cutoff, seed_tone=0.0):
         t = i / RATE
         fade = min(1.0, t / 0.05) * min(1.0, max(0.0, (dur - t) / 0.15))
         state = lp(state, rng.uniform(-1, 1), coeff)
-        out.append(fade * (state * 1.6 + seed_tone * tone(48, t)))
+        out.append(fade * state * 1.6)
     return out
 
 
-def chime_notes(rng, notes, dur=0.5, decay=18.0):
+def chime_notes(notes, dur=0.5, decay=18.0):
     n = round(RATE * dur)
     out = []
     for i in range(n):
@@ -108,16 +112,16 @@ def chime_notes(rng, notes, dur=0.5, decay=18.0):
 def loop_wave(kind, seconds=2.0):
     n = round(RATE * seconds)
     out = []
+    # Filter state for the noise bed in tracks_loop and ambience_loop.
+    # Both stay at 0.0 for the tone-only kinds.
     state_a = 0.0
     state_b = 0.0
-    rng = random.Random(SEED + hash(kind) % 100000)
+    rng = random.Random(SEED + zlib.crc32(kind.encode()) % 100000)
     for i in range(n):
         t = i / RATE
         if kind == "engine_idle":
             v = 0.45 * tone(42, t) + 0.3 * tone(84, t) + 0.16 * tone(126, t) + 0.10 * tone(210, t)
             v *= 0.85 + 0.15 * tone(0.7, t)
-        elif kind == "engine_load":
-            v = 0.42 * tone(63, t) + 0.28 * tone(126, t) + 0.15 * tone(189, t)
         elif kind == "tracks_loop":
             pulse = max(0.0, tone(9, t)) ** 6
             v = 0.22 * tone(38, t) + pulse * (0.25 * tone(180, t) + 0.18 * tone(360, t))
@@ -125,34 +129,23 @@ def loop_wave(kind, seconds=2.0):
             v += 0.12 * state_a
         elif kind == "winch_loop":
             v = 0.22 * tone(110, t) + 0.15 * tone(220, t) + 0.08 * tone(330 * (1 + 0.02 * tone(1.5, t)), t)
-        elif kind == "slew_loop":
-            v = 0.20 * tone(95, t) + 0.12 * tone(190, t) + 0.06 * tone(285, t)
-        elif kind == "hydraulic_loop":
-            state_b = lp(state_b, rng.uniform(-1, 1), 0.02)
-            v = 0.30 * state_b + 0.08 * tone(150, t) * (0.5 + 0.5 * tone(0.4, t))
-        elif kind == "chain_loop":
-            tick = max(0.0, tone(11, t)) ** 18
-            v = tick * (0.30 * tone(1400, t) + 0.18 * tone(2300, t))
         elif kind == "ambience_loop":
             state_a = lp(state_a, rng.uniform(-1, 1), 0.01)
             state_b = lp(state_b, rng.uniform(-1, 1), 0.003)
             v = 0.5 * state_a + 0.5 * state_b + 0.05 * tone(220, t) * tone(0.13, t)
         elif kind == "music_menu":
-            chords = [(196.0, 246.94, 293.66), (174.61, 220.0, 261.63),
-                      (146.83, 174.61, 220.0), (164.81, 196.0, 246.94)]
-            idx = int(t * 0.5) % len(chords)
+            idx = int(t * 0.5) % len(CHORDS)
             fade_in = min(1.0, (t - int(t * 0.5) * 2.0) / 0.4)
             fade_out = min(1.0, max(0.0, (2.0 - (t % 2.0)) / 0.5))
-            v = sum(0.10 * tone(hz, t) for hz in chords[idx]) * min(fade_in, fade_out)
-            v += 0.04 * tone(chords[idx][0] * 2, t)
+            v = sum(0.10 * tone(hz, t) for hz in CHORDS[idx]) * min(fade_in, fade_out)
+            v += 0.04 * tone(CHORDS[idx][0] * 2, t)
         elif kind == "music_game":
-            bass = [98.0, 98.0, 110.0, 87.31]
-            idx = int(t * 0.5) % len(bass)
+            idx = int(t * 0.5) % len(BASS)
             fade = min(1.0, (t % 2.0) / 0.2) * min(1.0, max(0.0, (2.0 - (t % 2.0)) / 0.3))
-            v = 0.22 * tone(bass[idx], t) + 0.10 * tone(bass[idx] * 2, t) + 0.05 * tone(bass[idx] * 3, t)
+            v = 0.22 * tone(BASS[idx], t) + 0.10 * tone(BASS[idx] * 2, t) + 0.05 * tone(BASS[idx] * 3, t)
             v *= fade
         else:
-            v = tone(110, t)
+            raise ValueError("unknown loop kind: " + kind)
         out.append(v)
     # Crossfade the tail into the head so the loop joins with no click
     # and no dip. The last fade_n samples blend the tail with the head
@@ -163,14 +156,14 @@ def loop_wave(kind, seconds=2.0):
     # half-and-half mix in the middle, so the signal is continuous.
     fade_n = min(len(out) // 4, RATE // 5)  # up to 0.2 s each side
     if fade_n > 1:
-        n = len(out)
+        total = len(out)
         tail = []
         for i in range(fade_n):
             frac = i / (fade_n - 1)
             gain_tail = math.cos(0.5 * math.pi * frac)
             gain_head = math.sin(0.5 * math.pi * frac)
-            tail.append(out[n - fade_n + i] * gain_tail + out[i] * gain_head)
-        out = out[fade_n:n - fade_n] + tail
+            tail.append(out[total - fade_n + i] * gain_tail + out[i] * gain_head)
+        out = out[fade_n:total - fade_n] + tail
     return out
 
 
@@ -199,12 +192,11 @@ for mat, (partials, decay, scrape, noise_amp, thump_hz, thump_amp) in materials.
                              thump_hz=thump_hz, thump_amp=thump_amp)
         save("lib_%s_hit_%d" % (mat, v), normalize(samples, 0.8), "%s impact variation %d" % (mat, v))
 
-# ---- Breaks and collapse: 5 x 3 = 15 ----
+# ---- Breaks and collapse: 4 x 3 = 12 ----
 break_specs = {
     "concrete_break": (1.4, [(0, .9), (.05, .7), (.12, .8), (.3, .55), (.55, .4)], 16, 120),
     "timber_break": (0.9, [(0, .9), (.04, .75), (.11, .5), (.22, .35)], 24, 300),
     "steel_bend": (1.1, [(0, .5), (.15, .4), (.4, .3)], 6, 800),
-    "brick_break": (1.0, [(0, .85), (.03, .6), (.09, .65), (.2, .4), (.38, .3)], 20, 400),
     "glass_shatter": (0.8, [(0, .9), (.01, .7), (.025, .6), (.05, .45), (.1, .3)], 34, 1200),
 }
 for name, (dur, bursts, decay, glow) in break_specs.items():
@@ -214,32 +206,21 @@ for name, (dur, bursts, decay, glow) in break_specs.items():
         samples = [a + 0.55 * b for a, b in zip(samples, rumble(rng, dur, glow if glow < 900 else 500))]
         save("lib_%s_%d" % (name, v), normalize(samples, 0.85), "%s variation %d" % (name, v))
 
-# ---- Falling debris: 4 x 3 = 12 ----
-for mat, cutoff in (("rubble", 700), ("timber_debris", 500), ("metal_debris", 1600), ("small_debris", 2400)):
-    for v in range(3):
-        rng = random.Random(SEED + v * 31337 + len(mat) * 977)
-        dur = 0.55
-        samples = []
-        state = 0.0
-        coeff = 1.0 - math.exp(-2 * math.pi * cutoff / RATE)
-        for i in range(round(RATE * dur)):
-            t = i / RATE
-            state = lp(state, rng.uniform(-1, 1), coeff)
-            env = math.exp(-7 * t)
-            samples.append(state * 1.8 * env + tone(90 + v * 40, t) * 0.18 * math.exp(-16 * t))
-        save("lib_%s_%d" % (mat, v), normalize(samples, 0.75), "falling %s variation %d" % (mat, v))
-
-# ---- Machinery one-shots: engine 4, hydraulic 3, chain 3, slew 2, cable 3 = 15 ----
-for v, (freq, dur) in enumerate(((55, 1.4), (82, 1.2), (110, 1.0), (65, 1.6))):
-    rng = random.Random(SEED + v * 5557)
+# ---- Falling debris: rubble x 3 ----
+for v in range(3):
+    rng = random.Random(SEED + v * 31337 + len("rubble") * 977)
+    dur = 0.55
     samples = []
+    state = 0.0
+    coeff = 1.0 - math.exp(-2 * math.pi * 700 / RATE)
     for i in range(round(RATE * dur)):
         t = i / RATE
-        ramp = min(1.0, t / 0.25) * (1.0 if t < dur - 0.3 else max(0.0, (dur - t) / 0.3))
-        sweep = freq * (1.0 + 0.9 * min(1.0, t / (dur * 0.6)))
-        v_out = ramp * (0.5 * tone(sweep * 0.5, t) + 0.32 * tone(sweep, t) + 0.14 * tone(sweep * 1.5, t))
-        samples.append(v_out)
-    save("lib_engine_start_%d" % v, normalize(samples, 0.8), "engine start variation %d" % v)
+        state = lp(state, rng.uniform(-1, 1), coeff)
+        env = math.exp(-7 * t)
+        samples.append(state * 1.8 * env + tone(90 + v * 40, t) * 0.18 * math.exp(-16 * t))
+    save("lib_rubble_%d" % v, normalize(samples, 0.75), "falling rubble variation %d" % v)
+
+# ---- Machinery one-shots: hydraulic 3, chain 3 = 6 ----
 for v in range(3):
     rng = random.Random(SEED + v * 99991)
     samples = [0.4 * tone(150 + v * 30, i / RATE) * math.exp(-4 * i / RATE) + 0.2 * rng.uniform(-1, 1) * math.exp(-9 * i / RATE)
@@ -253,50 +234,14 @@ for v in range(3):
         tick = max(0.0, tone(13 + v * 2, t)) ** 14
         samples.append(tick * (0.4 * tone(1500 + v * 200, t) + 0.25 * tone(2400, t)) * math.exp(-3 * t))
     save("lib_chain_rattle_%d" % v, normalize(samples, 0.65), "chain rattle variation %d" % v)
-for v in range(2):
-    rng = random.Random(SEED + v * 777)
-    samples = [0.3 * tone(95 + v * 20, i / RATE) * (0.6 + 0.4 * tone(2.2, i / RATE)) * min(1.0, i / (RATE * 0.1))
-               for i in range(RATE)]
-    save("lib_slew_%d" % v, normalize(samples, 0.6), "crane slew variation %d" % v)
-for v in range(3):
-    rng = random.Random(SEED + v * 1213)
-    samples = []
-    for i in range(round(RATE * 0.45)):
-        t = i / RATE
-        samples.append((0.35 * tone(280 + v * 60, t) + 0.2 * rng.uniform(-1, 1)) * math.exp(-11 * t))
-    save("lib_cable_snap_%d" % v, normalize(samples, 0.7), "cable snap variation %d" % v)
 
 # ---- Loops: 6 (only loops that player code plays) ----
-for kind in ("engine_idle", "tracks_loop", "winch_loop",
-             "ambience_loop", "music_menu"):
-    save("lib_loop_" + kind, normalize(loop_wave(kind, 4.0), 0.75), "loop: %s" % kind)
-save("lib_loop_music_game", normalize(loop_wave("music_game", 4.0), 0.7), "loop: music_game")
+for kind, target in (("engine_idle", 0.75), ("tracks_loop", 0.75), ("winch_loop", 0.75),
+                       ("ambience_loop", 0.75), ("music_menu", 0.75), ("music_game", 0.7)):
+    save("lib_loop_" + kind, normalize(loop_wave(kind, 4.0), target), "loop: %s" % kind)
 
-# ---- Interface: 5 x 2 clicks + confirm/back/error/select/star = 13 ----
-for name, base, dur in (("ui_click", 1400, 0.08), ("ui_hover", 1100, 0.06)):
-    for v in range(2):
-        rng = random.Random(SEED + v * 31 + base)
-        samples = [0.5 * tone(base * (1 + v * 0.12), i / RATE) * math.exp(-38 * i / RATE)
-                   for i in range(round(RATE * dur))]
-        save("lib_%s_%d" % (name, v), normalize(samples, 0.6), "%s variation %d" % (name, v))
-for name, notes in (
-    ("ui_confirm", [(0.0, 880, .5), (0.06, 1320, .4)]),
-    ("ui_back", [(0.0, 660, .45), (0.06, 440, .35)]),
-    ("ui_error", [(0.0, 220, .5), (0.09, 196, .4)]),
-    ("ui_select", [(0.0, 990, .45)]),
-    ("star_reveal", [(0.0, 1318, .5), (0.05, 1760, .4)]),
-):
-    save("lib_" + name, normalize(chime_notes(random.Random(SEED), notes, dur=0.4, decay=22), 0.65), name)
-
-# ---- Victory and rank jingles: 4 ----
-for name, seq in (
-    ("victory_clear", [523.25, 659.25, 783.99, 1046.5]),
-    ("rank_up", [392.0, 523.25, 659.25, 783.99, 1046.5]),
-    ("medal_bronze", [440.0, 523.25]),
-    ("medal_gold", [659.25, 783.99, 1046.5, 1318.5]),
-):
-    notes = [(i * 0.11, hz, 0.5) for i, hz in enumerate(seq)]
-    save("lib_" + name, normalize(chime_notes(random.Random(SEED), notes, dur=1.1, decay=9), 0.75), name + " jingle")
+# ---- Interface: confirm click = 1 ----
+save("lib_ui_confirm", normalize(chime_notes([(0.0, 880, .5), (0.06, 1320, .4)], dur=0.4, decay=22), 0.65), "ui_confirm")
 
 total = len(manifest)
 by_prefix = {}
@@ -304,6 +249,5 @@ for name in manifest:
     key = name.split("_")[1] if name.startswith("lib_") and "_" in name[4:] else "other"
     by_prefix[key] = by_prefix.get(key, 0) + 1
 print(json.dumps({"total_new": total, "by_group": by_prefix}, indent=2))
-print("Grand total with 10 existing project sounds:", total + 10)
 Path("build/sound-library-manifest.json").parent.mkdir(exist_ok=True)
 Path("build/sound-library-manifest.json").write_text(json.dumps(manifest, indent=2))

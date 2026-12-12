@@ -16,6 +16,7 @@ func _ready() -> void:
 	_winch = _voice(WINCH, Vector3(0, 1.45, 3.16))
 	_engine = _voice(ENGINE, Vector3(0, 0.9, 3.16))
 	_engine.volume_db = -38.0
+	_engine.play()
 	_sounds = SoundLibrary.new()
 	add_child(_sounds)
 
@@ -23,6 +24,9 @@ func _ready() -> void:
 func motion(track: float, reel: float, delta: float) -> void:
 	_update_voice(_tracks, track, delta)
 	_update_voice(_winch, reel, delta)
+	# Engine idle runs all the time, quieter than tracks/winch.
+	_engine.volume_db = move_toward(_engine.volume_db, lerpf(-38.0, -30.0, track), delta * 20.0)
+	_engine.pitch_scale = lerpf(1.0, 1.12, track)
 	_slew_cooldown -= delta
 	if _slew_cooldown <= 0.0 and reel > 0.35:
 		_slew_cooldown = 0.9
