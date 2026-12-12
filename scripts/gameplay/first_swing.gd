@@ -93,6 +93,7 @@ var _last_display := ""
 var _safe_area_timer := 0.0
 var _metrics := CollapseMetrics.new()
 var _ambience: SoundLibrary
+var _effects: ImpactEffects
 
 
 func _enter_tree() -> void:
@@ -170,7 +171,7 @@ func _ready() -> void:
 	_limits.add_theme_color_override("font_color", Color("#f2efe6"))
 	_limits.add_theme_color_override("font_outline_color", Color("#182129"))
 	_limits.add_theme_constant_override("outline_size", 8)
-	_coach = _label(overlay, "Swipe on the right to swing  ·  Drag the left to orbit  ·  Pinch to zoom", 24)
+	_coach = _label(overlay, "", 24)
 	_coach.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_coach.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_coach.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -254,9 +255,11 @@ func _ready() -> void:
 	_diagnostics = _label(overlay, "", 24)
 	_diagnostics.hide()
 	_layout_hud()
-	var effects := ImpactEffects.new()
-	effects.process_mode = Node.PROCESS_MODE_PAUSABLE
-	add_child(effects)
+	_effects = ImpactEffects.new()
+	_effects.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_effects.camera = $Camera
+	_effects.preferences = _result.preferences
+	add_child(_effects)
 	_ambience = SoundLibrary.new()
 	add_child(_ambience)
 	_ambience.play_loop("ambience", "lib_loop_ambience_loop.wav", &"Environment", -24.0)
@@ -267,7 +270,7 @@ func _ready() -> void:
 	wall.brace_blocked.connect(_on_brace_blocked)
 	wall.brace_released.connect(func(_id: StringName) -> void: _update_readout(0))
 	wall.piece_detached.connect(_score_feedback)
-	wall.material_impact.connect(effects.play)
+	wall.material_impact.connect(_effects.play)
 	if OS.is_debug_build():
 		wall.impact_feedback.connect(_start_metrics)
 	if brief_on_open and _career.open():
@@ -405,7 +408,8 @@ func _layout_hud() -> void:
 	var fit := minf(physical.x / float(reference.x), physical.y / float(reference.y))
 	var size := physical / maxf(fit, 0.01)
 	var safe := DisplayServer.get_display_safe_area() if _mobile else Rect2i()
-	var key := "%s %s %s" % [size, physical, safe]
+	var left_handed := _result.preferences.left_handed
+	var key := "%s %s %s %s" % [size, physical, safe, left_handed]
 	if key == _last_display:
 		return
 	if not _last_display.is_empty() and is_instance_valid(_touch):
@@ -430,6 +434,8 @@ func _layout_hud() -> void:
 	_place(_career_button, Vector2(end.x - 278, start.y), Vector2(146, 73))
 	_place(_limits, Vector2(end.x - 313, start.y + 83), Vector2(313, 68))
 	var coach_width := minf(920.0, end.x - start.x - (0.0 if portrait else 500.0))
+	_coach.text = "Swipe on the left to swing  ·  Drag the right to orbit  ·  Pinch to zoom" if left_handed \
+		else "Swipe on the right to swing  ·  Drag the left to orbit  ·  Pinch to zoom"
 	_place(_coach, Vector2((start.x + end.x - coach_width) * 0.5, end.y - (324.0 if portrait else 115.0)),
 		Vector2(coach_width, 0))
 	var board_width := minf(1600.0, end.x - start.x)
@@ -447,7 +453,7 @@ func _layout_hud() -> void:
 	_place(_pause_sheet, Vector2(end.x - pause_width, start.y + 96), Vector2(pause_width, 0))
 	_result.layout(Rect2(start, end - start), portrait)
 	if is_instance_valid(_touch):
-		_touch.layout(Rect2(start, end - start))
+		_touch.layout(Rect2(start, end - start), left_handed)
 		_trace_gesture("layout", {"safe": str(safe), "viewport": str(size)})
 
 
@@ -590,6 +596,8 @@ func _score_feedback(id: StringName, direct: bool) -> void:
 		_banner.announce("Chain reaction", "Connected sections giving way", 3)
 	if wall.peak_cascade >= 10 and _chain_tier < 2:
 		_chain_tier = 2
+		var released := wall.get_node(NodePath(id)) as Node3D
+		_effects.major_collapse(released.global_position)
 		_banner.announce("Major collapse", "Ten connected sections released", 4)
 
 
@@ -658,6 +666,8 @@ func _save_gesture_settings() -> void:
 
 
 func _clear_controls() -> void:
+	if _effects:
+		_effects.clear_motion()
 	for action: StringName in [&"swing", &"slew_left", &"slew_right", &"raise_ball", &"lower_ball",
 			&"drive_left", &"drive_right", &"drive_forward", &"drive_back"]:
 		Input.action_release(action)

@@ -27,20 +27,26 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	var center := state.transform.origin
 	contacts = state.get_contact_count()
 	var seen: Dictionary[int, bool] = {}
+	var strongest: Dictionary[int, Dictionary] = {}
 	for index in range(contacts):
 		var id := state.get_contact_collider_id(index)
-		if seen.has(id):
-			continue
 		seen[id] = true
 		if _touching.has(id) or brake:
 			continue
-		var collider := state.get_contact_collider_object(index)
 		var point := state.get_contact_collider_position(index)
-		var normal := state.get_contact_local_normal(index)
+		var normal := state.get_contact_local_normal(index).normalized()
 		if normal.dot(center - point) < 0.0:
 			normal = -normal
 		var incoming := _incoming - state.get_contact_collider_velocity_at_position(index)
-		struck.emit.call_deferred(collider, incoming, normal.normalized(), point)
+		var closing_speed := -incoming.dot(normal)
+		if not strongest.has(id) or closing_speed > strongest[id].speed:
+			strongest[id] = {"index": index, "incoming": incoming, "normal": normal,
+				"point": point, "speed": closing_speed}
+	# The first manifold point can be an edge graze while another point on the
+	# same body carries the hit. Emit the strongest one once per contact episode.
+	for contact in strongest.values():
+		var collider := state.get_contact_collider_object(contact.index)
+		struck.emit.call_deferred(collider, contact.incoming, contact.normal, contact.point)
 	_touching = seen
 
 	var step := state.step

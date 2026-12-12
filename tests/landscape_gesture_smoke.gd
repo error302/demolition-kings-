@@ -76,6 +76,29 @@ func _run() -> void:
 		gesture.touch(0, inspect, true, false, false, now)
 		gesture.touch(0, inspect, false, false, false, now + 35)
 	_check(_resets == 1, "Double-tap still resets the camera")
+	camera.reset()
+	for safe in [Rect2(36, 108, 1008, 2205), Rect2(120, 27, 1940, 1026)]:
+		gesture.layout(safe, true)
+		_check(gesture.drive_area.get_center().x > safe.get_center().x
+			and gesture.hoist_area.get_center().x < safe.get_center().x
+			and gesture.swing_area.end.x == safe.get_center().x,
+			"Left-handed controls mirror all input zones within the safe area")
+		var mirrored_swing := gesture.swing_area.get_center()
+		var previous_swings := _swings.size()
+		_gesture(gesture, mirrored_swing, mirrored_swing + Vector2(30, 110), 2000)
+		_gesture(gesture, gesture.hoist_area.get_center(), gesture.hoist_area.get_center() + Vector2(0, -110), 2200)
+		_check(_swings.size() == previous_swings + 1 and _swings.back().y > 0.0
+			and is_equal_approx(_height.back(), -0.25),
+			"Left-handed swing and hoist preserve their input direction")
+		gesture.touch(0, mirrored_swing, true, false, false, 2400)
+		gesture.touch(1, mirrored_swing + Vector2(100, 0), true, false, false, 2450)
+		var previous_zoom := camera.zoom
+		gesture.drag(1, mirrored_swing + Vector2(170, 0))
+		gesture.touch(1, mirrored_swing + Vector2(170, 0), false, false, false, 2550)
+		gesture.touch(0, mirrored_swing, false, false, false, 2600)
+		_check(_swings.size() == previous_swings + 1 and camera.zoom < previous_zoom,
+			"A mirrored pinch still zooms without releasing a swing")
+		camera.reset()
 	gesture.queue_free()
 
 	change_scene_to_packed(SITE)

@@ -332,7 +332,14 @@ func _settings() -> void:
 	_label(options, "Feedback", 31, Color("#eab83f"))
 	_option(options, "Reduce motion", preferences.reduced, func(value: bool) -> void: preferences.reduced = value)
 	_option(options, "Vibration", preferences.vibration, func(value: bool) -> void: preferences.vibration = value)
-	_option(options, "Audio", preferences.audio, func(value: bool) -> void: preferences.audio = value)
+	_option(options, "Master audio", preferences.audio, func(value: bool) -> void: preferences.audio = value)
+	_option(options, "Music", preferences.music, func(value: bool) -> void: preferences.music = value)
+	_option(options, "Sound effects", preferences.sound_effects, func(value: bool) -> void: preferences.sound_effects = value)
+	_option(options, "Camera shake", preferences.camera_shake, func(value: bool) -> void: preferences.camera_shake = value)
+	var controls := _copy(_row())
+	_label(controls, "Controls", 31, Color("#eab83f"))
+	_option(controls, "Left-handed layout", preferences.left_handed,
+		func(value: bool) -> void: preferences.left_handed = value)
 	if OS.has_feature("mobile"):
 		var display := _row()
 		var title_label := _label(display, "Screen orientation", 25)

@@ -8,7 +8,10 @@ var reduced := false
 var vibration := false
 var audio := true
 var music := true
+var sound_effects := true
+var camera_shake := true
 var orientation := 2
+var left_handed := false
 var foundry_gold := true
 var precision_hoist := true
 
@@ -20,13 +23,13 @@ func load_settings() -> void:
 	vibration = config.get_value("feedback", "vibration", false) == true
 	audio = config.get_value("feedback", "audio", true) == true
 	music = config.get_value("feedback", "music", true) == true
+	sound_effects = config.get_value("feedback", "sound_effects", true) == true
+	camera_shake = config.get_value("feedback", "camera_shake", true) == true
 	foundry_gold = config.get_value("equipment", "foundry_gold", true) == true
 	precision_hoist = config.get_value("equipment", "precision_hoist", true) == true
 	orientation = clampi(int(config.get_value("display", "orientation", 2)), 0, ORIENTATIONS.size() - 1)
-	AudioServer.set_bus_mute(0, not audio)
-	var music_bus := AudioServer.get_bus_index(&"Music")
-	if music_bus >= 0:
-		AudioServer.set_bus_mute(music_bus, not music)
+	left_handed = config.get_value("controls", "left_handed", false) == true
+	_apply_audio()
 	_apply_orientation()
 
 
@@ -36,14 +39,21 @@ func save_settings() -> void:
 	config.set_value("feedback", "vibration", vibration)
 	config.set_value("feedback", "audio", audio)
 	config.set_value("feedback", "music", music)
+	config.set_value("feedback", "sound_effects", sound_effects)
+	config.set_value("feedback", "camera_shake", camera_shake)
 	config.set_value("display", "orientation", orientation)
+	config.set_value("controls", "left_handed", left_handed)
 	config.set_value("equipment", "foundry_gold", foundry_gold)
 	config.set_value("equipment", "precision_hoist", precision_hoist)
 	config.save(PATH)
+	_apply_audio()
+
+
+func _apply_audio() -> void:
 	AudioServer.set_bus_mute(0, not audio)
-	var music_bus := AudioServer.get_bus_index(&"Music")
-	if music_bus >= 0:
-		AudioServer.set_bus_mute(music_bus, not music)
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Music"), not music)
+	for bus in [&"Machinery", &"Destruction", &"Environment", &"Interface", &"Achievement"]:
+		AudioServer.set_bus_mute(AudioServer.get_bus_index(bus), not sound_effects)
 
 
 func set_orientation(mode: int) -> void:

@@ -2,7 +2,7 @@ extends Node3D
 
 signal progress_changed(detached: int)
 signal piece_detached(id: StringName, direct_hit: bool)
-signal material_impact(point: Vector3, intensity: float, direct: bool, surface: StringName)
+signal material_impact(point: Vector3, intensity: float, direct: bool, surface: StringName, direction: Vector3)
 signal impact_feedback(point: Vector3, intensity: float, direct: bool)
 signal brace_blocked(id: StringName)
 signal brace_released(id: StringName)
@@ -19,6 +19,7 @@ class Strike:
 	var impulse: Vector3
 	var offset: Vector3
 	var point: Vector3
+	var direction: Vector3
 	var intensity: float
 
 var layout := 0
@@ -216,7 +217,7 @@ func _physics_process(delta: float) -> void:
 		progress_changed.emit(detached_count)
 	_landing_cooldown = maxf(0.0, _landing_cooldown - delta)
 	if _landing_cooldown <= 0.0 and _landing_strength > 0.0:
-		material_impact.emit(_landing_point, _landing_strength * 1.8, false, _landing_surface)
+		material_impact.emit(_landing_point, _landing_strength * 1.8, false, _landing_surface, Vector3.UP)
 		_landing_cooldown = 0.085
 		_landing_strength = 0.0
 	_cascade_delay = maxf(0.0, _cascade_delay - delta)
@@ -234,7 +235,7 @@ func _physics_process(delta: float) -> void:
 		_structure_dirty = true
 		_cascade_delay = 0.075
 		impact_feedback.emit(strike.point, strike.intensity, true)
-		material_impact.emit(strike.point, strike.intensity, true, block.surface)
+		material_impact.emit(strike.point, strike.intensity, true, block.surface, strike.direction)
 		released += 1
 	if _structure_dirty:
 		var before := Time.get_ticks_usec()
@@ -319,7 +320,7 @@ func receive_contact(target: Object, velocity: Vector3, normal: Vector3, point: 
 		brace_blocks += 1
 		brace_blocked.emit(block.name)
 		impact_feedback.emit(point, 2.2, true)
-		material_impact.emit(point, 2.2, true, block.surface)
+		material_impact.emit(point, 2.2, true, block.surface, normal)
 		return
 	if block.name == Catalog.SPECS[layout].salvage_piece:
 		salvage_damaged = true
@@ -333,13 +334,14 @@ func receive_contact(target: Object, velocity: Vector3, normal: Vector3, point: 
 		cracked.albedo_color = cracked.albedo_color.darkened(0.19)
 		surface.material_override = cracked
 		impact_feedback.emit(point, energy, true)
-		material_impact.emit(point, energy, true, block.surface)
+		material_impact.emit(point, energy, true, block.surface, normal)
 		return
 	var strike := Strike.new()
 	strike.intensity = minf(0.5 * speed * speed, 24.0)
 	strike.impulse = (velocity.normalized() + Vector3.UP * 0.11) * minf(speed * block.mass * 0.95, 48.0)
 	strike.offset = (point - block.global_position).limit_length(0.65)
 	strike.point = point
+	strike.direction = normal
 	_strikes[block.name] = strike
 
 

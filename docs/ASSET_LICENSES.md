@@ -105,3 +105,5 @@ Existing 10 project sounds keep their names and stay in use through their own pl
   (`lib_loop_music_game`). Site ambience loops on the Environment bus.
 - No raw third-party sound libraries are redistributed: every file is
   project-generated.
+
+The 0.17.7 impact visuals use project-authored particle settings, primitive meshes and a procedural gradient. The build adds no third-party effect assets or extensions. Built-in Jolt was evaluated in the installed Godot engine. Effekseer for Godot 4 was reviewed as an MIT-licensed Android ARM64 candidate and is not bundled. Preserve its MIT notice and audit the bundled native notices if adopted later. [Godot Jolt documentation](https://docs.godotengine.org/en/4.7/tutorials/physics/using_jolt_physics.html) · [Effekseer license](https://github.com/effekseer/EffekseerForGodot4/blob/main/LICENSE) · [Supported platforms](https://effekseer.github.io/Help_Godot/v4/en/introduction.html)

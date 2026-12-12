@@ -37,13 +37,18 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-func layout(rect: Rect2) -> void:
+func layout(rect: Rect2, left_handed := false) -> void:
 	var end := rect.end
 	var bottom := end.y - 18.0
 	drive_area = Rect2(rect.position.x, bottom - 240.0, 295.0, 240.0)
 	swing_area = Rect2(rect.position + rect.size * Vector2(0.50, 0.23),
 		rect.size * Vector2(0.50, 0.77))
 	hoist_area = Rect2(end.x - 137.0, bottom - 249.0, 128.0, 249.0)
+	if left_handed:
+		var mirror := rect.position.x + end.x
+		drive_area.position.x = mirror - drive_area.end.x
+		swing_area.position.x = mirror - swing_area.end.x
+		hoist_area.position.x = mirror - hoist_area.end.x
 	queue_redraw()
 
 

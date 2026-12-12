@@ -374,3 +374,24 @@ The full desktop campaign earned three stars on all 30 contracts. Final Shift re
 The content validator accepted 30 contracts. The save, portrait and landscape gestures, CCD, debris budget and briefing layout fixtures passed. Layout checks covered all 30 briefings in both main orientations, plus six compact cases. Actual desktop renders of the menu and both finale briefings are in `build/review-menu-*` and `build/review-briefing-*` at 1170 × 540 and 540 × 1170. Six audio loop seams and 43 asset fingerprints passed the local Python check. The headless menu fixture passed but emitted ObjectDB warnings at exit. Device audio and sustained memory usage still need measurement.
 
 The standard runner passed all 14 Godot fixtures and its Python audio check. The Android export `build/demolition-king-0.17.5-review.apk` reports version 0.17.5 and code 23. Signed APK SHA-256 is `F26894235D1BEF14E7300EF0636C65E97E48194B95A0BB89E36A40F2D991E586`. The package and signing certificate match the 0.15.0 S22 build, and the only declared permission is vibration. Installation, Android safe-area behavior and frame times on the S22 remain pending.
+
+## 0.17.7 overhaul verification
+
+The 0.17.5 checkpoint is `7954507`. The desktop comparison used Godot 4.7.2, a temporary project override and the same authored scenes. The table records peak cable radial error at 30 fixed render FPS before the manifold change. Each cell represents 120 impacts with zero pass-through samples, and all 120 moving cases transferred momentum in each run.
+
+| Backend | Physics ticks per second | Solid targets | Moving debris |
+| --- | ---: | ---: | ---: |
+| Godot Physics | 60 | 27 mm | 4 mm |
+| Godot Physics | 120 | 13 mm | 1 mm |
+| Jolt | 60 | 16 mm | 3 mm |
+| Jolt | 120 | 7 mm | 1 mm |
+
+After the manifold change, both backends passed 120 solid, 120 oblique and 120 moving-target contacts at each of 20, 30 and 60 fixed render FPS with 60 physics ticks per second. The oblique test uses a 28° wall angle and a 24° swing angle in the opposite direction. It checks crossing in the panel's local frame and allows movement around the edge. Peak radial error in that fixture was 16 mm for Godot Physics and 11 mm for Jolt. The solid and moving-target 60 Hz peaks stayed at the corresponding table values. The initial oblique probe began partly inside thick targets and used an unrotated crossing plane. The reported results use the corrected geometry.
+
+Both backends passed the bridge support and Stack Yard body-budget tests. At fixed 60 render FPS, Godot Physics cleared 30/30 at three stars and Jolt cleared 26/30 at three stars. Jolt recorded zero stars on Three Swings and King's Contract, and two stars on Split-Level Store and Twin Towers after protected objects were breached. The shipping backend stays at Godot Physics 60 Hz. These fixtures provide no mobile CPU, GPU or thermal comparison.
+
+For repeatable coverage, run `tests/pendulum_ccd_smoke.gd` normally, with `-- --oblique` and with `-- --moving-debris`. For backend or tick comparisons, use an isolated `override.cfg` under `[physics]` with `3d/physics_engine="Jolt Physics"` or `"GodotPhysics3D"` and `common/physics_ticks_per_second=60` or `120`. Remove the local override before exporting. Raw comparisons and final results are under `build/overhaul/`.
+
+The final campaign passed 30/30 again with brick added to the physical material contact check. The validator accepted 30 contracts, the gesture fixture passed 16 checks, and the reward, finale, debounce, bridge, debris and menu checks passed. The left-handed tests cover tall Portrait and wide Landscape safe areas, swipe direction, hoist direction and pinch isolation. The desktop visual probe used a real Stack Yard strike and recorded a 36-piece chain, 37 total releases, peak shake of about 56 mm, and a return to zero. Disabling shake kept camera offset at zero through the second collapse. A separate render verified dust, brick chips, shards and sparks, and the isolated settings probe preserved legacy portrait/master-audio values and reloaded the new preferences. No Android device was online during this pass.
+
+Signed ARM64 debug build `build/demolition-king-0.17.7.apk` reports code 25 and declares only vibration permission. `apksigner` verified the same debug certificate as 0.17.5. APK SHA-256 is `1A4EC83BFC995E8AF69D9E6EE8D8FC290DB476A3C6E576027445B12962C218B1`. Physical installation, haptics, audio balance, thermal behavior and before/after device frame times remain open. The fixed-FPS desktop runs are functional evidence.

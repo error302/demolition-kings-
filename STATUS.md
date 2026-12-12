@@ -1,6 +1,6 @@
 # Demolition King current status
 
-Updated 2026-12-12 against Godot 4.7.2. The current review build is 0.17.5.
+Updated 2026-12-12 against Godot 4.7.2. The current review build is 0.17.7.
 
 | ID | State | Evidence / gate |
 |---|---|---|
@@ -111,3 +111,11 @@ The campaign and finale fixtures pass after the change. The campaign clears all 
 The splash and main menu now identify Error302 Studios. The menu seats the existing logo in an inset plate, gives the primary career action its own row and uses a two-column layout for secondary destinations. The briefing has stronger text contrast and wider framing for tall structures. Desktop captures cover both orientations.
 
 Continue career now opens the first uncleared contract after any successful clear. King's Contract reserves four of the 24 debris slots for loose rubble and waits for those pieces to settle outside the approach. Desktop tests verified both two-swing finale routes and a blocked approach with all 15 scored modules detached. Install and profile the review build on the S22 to close the physical-device gate.
+
+## 0.17.7 physics and impact pass
+
+The owner’s overhaul is part of the master plan. The pendulum now selects the strongest closing contact when one collider reports multiple points in a physics tick. The existing Godot Physics backend stays at 60 Hz. Jolt passed the desktop contact and structural budget tests and missed four three-star campaign routes. Godot Physics passed all 30.
+
+The left-handed option mirrors joystick, swipe and hoist zones and keeps the existing camera gesture ownership. Impact feedback uses native pooled dust, chips, splinters, shards and sparks, with a distinct burst and rubble sound for major cascades. Music, sound effects, camera shake and vibration have separate settings. Older settings retain their master audio and orientation values.
+
+The next physical-device gate is the revised campaign finale, both handedness settings and sustained collapse profiling on the S22. The broader machine, environment and device matrix milestones remain open.

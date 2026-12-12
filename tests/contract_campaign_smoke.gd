@@ -76,7 +76,7 @@ func _run() -> void:
 	unload_current_scene()
 	await create_timer(0.75).timeout
 	print("Physical debris contacts by material: ", landings)
-	if not [&"stone", &"timber", &"steel", &"glass"].all(func(surface: StringName) -> bool: return landings.has(surface)):
+	if not [&"stone", &"brick", &"timber", &"steel", &"glass"].all(func(surface: StringName) -> bool: return landings.has(surface)):
 		push_error("The campaign must report consequential contacts for each authored surface")
 		failed += 1
 	Save.remove_files(_save_path)
@@ -87,7 +87,7 @@ func _run() -> void:
 	quit(0 if failed == 0 else 1)
 
 
-func _record_landing(_point: Vector3, _energy: float, direct: bool, surface: StringName) -> void:
+func _record_landing(_point: Vector3, _energy: float, direct: bool, surface: StringName, _direction: Vector3) -> void:
 	if not direct:
 		landings[surface] = landings.get(surface, 0) + 1
 
