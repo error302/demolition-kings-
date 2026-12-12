@@ -87,7 +87,7 @@ $expectedChecks = @{
     'pendulum_comparison' = 10
     'pendulum_ccd_smoke' = 120
     'contract_field_failures_smoke' = 3
-    'menu_flow_smoke' = 38
+    'menu_flow_smoke' = 42
     'final_contracts_smoke' = 34
     'portrait_contract_controls_smoke' = 6
 }

@@ -165,8 +165,17 @@ For the next S22 session, install `build/demolition-king-0.17.5-review.apk` over
 
 ## 0.17.7 overhaul integration
 
-Use `build/demolition-king-0.17.7.apk` for the next S22 session. It supersedes 0.17.5 and the intermediate 0.17.6 export. Confirm the existing career and feedback preferences after an in-place update. Test the mirrored joystick, swing, hoist and camera in both orientations. Then run Final Shift, King's Contract and Stack Yard. Capture frame times and check the impacts under default and reduced motion.
+0.17.7 was the impact review build. It supersedes 0.17.5 and the intermediate 0.17.6 export. Confirm the existing career and feedback preferences after an in-place update. Test the mirrored joystick, swing, hoist and camera in both orientations. Then run Final Shift, King's Contract and Stack Yard. Capture frame times and check the impacts under default and reduced motion.
 
 The pendulum emits one contact per collider episode using the strongest inward speed reported on entry. `target_wall.gd` qualifies energy, changes damage and awards structural progress. `impact_effects.gd` consumes that event and the existing major-collapse threshold, with four dust emitters, three fragment emitters and one dedicated major-collapse emitter. Brick Duplex uses a brick palette and shares the stone audio family. Shake adjusts only the camera's horizontal rendering offset and clears at pause and when the preference is disabled. Keep the existing master-audio option for older saves.
 
 Keep the shipping configuration at Godot Physics 60 Hz. Repeat the Jolt comparison before any switch and address the four changed campaign outcomes listed in [TESTING.md](TESTING.md). The desktop visual and solver logs are local under `build/overhaul`. Effekseer has upstream Android ARM64 support. A pinned Compatibility-renderer export and device comparison is required before adoption. Native particles provide the working impact path.
+
+## 0.17.8 UI and gameplay handover
+
+Install `build/demolition-king-0.17.8.apk` in place on the S22 when available. Preserve the existing debug application ID, signing key, career and orientation choice. The user-facing studio remains Error302 Studios. This build supersedes 0.17.7.
+
+- Verify the home crane, payout, next job, filter and star totals in Portrait and both landscape directions. Missing stars includes unplayed contracts and partial clears. The filter follows the current district and resets when the board is recreated.
+- Test sensitivity in Settings and Pause, then cold-launch to confirm persistence. Verify both handed layouts, pinch ownership and the safe area. Repeat Final Shift and King's Contract in both orientations, checking the upper-right counters, and profile Stack Yard. Record haptics, audio and frame times before marking M4 complete.
+- Keep `ContractRules.reward`, catalog order and saved best stars authoritative. The new counters and filters do not award anything. No physics or save schema change. Check repeated scene changes for memory growth before release.
+- Local Godot Android export uses APPDATA under `.godot/audit-roaming` and LOCALAPPDATA under `.godot/audit-local`. The system profile lacks the matching templates and configured JDK.

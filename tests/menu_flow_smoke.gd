@@ -74,6 +74,8 @@ func _initialize() -> void:
 	var next := Catalog.SPECS[Catalog.ORDER[1]]
 	var receipt: Dictionary = save.settle(save.begin(first.id), first.id, 2, {"progress": 100, "swings": 2})
 	menu._refresh()
+	check(menu._next_title.text == next.title and menu._next_detail.text.contains("160–220"),
+		"dispatch follows authored order and shows the first-clear range")
 	await process_frame
 	for entry in HUBS:
 		var path: String = entry[0]
@@ -96,6 +98,22 @@ func _initialize() -> void:
 					"Continue opens the next uncleared briefing after a two-star clear")
 			else:
 				check(board.get("_selected_tab") == int(entry[1]), "%s opens tab %d" % [path.get_file(), int(entry[1])])
+				if entry[1] == 0:
+					var toggle: Array = board.find_children("*", "Button", true, false).filter(
+						func(b: Button) -> bool: return b.text == "Missing stars")
+					check(toggle.size() == 1, "contracts offer the mastery filter")
+					if toggle.size() == 1:
+						toggle[0].pressed.emit()
+						board._open_district("Residential")
+						var titles: Array = board._list.find_children("*", "Label", true, false)
+						check(board._missing and titles.any(func(l: Label) -> bool: return l.text.contains(first.title)),
+							"two-star site remains available in the residential filter")
+						var local_save = board._save
+						local_save.settle(local_save.begin(first.id), first.id, 3, {"progress":100, "swings":1})
+						board._draw_tab(0)
+						titles = board._list.find_children("*", "Label", true, false)
+						check(not titles.any(func(l: Label) -> bool: return l.text.contains(first.title)),
+							"perfect replay removes the site from missing stars")
 				board.closed.emit()
 				await process_frame
 				await process_frame

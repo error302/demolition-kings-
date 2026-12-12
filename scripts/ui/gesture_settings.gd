@@ -6,6 +6,7 @@ const PATH := "user://gesture_settings.cfg"
 var _config := ConfigFile.new()
 var _control: HSlider
 var _camera: HSlider
+var _dirty := false
 
 
 func _ready() -> void:
@@ -29,10 +30,15 @@ func values() -> Vector2:
 	return Vector2(_control.value, _camera.value)
 
 
+func set_values(control: float, camera: float) -> void:
+	_control.value = control
+	_camera.value = camera
+
+
 func _slider(column: VBoxContainer, title: String, key: String) -> HSlider:
 	var label := Label.new()
 	label.text = title
-	label.add_theme_font_size_override("font_size", 24)
+	label.add_theme_font_size_override("font_size", 29)
 	column.add_child(label)
 	var slider := HSlider.new()
 	slider.custom_minimum_size = Vector2(310.0, 56.0)
@@ -42,12 +48,17 @@ func _slider(column: VBoxContainer, title: String, key: String) -> HSlider:
 	var saved: Variant = _config.get_value("gesture", key, 1.0)
 	slider.value = clampf(float(saved), 0.6, 1.6) if (saved is float or saved is int) and is_finite(saved) else 1.0
 	column.add_child(slider)
-	slider.value_changed.connect(func(_value: float) -> void:
+	label.text = "%s    %d%%" % [title, roundi(slider.value * 100)]
+	slider.value_changed.connect(func(value: float) -> void:
+		_dirty = true
+		label.text = "%s    %d%%" % [title, roundi(value * 100)]
 		changed.emit(_control.value, _camera.value))
 	return slider
 
 
 func save() -> void:
+	if not _dirty:
+		return
 	_config.set_value("gesture", "control", _control.value)
 	_config.set_value("gesture", "camera", _camera.value)
-	_config.save(PATH)
+	_dirty = _config.save(PATH) != OK

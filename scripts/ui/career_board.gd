@@ -1,5 +1,8 @@
 extends PanelContainer
 
+const GestureSettings := preload("res://scripts/ui/gesture_settings.gd")
+var pause_controls: GestureSettings
+
 signal closed
 signal site_chosen(index: int)
 signal settings_changed
@@ -12,7 +15,8 @@ const SitePreview := preload("res://scripts/ui/site_preview.gd")
 const Rules := preload("res://scripts/gameplay/contract_rules.gd")
 const Save := preload("res://scripts/gameplay/contract_save.gd")
 const Preferences := preload("res://scripts/ui/reward_preferences.gd")
-const BRAND := preload("res://assets/branding/demolition-king-logo.png")
+var _headline: Label
+var _missing := false
 const ON := preload("res://assets/awards/star-earned.png")
 const OFF := preload("res://assets/awards/star-locked.png")
 const ART := {
@@ -57,12 +61,13 @@ func _ready() -> void:
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 20)
 	column.add_child(header)
-	header.add_child(_texture(BRAND, Vector2(100, 100)))
+
 	var headings := VBoxContainer.new()
 	headings.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(headings)
-	_label(headings, "DEMOLITION KING", 38, Color("#eab83f"))
-	_summary = _label(headings, "", 24)
+	_headline = _label(headings, "", 54, Color("#eab83f"))
+	_headline.theme_type_variation = &"Title"
+	_summary = _label(headings, "", 28)
 	_close = _button(header, "Back to site", func() -> void: closed.emit())
 	_tabs = HFlowContainer.new()
 	_tabs.add_theme_constant_override("h_separation", 10)
@@ -121,7 +126,7 @@ func _layout_scroll() -> void:
 	if is_instance_valid(_home_preview):
 		_home_preview.custom_minimum_size.y = clampf(_panel_size.y * 0.56, 280.0, 1130.0)
 	elif _selected_tab == 0 and _catalog.visible and _save:
-		var available := clampi(floori((_panel_size.y - 330.0) / 137.0), 4, 13)
+		var available := clampi(floori((_panel_size.y - 408.0) / 147.0), 3, 12)
 		if available != _page_size:
 			_contract_page = floori(float(_contract_page * _page_size) / available)
 			_page_size = available
@@ -172,6 +177,7 @@ func _draw_tab(tab: int) -> void:
 	_close.show()
 	_close.text = close_label if exit_to_menu else ("Home" if return_to_home else "Back to site")
 	_selected_tab = tab
+	_headline.text = TABS[tab].to_upper()
 	for index in range(_tab_buttons.size()):
 		_tab_buttons[index].theme_type_variation = &"PrimaryButton" if index == tab else &"Button"
 	add_theme_stylebox_override("panel", _catalog_style)
@@ -187,37 +193,65 @@ func _draw_tab(tab: int) -> void:
 	_layout_scroll.call_deferred()
 
 
-func _contracts(profile: Dictionary) -> void:
-	var ordered := Catalog.ORDER.filter(func(index: int) -> bool:
+func _district_sites() -> Array:
+	return Catalog.ORDER.filter(func(index: int) -> bool:
 		return _district.is_empty() or Catalog.SPECS[index].district == _district)
+
+
+func _contracts(profile: Dictionary) -> void:
+	var sites := _district_sites()
+	var earned := 0
+	var ordered: Array[int] = []
+	for index: int in sites:
+		var stars := _save.best(Catalog.SPECS[index].id)
+		earned += stars
+		if not _missing or stars < 3:
+			ordered.append(index)
+	_contract_page = clampi(_contract_page, 0, maxi(0, ceili(float(ordered.size()) / _page_size) - 1))
 	var first := _contract_page * _page_size
 	var last := mini(first + _page_size, ordered.size())
 	var districts := HFlowContainer.new()
-	districts.add_theme_constant_override("h_separation", 9)
+	districts.add_theme_constant_override("h_separation", 10)
+	districts.add_theme_constant_override("v_separation", 10)
 	_list.add_child(districts)
 	for district: String in ["", "Residential", "Commercial", "Industrial"]:
 		_button(districts, "All districts" if district.is_empty() else district,
 			_open_district.bind(district), district == _district)
+	var summary := HBoxContainer.new()
+	summary.add_theme_constant_override("separation", 12)
+	_list.add_child(summary)
+	summary.add_child(_texture(ON, Vector2(46, 46)))
+	var count := _label(summary, "%d / %d stars" % [earned, sites.size() * 3], 30, Color("#f2d08a"))
+	count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_button(summary, "Show all" if _missing else "Missing stars", func() -> void:
+		_missing = not _missing
+		_open_district(_district), _missing)
+	if ordered.is_empty():
+		_label(_list, "All stars earned. Choose another district or show all contracts to replay.", 31, Color("#65c993"))
+		return
 	for row_index in range(first, last):
 		var index: int = ordered[row_index]
 		var spec := Catalog.SPECS[index]
 		var row := _row()
 		var copy := _copy(row)
-		_label(copy, spec.title, 31)
-		_label(copy, "%s   /   %s" % [spec.district, spec.category_name()], 22, Color("#b9c6ce"))
+		_label(copy, "%02d    %s" % [Catalog.ORDER.find(index) + 1, spec.title], 37).theme_type_variation = &"Display"
+		_label(copy, "%s   /   %s" % [spec.district, spec.category_name()], 28, Color("#b9c6ce"))
 		var record: Dictionary = profile.records.get(spec.id, {})
 		if not record.is_empty():
 			var swings := int(record.swings)
 			_label(copy, "Best  %d%% demolition  ·  %d %s" % [int(record.score), swings,
-				"swing" if swings == 1 else "swings"], 21, Color("#efc774"))
+				"swing" if swings == 1 else "swings"], 26, Color("#efc774"))
 		for star in range(3):
-			row.add_child(_texture(ON if star < _save.best(spec.id) else OFF, Vector2(43, 43)))
+			row.add_child(_texture(ON if star < _save.best(spec.id) else OFF, Vector2(53, 53)))
 		var inspect := Button.new()
 		inspect.text = "Briefing"
-		inspect.custom_minimum_size = Vector2(142, 68)
+		inspect.custom_minimum_size = Vector2(168, 86)
 		inspect.add_theme_font_size_override("font_size", 25)
 		row.add_child(inspect)
 		inspect.pressed.connect(show_briefing.bind(index))
+	if ordered.size() <= _page_size:
+		return
 	var pages := HBoxContainer.new()
 	pages.add_theme_constant_override("separation", 12)
 	_list.add_child(pages)
@@ -328,7 +362,8 @@ func _garage(profile: Dictionary) -> void:
 
 
 func _settings() -> void:
-	var options := _copy(_row())
+	var options := VBoxContainer.new()
+	_list.add_child(options)
 	_label(options, "Feedback", 31, Color("#eab83f"))
 	_option(options, "Reduce motion", preferences.reduced, func(value: bool) -> void: preferences.reduced = value)
 	_option(options, "Vibration", preferences.vibration, func(value: bool) -> void: preferences.vibration = value)
@@ -336,10 +371,21 @@ func _settings() -> void:
 	_option(options, "Music", preferences.music, func(value: bool) -> void: preferences.music = value)
 	_option(options, "Sound effects", preferences.sound_effects, func(value: bool) -> void: preferences.sound_effects = value)
 	_option(options, "Camera shake", preferences.camera_shake, func(value: bool) -> void: preferences.camera_shake = value)
-	var controls := _copy(_row())
+	var controls := VBoxContainer.new()
+	_list.add_child(controls)
 	_label(controls, "Controls", 31, Color("#eab83f"))
 	_option(controls, "Left-handed layout", preferences.left_handed,
 		func(value: bool) -> void: preferences.left_handed = value)
+	var sliders := GestureSettings.new()
+	controls.add_child(sliders)
+	if is_instance_valid(pause_controls):
+		var current := pause_controls.values()
+		sliders.set_values(current.x, current.y)
+	sliders.show()
+	sliders.changed.connect(func(control: float, camera: float) -> void:
+		if is_instance_valid(pause_controls):
+			pause_controls.set_values(control, camera))
+	sliders.tree_exiting.connect(sliders.save)
 	if OS.has_feature("mobile"):
 		var display := _row()
 		var title_label := _label(display, "Screen orientation", 25)
@@ -360,8 +406,8 @@ func _option(row: BoxContainer, title: String, enabled: bool, apply: Callable) -
 	toggle.text = title
 	toggle.button_pressed = enabled
 	toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	toggle.add_theme_font_size_override("font_size", 24)
-	toggle.custom_minimum_size.y = 62
+	toggle.add_theme_font_size_override("font_size", 31)
+	toggle.custom_minimum_size.y = 90
 	row.add_child(toggle)
 	toggle.toggled.connect(func(value: bool) -> void:
 		apply.call(value)
@@ -373,7 +419,8 @@ func _option(row: BoxContainer, title: String, enabled: bool, apply: Callable) -
 func _button(parent: Control, title: String, action: Callable, primary := false) -> Button:
 	var button := Button.new()
 	button.text = title
-	button.custom_minimum_size.y = 64
+	button.custom_minimum_size.y = 76
+	button.add_theme_font_size_override("font_size", 29)
 	if primary:
 		button.theme_type_variation = &"PrimaryButton"
 	parent.add_child(button)

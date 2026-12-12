@@ -1,8 +1,22 @@
-[gd_resource type="Theme" load_steps=15 format=3]
+[gd_resource type="Theme" load_steps=19 format=3]
 
 [ext_resource type="FontFile" path="res://assets/fonts/Barlow-Regular.ttf" id="1"]
 [ext_resource type="FontFile" path="res://assets/fonts/Barlow-SemiBold.ttf" id="2"]
 [ext_resource type="FontFile" path="res://assets/fonts/BarlowCondensed-Bold.ttf" id="3"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/switch_on.svg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/ui/switch_off.svg" id="5"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/slider_grip.svg" id="6"]
+
+[sub_resource type="StyleBoxFlat" id="rail"]
+bg_color = Color(0.20392, 0.26275, 0.29412, 1)
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
 
 [sub_resource type="StyleBoxFlat" id="surface"]
 bg_color = Color(0.09412, 0.12941, 0.16078, 1)
@@ -191,3 +205,15 @@ PrimaryButton/colors/font_color = Color(0.09412, 0.12941, 0.16078, 1)
 PrimaryButton/colors/font_hover_color = Color(0.09412, 0.12941, 0.16078, 1)
 PrimaryButton/colors/font_pressed_color = Color(0.09412, 0.12941, 0.16078, 1)
 PrimaryButton/colors/font_focus_color = Color(0.09412, 0.12941, 0.16078, 1)
+CheckButton/icons/checked = ExtResource("4")
+CheckButton/icons/unchecked = ExtResource("5")
+CheckButton/icons/checked_disabled = ExtResource("4")
+CheckButton/icons/unchecked_disabled = ExtResource("5")
+CheckButton/colors/font_pressed_color = Color(0.396, 0.788, 0.576, 1)
+CheckButton/styles/pressed = SubResource("normal")
+CheckButton/styles/hover_pressed = SubResource("hover")
+HSlider/icons/grabber = ExtResource("6")
+HSlider/icons/grabber_highlight = ExtResource("6")
+HSlider/styles/slider = SubResource("rail")
+HSlider/styles/grabber_area = SubResource("fill")
+HSlider/styles/grabber_area_highlight = SubResource("fill")

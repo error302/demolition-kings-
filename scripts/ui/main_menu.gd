@@ -4,6 +4,7 @@ extends Node3D
 # the same offline career save as the contracts and only offers implemented
 # destinations.
 
+const Rules := preload("res://scripts/gameplay/contract_rules.gd")
 const World := preload("res://scripts/ui/menu_world.gd")
 const Save := preload("res://scripts/gameplay/contract_save.gd")
 const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
@@ -24,7 +25,11 @@ var _save := Save.new()
 var _preferences := Preferences.new()
 var _world: Node3D
 var _overlay: Control
-var _panel: PanelContainer
+var _shade := TextureRect.new()
+var _wash := GradientTexture2D.new()
+var _dispatch: Label
+var _xp: Label
+var _track := ProgressBar.new()
 var _stack: VBoxContainer
 var _logo: TextureRect
 var _rank: Label
@@ -51,6 +56,7 @@ func _ready() -> void:
 	add_child(_sounds)
 	_sounds.play_loop("music", "lib_loop_music_menu.wav", &"Music", -16.0)
 	_build_ui()
+	_stack.minimum_size_changed.connect(_fit_stack, CONNECT_DEFERRED)
 	_refresh()
 	_layout()
 	var viewport := get_viewport()
@@ -67,48 +73,64 @@ func _build_ui() -> void:
 	layer.add_child(_overlay)
 	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_overlay.modulate.a = 1.0
-	_panel = PanelContainer.new()
-	_overlay.add_child(_panel)
+	_wash.gradient = Gradient.new()
+	_wash.gradient.offsets = PackedFloat32Array([0.0, 0.58, 0.76, 1.0])
+	_wash.gradient.colors = PackedColorArray([Color("#0b131b"), Color("#0c171ffb"), Color("#10202be0"), Color("#10202b00")])
+	_shade.texture = _wash
+	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_overlay.add_child(_shade)
 	_stack = VBoxContainer.new()
-	_stack.add_theme_constant_override("separation", 12)
-	_panel.add_child(_stack)
-	var logo_plate := PanelContainer.new()
-	logo_plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_stack.add_theme_constant_override("separation", 18)
+	_overlay.add_child(_stack)
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 28)
+	_stack.add_child(header)
+	var plate := PanelContainer.new()
 	var enamel := StyleBoxFlat.new()
-	enamel.bg_color = Color("#fdfdfd")
-	enamel.border_color = Color("#a58a59")
-	enamel.set_border_width_all(2)
-	enamel.set_corner_radius_all(8)
-	enamel.set_content_margin_all(8.0)
-	logo_plate.add_theme_stylebox_override("panel", enamel)
-	_stack.add_child(logo_plate)
+	enamel.bg_color = Color.WHITE
+	enamel.border_color = Color("#eab83f")
+	enamel.set_border_width_all(3)
+	enamel.set_corner_radius_all(14)
+	enamel.set_content_margin_all(10)
+	plate.add_theme_stylebox_override("panel", enamel)
+	header.add_child(plate)
 	_logo = TextureRect.new()
 	_logo.texture = BRAND
+	_logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_logo.custom_minimum_size = Vector2(118, 118)
-	logo_plate.add_child(_logo)
-	var studio := _label("ERROR302 STUDIOS", 19, Color("#bac8ce"))
-	studio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	studio.add_theme_constant_override("outline_size", 0)
-	var record := HBoxContainer.new()
-	record.add_theme_constant_override("separation", 8)
-	_stack.add_child(record)
-	_rank = _profile_label(record, HORIZONTAL_ALIGNMENT_LEFT)
-	_wallet = _profile_label(record, HORIZONTAL_ALIGNMENT_RIGHT)
-	_stack.add_child(HSeparator.new())
-	_next_title = _label("", 27, Color("#eab83f"))
-	_next_title.theme_type_variation = &"Title"
-	_next_title.add_theme_font_size_override("font_size", 34)
-	_next_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_next_title.clip_text = true
-	_next_detail = _label("", 20, Color("#b9c6ce"))
-	_next_detail.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_next_detail.clip_text = true
+	_logo.custom_minimum_size = Vector2(152, 152)
+	plate.add_child(_logo)
+	var identity := VBoxContainer.new()
+	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity.alignment = BoxContainer.ALIGNMENT_CENTER
+	identity.add_theme_constant_override("separation", 9)
+	header.add_child(identity)
+	_rank = _profile_label(identity, HORIZONTAL_ALIGNMENT_LEFT)
+	_rank.theme_type_variation = &"Display"
+	_rank.add_theme_font_size_override("font_size", 44)
+	_track.show_percentage = false
+	_track.custom_minimum_size.y = 10
+	identity.add_child(_track)
+	var totals := HBoxContainer.new()
+	identity.add_child(totals)
+	_xp = _profile_label(totals, HORIZONTAL_ALIGNMENT_LEFT)
+	_wallet = _profile_label(totals, HORIZONTAL_ALIGNMENT_RIGHT)
+	_wallet.add_theme_color_override("font_color", Color("#eab83f"))
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 12
+	_stack.add_child(gap)
+	_dispatch = _label("", 29, Color("#eab83f"))
+	_dispatch.theme_type_variation = &"Title"
+	_next_title = _label("", 68, Color("#f2efe6"))
+	_next_title.theme_type_variation = &"Display"
+	_next_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_next_detail = _label("", 31, Color("#cad8df"))
+	_next_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_primary = _action(_stack, "Continue career", _open.bind("briefing"), true)
 	var destinations := GridContainer.new()
 	destinations.columns = 2
-	destinations.add_theme_constant_override("h_separation", 9)
+	destinations.add_theme_constant_override("h_separation", 16)
 	destinations.add_theme_constant_override("v_separation", 9)
 	_stack.add_child(destinations)
 	_action(destinations, "Contracts", _open.bind("contracts"))
@@ -135,7 +157,7 @@ func _label(title: String, size: int, tint: Color) -> Label:
 func _profile_label(parent: Control, alignment: HorizontalAlignment) -> Label:
 	var label := Label.new()
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	label.add_theme_font_size_override("font_size", 21)
+	label.add_theme_font_size_override("font_size", 27)
 	label.add_theme_color_override("font_color", Color("#f2efe6"))
 	label.horizontal_alignment = alignment
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -147,8 +169,8 @@ func _action(parent: Control, title: String, action: Callable, primary := false)
 	var button := Button.new()
 	button.text = title
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.custom_minimum_size.y = 76 if primary else 68
-	button.add_theme_font_size_override("font_size", 31 if primary else 24)
+	button.custom_minimum_size.y = 110 if primary else 94
+	button.add_theme_font_size_override("font_size", 42 if primary else 32)
 	if primary:
 		button.theme_type_variation = &"PrimaryButton"
 	parent.add_child(button)
@@ -164,21 +186,27 @@ func _refresh() -> void:
 	var profile := _save.career()
 	_rank.text = Progress.rank(int(profile.xp))
 	_wallet.text = "%s coins" % _thousands(_save.coins())
-	var cleared := int(profile.clears) > 0
-	_primary.text = "Continue career" if cleared else "Start career"
+	var xp := int(profile.xp)
+	_xp.text = "%s XP" % _thousands(xp)
+	_track.max_value = Progress.RANK_XP.back()
+	for threshold: int in Progress.RANK_XP:
+		if threshold > xp:
+			_track.max_value = threshold
+			break
+		_track.min_value = threshold if threshold < Progress.RANK_XP.back() else 0
+	_track.value = xp
 	var next := _save.next_uncleared_site()
-	if not cleared:
-		_next_title.text = "Your first contract"
-		_next_detail.text = "Learn the crane on the practice wall."
-	elif next >= 0:
+	_primary.text = "Start career" if int(profile.clears) == 0 else "Continue career"
+	if next >= 0:
 		var spec := Catalog.SPECS[next]
+		_dispatch.text = "CONTRACT %02d   /   %s" % [Catalog.ORDER.find(next) + 1, spec.district.to_upper()]
 		_next_title.text = spec.title
-		_next_detail.text = "%s district  ·  %s  ·  potential %d–%d coins" % [
-			spec.district, spec.category_name(), 100 + 20, 180 + 40]
+		_next_detail.text = "%s   ·   %d–%d coins" % [spec.category_name(), Rules.reward(1, 0), Rules.reward(3, 0)]
 	else:
+		_dispatch.text = "CAREER   /   ALL DISTRICTS"
 		_next_title.text = "Campaign complete"
-		_next_detail.text = "%d cleared  ·  %d perfect  ·  replay any job" % [
-			int(profile.clears), int(profile.perfect_sites)]
+		_next_detail.text = "%d cleared   ·   %d perfect" % [Catalog.ORDER.size(), int(profile.perfect_sites)]
+		_primary.text = "Replay contracts"
 	if not _save.error.is_empty():
 		_next_title.text = "Career unavailable"
 		_next_detail.text = _save.error
@@ -216,48 +244,33 @@ func _layout() -> void:
 		var end := (Vector2(safe.end) * scale).clamp(Vector2.ZERO, size)
 		if end.x - start.x > size.x * 0.6 and end.y - start.y > size.y * 0.6:
 			_safe = Rect2(start, end - start)
-	var margin := 22.0
 	_world.compose(_portrait)
+	var width := minf(_safe.size.x - 96.0, 940.0 if portrait else 720.0)
+	_stack.size.x = width
+	_stack.add_theme_constant_override("separation", 24 if portrait else 16)
+	_wash.fill_from = Vector2(0, 1) if portrait else Vector2.ZERO
+	_wash.fill_to = Vector2.ZERO if portrait else Vector2.RIGHT
+	_fit_stack.call_deferred()
+
+
+func _fit_stack() -> void:
+	var height := _stack.get_combined_minimum_size().y
+	_stack.size.y = height
 	if _portrait:
-		_logo.custom_minimum_size = Vector2(126, 126)
-		var width := minf(_safe.size.x - margin * 2.0, 930.0)
-		var height := minf(_stack.get_combined_minimum_size().y + 44.0, _safe.size.y * 0.62)
-		_panel.position = Vector2(_safe.position.x + (_safe.size.x - width) * 0.5,
-			_safe.end.y - height - margin)
-		_panel.size = Vector2(width, height)
-		_panel.add_theme_stylebox_override("panel", _panel_style(true))
+		_stack.position = Vector2(_safe.get_center().x - _stack.size.x * 0.5, _safe.end.y - height - 58)
+		_shade.position = Vector2(0, _stack.position.y - 360)
+		_shade.size = Vector2(_last_size.x, _last_size.y - _shade.position.y)
 	else:
-		_logo.custom_minimum_size = Vector2(152, 152)
-		var width := minf(540.0, _safe.size.x - margin * 2.0)
-		var height := minf(_stack.get_combined_minimum_size().y + 48.0, _safe.size.y - margin * 2.0)
-		_panel.position = Vector2(_safe.position.x + margin,
-			_safe.position.y + (_safe.size.y - height) * 0.5)
-		_panel.size = Vector2(width, height)
-		_panel.add_theme_stylebox_override("panel", _panel_style(false))
-
-
-func _panel_style(portrait: bool) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#101a23ea")
-	style.border_color = Color("#eab83f")
-	style.border_width_top = 4
-	style.border_width_right = 0 if portrait else 1
-	style.border_width_bottom = 0 if portrait else 1
-	style.corner_radius_top_left = 16
-	style.corner_radius_top_right = 16
-	style.corner_radius_bottom_left = 0 if portrait else 16
-	style.content_margin_left = 30
-	style.content_margin_right = 30
-	style.content_margin_top = 22
-	style.content_margin_bottom = 22
-	style.shadow_color = Color(0, 0, 0, 0.42)
-	style.shadow_size = 18
-	return style
+		_stack.position = Vector2(_safe.position.x + 70, _safe.get_center().y - height * 0.5)
+		_shade.position = Vector2.ZERO
+		_shade.size = Vector2(_stack.position.x + _stack.size.x + 330, _last_size.y)
 
 
 func _open(destination: String) -> void:
 	if _busy:
 		return
+	if destination == "briefing" and _save.next_uncleared_site() < 0:
+		destination = "contracts"
 	_busy = true
 	_preferences.save_settings()
 	_fade.mouse_filter = Control.MOUSE_FILTER_STOP

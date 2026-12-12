@@ -1,6 +1,6 @@
 # Demolition King current status
 
-Updated 2026-12-12 against Godot 4.7.2. The current review build is 0.17.7.
+Updated 2026-12-12 against Godot 4.7.2. The current review build is 0.17.8.
 
 | ID | State | Evidence / gate |
 |---|---|---|
@@ -119,3 +119,9 @@ The owner’s overhaul is part of the master plan. The pendulum now selects the 
 The left-handed option mirrors joystick, swipe and hoist zones and keeps the existing camera gesture ownership. Impact feedback uses native pooled dust, chips, splinters, shards and sparks, with a distinct burst and rubble sound for major cascades. Music, sound effects, camera shake and vibration have separate settings. Older settings retain their master audio and orientation values.
 
 The next physical-device gate is the revised campaign finale, both handedness settings and sustained collapse profiling on the S22. The broader machine, environment and device matrix milestones remain open.
+
+## 0.17.8 career UI and live objectives
+
+The main menu shows the next authored contract, its actual first-clear range, rank progress and the full crane. Completed careers open replay selection. Contracts now shows district star totals and a Missing stars filter. Settings and pause share sensitivity values. The active HUD tracks swings against par, time limits, chain targets and timed mastery where applicable.
+
+All 14 standard Godot fixtures and the audio loop check passed locally, including 30 three-star routes, 66 briefing layouts and 42 menu checks. Signed ARM64 debug build 26 is ready. No device was listed on the S22 ADB server. M4 and M6 remain open pending physical testing. See docs/TESTING.md for caveats.

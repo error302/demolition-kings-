@@ -903,3 +903,7 @@ Record source and scene changes, test commands and raw results, dependency verdi
 - 0.17.1 adds an order-lock mechanic to Final Shift so the contract is not a second copy of the two-support pattern. The two-swing route and its three-star result stay intact.
 
 - 0.17.2 measured the King's Contract approach against careless routes. The lane stays a guarantee line outside the fall path, and the briefing now states that instead of implying a second task.
+
+### 18.1 Career navigation and mastery feedback
+
+Show the next job in authored order with the first-clear range calculated by the same rules as settlement. After all contracts are cleared, offer replay selection. District totals count each contract’s best stars once. Missing stars includes unplayed and partially mastered jobs. Keep swing par visually separate from hard limits, show chain or timed mastery progress where applicable and retain the actual settlement rules. Settings and pause share gesture sensitivities. Verify short tablet screens alongside phone orientations.

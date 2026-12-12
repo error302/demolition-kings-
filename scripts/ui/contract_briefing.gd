@@ -45,6 +45,7 @@ func present(spec: Spec, earned: String, replay: bool) -> void:
 	top.add_child(copy)
 	_district_label = _text(copy, spec.district + "  /  " + spec.category_name(), 25, GOLD)
 	_title_label = _text(copy, spec.title, 53)
+	_title_label.theme_type_variation = &"Display"
 	var go_back := Button.new()
 	_back_button = go_back
 	go_back.text = "Contracts"
@@ -101,9 +102,8 @@ func layout(safe: Rect2, portrait: bool) -> void:
 	_details.size.x = _details_width
 	_details.position.x = safe.position.x if portrait else safe.end.x - _details_width
 	_details_bottom = safe.end.y
-	if _tier != 0:
-		_tier = 0
-		_apply_tier()
+	_tier = 3 if safe.size.y <= 400.0 else 0
+	_apply_tier()
 	_position_details.call_deferred()
 	_top_gradient.position = Vector2.ZERO
 	_top_gradient.size = Vector2(size.x, safe.position.y + 350.0)
@@ -138,18 +138,18 @@ func _position_details() -> void:
 
 
 func _apply_tier() -> void:
-	var district_size: int = [25, 21, 18, 16, 14][_tier]
-	var title_size: int = [53, 44, 36, 30, 26][_tier]
-	var machine_size: int = [24, 20, 18, 15, 13][_tier]
+	var district_size: int = [30, 21, 18, 16, 14][_tier]
+	var title_size: int = [66, 44, 36, 30, 26][_tier]
+	var machine_size: int = [29, 20, 18, 15, 13][_tier]
 	var back_size: Vector2 = [Vector2(192, 69), Vector2(160, 58), Vector2(138, 50), Vector2(112, 42), Vector2(96, 36)][_tier]
-	var back_font: int = [27, 23, 20, 17, 15][_tier]
-	var objective_size: int = [27, 23, 20, 17, 15][_tier]
-	var star_size: float = [36.0, 30.0, 26.0, 22.0, 19.0][_tier]
+	var back_font: int = [32, 23, 20, 17, 15][_tier]
+	var objective_size: int = [32, 23, 20, 17, 15][_tier]
+	var star_size: float = [44.0, 30.0, 26.0, 22.0, 19.0][_tier]
 	var separation: int = [13, 9, 6, 4, 3][_tier]
-	var tutorial_size: int = [23, 20, 18, 15, 13][_tier]
-	var earned_size: int = [26, 22, 20, 17, 15][_tier]
-	var start_height: float = [82.0, 68.0, 58.0, 48.0, 42.0][_tier]
-	var start_font: int = [30, 26, 23, 19, 17][_tier]
+	var tutorial_size: int = [29, 20, 18, 15, 13][_tier]
+	var earned_size: int = [31, 22, 20, 17, 15][_tier]
+	var start_height: float = [98.0, 68.0, 58.0, 48.0, 42.0][_tier]
+	var start_font: int = [36, 26, 23, 19, 17][_tier]
 	_district_label.add_theme_font_size_override("font_size", district_size)
 	_title_label.add_theme_font_size_override("font_size", title_size)
 	_machine_label.add_theme_font_size_override("font_size", machine_size)

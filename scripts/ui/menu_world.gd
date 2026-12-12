@@ -45,7 +45,7 @@ func _build_environment() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -34, 0)
 	sun.light_color = Color("#fff0d8")
-	sun.light_energy = 1.12
+	sun.light_energy = 0.86
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 28.0
 	sun.shadow_bias = 0.04
@@ -77,9 +77,9 @@ func _build_site() -> void:
 	var wall := Node3D.new()
 	add_child(wall)
 	Graybox.box(wall, Vector3(-1.72, 0.92, -1.32), Vector3(1.10, 1.84, 0.52), Color("#c7a784"))
-	Graybox.box(wall, Vector3(-0.60, 1.34, -1.32), Vector3(1.10, 0.96, 0.52), Color("#d7bf9d"))
+	Graybox.box(wall, Vector3(-0.60, 0.48, -1.32), Vector3(1.10, 0.96, 0.52), Color("#d7bf9d"))
 	Graybox.box(wall, Vector3(0.52, 0.70, -1.32), Vector3(1.10, 1.40, 0.52), Color("#bf9c79"))
-	Graybox.box(wall, Vector3(1.64, 1.52, -1.32), Vector3(1.10, 0.62, 0.52), Color("#cfb08d"))
+	Graybox.box(wall, Vector3(1.64, 0.31, -1.32), Vector3(1.10, 0.62, 0.52), Color("#cfb08d"))
 	# Broken pieces and a settled rubble pile read as the aftermath.
 	Graybox.box(wall, Vector3(0.20, 0.16, -0.66), Vector3(0.62, 0.30, 0.52), Color("#a58b6e"))
 	Graybox.box(wall, Vector3(-0.52, 0.13, -0.44), Vector3(0.46, 0.24, 0.40), Color("#96795d"))
@@ -171,8 +171,9 @@ func _process(delta: float) -> void:
 
 func _swing(time: float) -> void:
 	var angle := 0.26 + 0.20 * sin(time * 0.62)
-	var pivot := Crane.BASE + Crane.BOOM_TIP
-	var direction := Vector3(sin(angle), -cos(angle), 0.12 * sin(angle))
+	_turret.rotation.y = -0.14 * sin(time * 0.19 + 0.6)
+	var pivot := _turret.transform * Crane.BOOM_TIP
+	var direction := Vector3(sin(angle), -cos(angle), 0.12 * sin(angle)).normalized()
 	var endpoint := pivot + direction * _length
 	_ball.position = endpoint
 	_ball.quaternion = Quaternion(Vector3.UP, -direction)
@@ -180,13 +181,12 @@ func _swing(time: float) -> void:
 	_cable_mesh.height = maxf(span.length() - 0.42, 0.2)
 	_cable.position = pivot + direction * (_cable_mesh.height * 0.5)
 	_cable.quaternion = _ball.quaternion
-	_turret.rotation.y = -0.14 * sin(time * 0.19 + 0.6)
 
 
 func _frame_camera(time: float) -> void:
 	var focus := Vector3(0.40, 1.60, 0.15)
 	var angle := 0.42 + 0.075 * sin(time * 0.11)
-	var distance := 9.2
+	var distance := 10.6
 	var height := 3.60 + 0.28 * sin(time * 0.17)
 	_camera.position = focus + Vector3(sin(angle) * distance, height, cos(angle) * distance)
 	_camera.look_at(focus + Vector3(0, 0.15, 0), Vector3.UP)
@@ -194,5 +194,9 @@ func _frame_camera(time: float) -> void:
 
 func compose(portrait: bool) -> void:
 	_camera.keep_aspect = Camera3D.KEEP_WIDTH if portrait else Camera3D.KEEP_HEIGHT
-	_camera.v_offset = -2.0 if portrait else 0.0
-	_camera.h_offset = 0.0 if portrait else -1.55
+	var viewport := get_viewport().get_visible_rect().size
+	var aspect := viewport.x / maxf(1.0, viewport.y)
+	var compact := clampf((aspect - 0.51) / 0.24, 0.0, 1.0) if portrait else 0.0
+	_camera.fov = 42.0 + compact * 22.0
+	_camera.v_offset = -2.65 - compact * 1.8 if portrait else -0.12
+	_camera.h_offset = -1.42 if portrait else -clampf(aspect * 2.15, 2.6, 4.15)

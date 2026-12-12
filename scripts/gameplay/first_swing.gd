@@ -8,6 +8,7 @@ const ImpactEffects := preload("res://scripts/gameplay/impact_effects.gd")
 const SoundLibrary := preload("res://scripts/gameplay/sound_library.gd")
 const CollapseMetrics := preload("res://scripts/gameplay/collapse_metrics.gd")
 const ContractAttempt := preload("res://scripts/gameplay/contract_attempt.gd")
+const Spec := preload("res://scripts/gameplay/contract_spec.gd")
 const ContractRules := preload("res://scripts/gameplay/contract_rules.gd")
 const ContractSave := preload("res://scripts/gameplay/contract_save.gd")
 const ContractResult := preload("res://scripts/ui/contract_result.gd")
@@ -142,7 +143,8 @@ func _ready() -> void:
 	_header.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_header.add_theme_constant_override("separation", 7)
 	_objectives.add_child(_header)
-	_readout = _label(_header, "", 34)
+	_readout = _label(_header, "", 40)
+	_readout.theme_type_variation = &"Display"
 	_readout.add_theme_color_override("font_color", Color("#f2efe6"))
 	_readout.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_progress_bar = ProgressBar.new()
@@ -153,7 +155,7 @@ func _ready() -> void:
 	var instruction: String = spec.tutorial
 	if not _mobile:
 		instruction += "\nSpace swing   IJKL drive   A/D aim   Q/E height"
-	_hint = _label(_header, instruction, 23)
+	_hint = _label(_header, instruction, 27)
 	_hint.add_theme_color_override("font_color", Color("#d8dbd5"))
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_wallet = _label(_header, "", 25)
@@ -166,7 +168,8 @@ func _ready() -> void:
 	_pause.add_theme_font_size_override("font_size", 29)
 	overlay.add_child(_pause)
 	_pause.pressed.connect(func() -> void: _set_paused(not get_tree().paused))
-	_limits = _label(overlay, "", 26)
+	_limits = _label(overlay, "", 31)
+	_limits.theme_type_variation = &"Display"
 	_limits.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_limits.add_theme_color_override("font_color", Color("#f2efe6"))
 	_limits.add_theme_color_override("font_outline_color", Color("#182129"))
@@ -242,6 +245,7 @@ func _ready() -> void:
 	_backdrop.hide()
 	_board = CareerBoard.new()
 	_board.preferences = _result.preferences
+	_board.pause_controls = _settings
 	_board.return_to_home = brief_on_open
 	overlay.add_child(_board)
 	_board.closed.connect(_close_board)
@@ -432,7 +436,7 @@ func _layout_hud() -> void:
 	_fit_objectives()
 	_place(_pause, Vector2(end.x - 116, start.y), Vector2(116, 73))
 	_place(_career_button, Vector2(end.x - 278, start.y), Vector2(146, 73))
-	_place(_limits, Vector2(end.x - 313, start.y + 83), Vector2(313, 68))
+	_place(_limits, Vector2(end.x - 313, start.y + 83), Vector2(313, 120))
 	var coach_width := minf(920.0, end.x - start.x - (0.0 if portrait else 500.0))
 	_coach.text = "Swipe on the left to swing  ·  Drag the right to orbit  ·  Pinch to zoom" if left_handed \
 		else "Swipe on the right to swing  ·  Drag the left to orbit  ·  Pinch to zoom"
@@ -870,11 +874,18 @@ func _update_readout(_detached: int) -> void:
 		_progress_motion.tween_property(_progress_bar, "value", float(percent), 0.24).set_trans(Tween.TRANS_CUBIC)
 	var objective := "Waiting for debris to settle…" if _attempt.state == ContractAttempt.State.RESOLVING \
 		else "%d%% / %d%% required" % [percent, Catalog.SPECS[site].target_percent]
-	_limits.text = ""
+	var counters := PackedStringArray()
 	if spec.swing_limit > 0:
-		_limits.text = "%s left" % _swing_count(maxi(0, spec.swing_limit - _attempt.swings))
-	elif spec.time_limit > 0.0:
-		_limits.text = "%ds left" % ceili(maxf(0.0, spec.time_limit - _attempt.elapsed))
+		counters.append("%s left" % _swing_count(maxi(0, spec.swing_limit - _attempt.swings)))
+	if spec.time_limit > 0.0:
+		counters.append("%ds left" % ceili(maxf(0.0, spec.time_limit - _attempt.elapsed)))
+	counters.append("Swings %d   /   Par %d" % [_attempt.swings, spec.par])
+	if spec.mastery == Spec.Mastery.CHAIN:
+		counters.append("Best chain %d / %d" % [wall.peak_cascade, spec.chain_goal])
+	elif spec.mastery == Spec.Mastery.TIME:
+		var remaining := ceili(maxf(0.0, spec.mastery_seconds - _attempt.elapsed))
+		counters.append("Mastery %ds" % remaining if remaining > 0 else "Mastery expired")
+	_limits.text = "\n".join(counters)
 	if spec.clearance_zone.has_area() and wall.detached_weight == wall.total_weight and not wall.clearance_ready:
 		objective = "Keep the marked approach clear of rubble"
 	if not spec.salvage_piece.is_empty() and not wall.recovered:
