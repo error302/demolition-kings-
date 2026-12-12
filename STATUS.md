@@ -1,6 +1,6 @@
 # Demolition King current status
 
-Updated 2026-12-12 against Godot 4.7.2. The current review build is 0.17.8.
+Updated 2026-12-12 against Godot 4.7.2. The current review build is 0.17.9.
 
 | ID | State | Evidence / gate |
 |---|---|---|
@@ -10,7 +10,7 @@ Updated 2026-12-12 against Godot 4.7.2. The current review build is 0.17.8.
 | M3 | PASS | The offline APK passed swipe-to-result, replay, next contract, abort, cold relaunch and ten consecutive retries on the S22. One first clear earned 220 coins, a distinct replay earned 64, and duplicate taps and restarts left the saved 284-coin balance unchanged. |
 | M4 | IN PROGRESS | Direct swipes, two-finger camera ownership, animated tracks, event-driven audio, the landscape-first HUD and cinematic awards are integrated. The S22 Industrial routes passed in Portrait. The wider device matrix and hands-on audio mix review remain open. |
 | M5 | NOT STARTED | Excavator and bulldozer. |
-| M6 | PARTIAL | XP, five medal tiers, contract bests and selectable earned equipment work across all 30 sites. The desktop campaign earns three stars on every contract from a fresh offline career. Final Shift and King's Contract still need a physical-device playtest. |
+| M6 | PARTIAL | XP, five medal tiers, contract bests and selectable earned equipment work across all 30 sites. The desktop campaign earns three stars on every contract from a fresh offline career. Both finales passed on S22 in Portrait and Landscape. Fleet progression remains open. |
 | M7 | NOT STARTED | Optimization, accessibility and device matrix. |
 | M8 | NOT STARTED | Optional rewarded ads and consent. |
 | M9 | NOT STARTED | Release AAB, store assets and testing tracks. |
@@ -125,3 +125,7 @@ The next physical-device gate is the revised campaign finale, both handedness se
 The main menu shows the next authored contract, its actual first-clear range, rank progress and the full crane. Completed careers open replay selection. Contracts now shows district star totals and a Missing stars filter. Settings and pause share sensitivity values. The active HUD tracks swings against par, time limits, chain targets and timed mastery where applicable.
 
 All 14 standard Godot fixtures and the audio loop check passed locally, including 30 three-star routes, 66 briefing layouts and 42 menu checks. Signed ARM64 debug build 26 is ready. No device was listed on the S22 ADB server. M4 and M6 remain open pending physical testing. See docs/TESTING.md for caveats.
+
+## 0.17.9 S22 destruction pass
+
+Installed code 27 in place after 0.17.8. The 0.15.0 career survived both updates. Verified 90/90 saved stars, cold launch, Stack Yard and two-swing three-star clears on both finales in Portrait and Landscape. Restored Portrait. Peak frame times remain above target. Finish the fleet before the broad visual pass.

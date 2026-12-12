@@ -7,6 +7,7 @@ signal impact_feedback(point: Vector3, intensity: float, direct: bool)
 signal brace_blocked(id: StringName)
 signal brace_released(id: StringName)
 
+const Fracture := preload("res://scripts/destruction/fracture_mesh.gd")
 const DebrisPiece := preload("res://scripts/destruction/debris_piece.gd")
 const Graybox := preload("res://scripts/gameplay/graybox.gd")
 const StructureGraph := preload("res://scripts/destruction/structure_graph.gd")
@@ -58,6 +59,7 @@ var _landing_cooldown := 0.0
 var _landing_strength := 0.0
 var _landing_point := Vector3.ZERO
 var _landing_surface := &"stone"
+var _fallen_meshes: Dictionary[Vector3, ArrayMesh] = {}
 var _damage: Dictionary[StringName, float] = {}
 var _braces: Dictionary[StringName, Node3D] = {}
 
@@ -187,6 +189,7 @@ func add_panel(id: StringName, at: Vector3, size: Vector3, tint: Color,
 	if not _materials.has(tint):
 		var material := StandardMaterial3D.new()
 		material.albedo_color = tint
+		material.vertex_color_use_as_albedo = true
 		_materials[tint] = material
 	visual.material_override = _materials[tint]
 	block.add_child(visual)
@@ -230,6 +233,7 @@ func _physics_process(delta: float) -> void:
 		var block := _pieces[id]
 		if block.collision_layer != Graybox.TARGET:
 			continue
+		_scar(block, strike.point, strike.direction, 1.0)
 		last_intensity = strike.intensity
 		_detach(block, strike.impulse, strike.offset, true)
 		_structure_dirty = true
@@ -329,10 +333,7 @@ func receive_contact(target: Object, velocity: Vector3, normal: Vector3, point: 
 	var accumulated := float(_damage.get(block.name, 0.0)) + energy
 	if accumulated < 0.5 * threshold * threshold:
 		_damage[block.name] = accumulated
-		var surface := block.get_child(1) as MeshInstance3D
-		var cracked := surface.material_override.duplicate() as StandardMaterial3D
-		cracked.albedo_color = cracked.albedo_color.darkened(0.19)
-		surface.material_override = cracked
+		_scar(block, point, normal, sqrt(accumulated * 2.0) / threshold)
 		impact_feedback.emit(point, energy, true)
 		material_impact.emit(point, energy, true, block.surface, normal)
 		return
@@ -345,7 +346,26 @@ func receive_contact(target: Object, velocity: Vector3, normal: Vector3, point: 
 	_strikes[block.name] = strike
 
 
+func _scar(block: DebrisPiece, point: Vector3, direction: Vector3, amount: float) -> void:
+	var visual := block.get_child(1) as MeshInstance3D
+	var size := visual.get_aabb().size
+	var local_normal := block.global_basis.inverse() * direction
+	# Strip front trim so it cannot float across a recessed impact.
+	var trim := block.get_node_or_null(^"FacadeSkin") as Node3D
+	if trim and local_normal.z > 0.0 and local_normal.abs().max_axis_index() == Vector3.AXIS_Z:
+		trim.hide()
+	visual.mesh = Fracture.new().build(size, block.to_local(point), local_normal, block.surface, amount)
+
+
 func _detach(block: RigidBody3D, impulse: Vector3, offset: Vector3, direct_hit: bool) -> void:
+	if not direct_hit and block.surface in [&"stone", &"brick"] and not _damage.has(block.name):
+		# Share a chipped underside among equal-size modules in a cascade.
+		var visual := block.get_child(1) as MeshInstance3D
+		var size := visual.get_aabb().size
+		if not _fallen_meshes.has(size):
+			_fallen_meshes[size] = Fracture.new().build(size, size * Vector3(0.26, -0.5, 0.21),
+				Vector3.DOWN, block.surface, 0.85)
+		visual.mesh = _fallen_meshes[size]
 	block.collision_layer = Graybox.DEBRIS
 	block.collision_mask = Graybox.SITE | Graybox.DEBRIS | Graybox.TARGET | Graybox.TOOL
 	block.max_contacts_reported = 2

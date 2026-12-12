@@ -403,3 +403,19 @@ Ran `./tests/run_standard_tests.ps1 -Jobs 3` with the Godot 4.7.2 console path a
 Desktop OpenGL captures in local `build/ui-review/` include 960×480 and 420×860 home, catalog, settings, briefing, King's Contract and Stack Yard. The before directory has the original four UI screens. Also reviewed 540×720 tablet framing. A separate isolated save with 30 perfect jobs and one replay showed 30 unique clears, direct replay navigation and a completed Commercial filter at 33/33. Reopening Settings restored 140% swipe and 70% camera. Godot still reported ObjectDB exit warnings in some test processes. A verbose menu run listed 12 RefCounted objects at exit. Device memory and touch behavior remain unverified.
 
 Android Debug export signed and verified. Version 0.17.8 code 26, ARM64, VIBRATE only, same certificate as 0.17.7. APK SHA-256 `9658A897F075FA2D500182B8EBE553EB4AFC88F6DFA531A424FFD169B380B162`. No device listed by `adb -P 5039 devices -l`.
+
+## 0.17.9 S22 tests · 2026-12-12
+
+APK SHA-256 B975E11B86750ED1E53BE74C5FB8C43B83478A595DE4A9B0327F691D2F6240B7. SM-S901U, code 27 confirmed via ADB. Three-star runs using Android touch input and the project S22Touch driver. Values in ms come from M2_METRICS and include only its strike windows.
+
+| Site | Orientation | Pieces | Swings | p95 | Worst | Peak active |
+| --- | --- | --- | --- | --- | --- | --- |
+| Final Shift | Portrait | 18/18 | 2 | 19.27 | 31.72 | 17 |
+| King's Contract | Portrait | 15/15 | 2 | 18.21 | 26.96 | 14 |
+| Final Shift | Landscape | 18/18 | 2 | 20.61 | 37.50 | 17 |
+| King's Contract | Landscape | 15/15 | 2 | 19.15 | 31.01 | 14 |
+| Stack Yard | Landscape | 37/37 | 1 | 20.93 | 31.55 | 24 |
+
+Earlier King runs included an interrupted one-star clear and a two-star clear with full demolition while waiting for lane settlement. Neither counts as a mastery pass. Replay improved the stored rating and the cold launch retained 30 perfect jobs and 7,820 coins. After the three landscape replays the latest receipt was revision 154 with 8,012 coins and 6,375 XP. Portrait restored in-game. No Android system setting change. Neither sustained 60 FPS nor the subjective audio/haptics review is signed off.
+
+Local captures and logs live in build/fracture, including before.png and after.png for the Final Shift briefing, portrait-forge.png, king-retry.png, wide-forge.png, wide-king.png and stack-live.png. The desktop standard suite passed all 14 fixtures, 30/30 three-star routes and the audio check. M2 now asserts 85 checks. Final lighting and facade cleanup received an additional rendered desktop check. The short capture helper reported resource warnings at exit.

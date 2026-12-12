@@ -21,6 +21,7 @@ const GESTURE_CUE := preload("res://assets/audio/crane_gesture.wav")
 const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
 const Materials := preload("res://scripts/gameplay/site_materials.gd")
 const SKY := preload("res://assets/environment/daylight_sky.tres")
+const BAY := preload("res://assets/models/environment/reclamation.glb")
 const STREET := preload("res://assets/models/environment/worksite_street.glb")
 const MENU := "res://scenes/ui/main_menu.tscn"
 # Vibrant benchmark dressing for the first contract. Visual only, and only
@@ -28,12 +29,12 @@ const MENU := "res://scenes/ui/main_menu.tscn"
 # are plain meshes with no colliders, so physics and scoring cannot change.
 const BENCHMARK_TINTS := {
 	"ground": Color("#f3cf95"),
-	"grass": Color("#70c94b"),
+	"grass": Color("#55814a"),
 	"sand": Color("#f3cf95"),
 	"hedge": Color("#58b368"),
 	"flower": Color("#ff852b"),
 	"flower2": Color("#ffd700"),
-	"path": Color("#fff5df"),
+	"path": Color("#b69c7d"),
 }
 
 @export var site := 0
@@ -107,8 +108,10 @@ func _ready() -> void:
 	wall.process_mode = Node.PROCESS_MODE_PAUSABLE
 	var spec := Catalog.SPECS[site]
 	$Environment.environment.background_mode = Environment.BG_SKY
+	$Sun.light_energy = 0.83
 	$Environment.environment.sky = SKY
 	$Site.add_child(STREET.instantiate())
+	$Site.add_child(BAY.instantiate())
 	if spec.scenery:
 		$Site.add_child(spec.scenery.instantiate())
 	$Camera.position += spec.camera_offset
@@ -125,7 +128,7 @@ func _ready() -> void:
 	if ground:
 		ground.material_override = Materials.ground(spec.ground)
 	if site == 0:
-		_apply_benchmark_look(spec.ground)
+		_apply_benchmark_look()
 	for side: float in [-1.0, 1.0]:
 		_site_box(Vector3(side * 5.9, 0.17, 0), Vector3(0.2, 0.34, 14), Color.TRANSPARENT)
 		_site_box(Vector3(0, 0.17, side * 6.9), Vector3(12, 0.34, 0.2), Color.TRANSPARENT)
@@ -297,7 +300,7 @@ func _ready() -> void:
 		_begin_attempt()
 
 
-func _apply_benchmark_look(ground_tint: Color) -> void:
+func _apply_benchmark_look() -> void:
 	# Bright blue sky for this site only. Other sites keep the shared sky.
 	var sky := Sky.new()
 	var material := ProceduralSkyMaterial.new()
@@ -312,12 +315,13 @@ func _apply_benchmark_look(ground_tint: Color) -> void:
 	# flowers along the path to the practice wall. Visual meshes only.
 	var dress := Node3D.new()
 	$Site.add_child(dress)
-	var yard := Graybox.box(dress, Vector3(0, 0.06, 0.6), Vector3(11.6, 0.024, 13.6), BENCHMARK_TINTS.ground)
+	var yard := Graybox.box(dress, Vector3(0, -0.009, 0.0), Vector3(11.6, 0.024, 13.6), BENCHMARK_TINTS.ground)
+	yard.material_override = Materials.ground(Color("#936537"))
 	yard.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	Graybox.box(dress, Vector3(-5.4, 0.09, -2.5), Vector3(1.0, 0.06, 9.0), BENCHMARK_TINTS.grass).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	Graybox.box(dress, Vector3(5.4, 0.09, -2.5), Vector3(1.0, 0.06, 9.0), BENCHMARK_TINTS.grass).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Graybox.box(dress, Vector3(-5.68, 0.009, -2.5), Vector3(0.38, 0.012, 9.0), BENCHMARK_TINTS.grass).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Graybox.box(dress, Vector3(5.68, 0.009, -2.5), Vector3(0.38, 0.012, 9.0), BENCHMARK_TINTS.grass).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Graybox.box(dress, Vector3(0, 0.09, -6.4), Vector3(11.8, 0.06, 1.0), BENCHMARK_TINTS.grass).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	Graybox.box(dress, Vector3(0, 0.08, 2.2), Vector3(2.2, 0.04, 7.0), BENCHMARK_TINTS.path).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Graybox.box(dress, Vector3(0, 0.005, 2.2), Vector3(2.2, 0.004, 7.0), BENCHMARK_TINTS.path).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for x: float in [-4.6, -3.4, 3.4, 4.6]:
 		Graybox.box(dress, Vector3(x, 0.16, -5.9), Vector3(0.9, 0.32, 0.5), BENCHMARK_TINTS.hedge)
 	for i: int in range(14):

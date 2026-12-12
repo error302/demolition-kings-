@@ -179,3 +179,9 @@ Install `build/demolition-king-0.17.8.apk` in place on the S22 when available. P
 - Test sensitivity in Settings and Pause, then cold-launch to confirm persistence. Verify both handed layouts, pinch ownership and the safe area. Repeat Final Shift and King's Contract in both orientations, checking the upper-right counters, and profile Stack Yard. Record haptics, audio and frame times before marking M4 complete.
 - Keep `ContractRules.reward`, catalog order and saved best stars authoritative. The new counters and filters do not award anything. No physics or save schema change. Check repeated scene changes for memory growth before release.
 - Local Godot Android export uses APPDATA under `.godot/audit-roaming` and LOCALAPPDATA under `.godot/audit-local`. The system profile lacks the matching templates and configured JDK.
+
+## 0.17.9 verified checkpoint
+
+The S22 now has 0.17.9, 90/90 stars and Portrait restored. Do not reset the career. See TESTING.md for the two-direction finale results. Use landscape-forge or portrait-split-store with 1190 ms drive for Final Shift, and landscape-crane or portrait-crane with 1200 ms drive and 240 ms settle for King. Real touch timing varies. Never inject input when the game loses focus.
+
+Fracture meshes replace visual geometry on qualified contacts, preserve box bounds and share chipped undersides within a collapse. Keep collisions and settlement separate. The new Blender reclamation kit is visual only. Revisit clearance wait feedback, high frame times and the landscape pager.

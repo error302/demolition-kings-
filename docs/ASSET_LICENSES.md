@@ -107,3 +107,7 @@ Existing 10 project sounds keep their names and stay in use through their own pl
   project-generated.
 
 The 0.17.7 impact visuals use project-authored particle settings, primitive meshes and a procedural gradient. The build adds no third-party effect assets or extensions. Built-in Jolt was evaluated in the installed Godot engine. Effekseer for Godot 4 was reviewed as an MIT-licensed Android ARM64 candidate and is not bundled. Preserve its MIT notice and audit the bundled native notices if adopted later. [Godot Jolt documentation](https://docs.godotengine.org/en/4.7/tutorials/physics/using_jolt_physics.html) · [Effekseer license](https://github.com/effekseer/EffekseerForGodot4/blob/main/LICENSE) · [Supported platforms](https://effekseer.github.io/Help_Godot/v4/en/introduction.html)
+
+## Reclamation kit and surface damage
+
+Original project art generated with Blender 5.3 by source_art/build_reclamation.py. Editable source reclamation.blend and batched reclamation.glb. The fracture geometry, UI slider grip and switches are original project code and vector artwork. No additional third-party assets or attribution requirements.

@@ -9,6 +9,7 @@ const Tracks := preload("res://scripts/machines/crawler_tracks.gd")
 const Graybox := preload("res://scripts/gameplay/graybox.gd")
 const Materials := preload("res://scripts/gameplay/site_materials.gd")
 const SKY := preload("res://assets/environment/daylight_sky.tres")
+const BAY := preload("res://assets/models/environment/reclamation.glb")
 const STREET := preload("res://assets/models/environment/worksite_street.glb")
 const BACKDROP := preload("res://assets/models/environment/final_shift.glb")
 
@@ -67,6 +68,7 @@ func _build_ground() -> void:
 	visual.material_override = Materials.ground(Color("#5b6468"))
 	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(STREET.instantiate())
+	add_child(BAY.instantiate())
 	var backdrop := BACKDROP.instantiate()
 	backdrop.position.z = -0.25
 	add_child(backdrop)

@@ -23,6 +23,15 @@ func _run() -> void:
 	var bridge := current_scene.get_node("TargetWall") as Wall
 	var right := bridge.get_node(^"RightSupport") as RigidBody3D
 	bridge.receive_contact(right, Vector3.FORWARD * 0.6, Vector3.BACK, right.global_position)
+	var skin := right.get_child(1) as MeshInstance3D
+	var bounds := skin.get_aabb()
+	var shape := (right.get_child(0) as CollisionShape3D).shape
+	_check(skin.mesh is BoxMesh, "Resting contact leaves the surface intact")
+	bridge.receive_contact(right, Vector3.FORWARD * 1.4, Vector3.BACK, right.to_global(bounds.end))
+	_check(skin.mesh is ArrayMesh and right.freeze and bridge.detached_weight == 0,
+		"Subthreshold impact dents the face without scoring or releasing it")
+	_check(skin.get_aabb().is_equal_approx(bounds) and (right.get_child(0) as CollisionShape3D).shape == shape,
+		"An edge strike preserves clearance bounds and the collider")
 	_hit(bridge, ^"RightSupport")
 	_hit(bridge, ^"RightSupport")
 	await _ticks(32)
@@ -56,6 +65,8 @@ func _run() -> void:
 	var fresh := current_scene.get_node("TargetWall") as Wall
 	_check(fresh.piece_count() == 37 and fresh.detached_count == 0 and fresh.debris.peak == 0
 		and fresh.pending_count() == 0, "Tower restart clears pieces, queues, and counters")
+	_check((fresh.get_node("Plinth").get_child(1) as MeshInstance3D).mesh is BoxMesh,
+		"Restart clears fracture geometry")
 	Save.remove_files(_save_path)
 	if _failures == 0:
 		print("TEST PASS m2_sites_smoke checks=%d failures=0" % _checks)

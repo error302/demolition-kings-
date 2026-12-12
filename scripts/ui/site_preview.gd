@@ -3,6 +3,8 @@ extends SubViewportContainer
 const Crane := preload("res://scripts/machines/crane.gd")
 const Spec := preload("res://scripts/gameplay/contract_spec.gd")
 const Graybox := preload("res://scripts/gameplay/graybox.gd")
+const Materials := preload("res://scripts/gameplay/site_materials.gd")
+const BAY := preload("res://assets/models/environment/reclamation.glb")
 const STREET := preload("res://assets/models/environment/worksite_street.glb")
 const SKY := preload("res://assets/environment/daylight_sky.tres")
 
@@ -42,7 +44,7 @@ func _ready() -> void:
 	_view.add_child(environment)
 	var light := DirectionalLight3D.new()
 	light.rotation_degrees = Vector3(-43, -34, 0)
-	light.light_energy = 1.4
+	light.light_energy = 0.96
 	_view.add_child(light)
 	_view.add_child(_camera)
 	_view.size_changed.connect(_refresh_after_resize)
@@ -51,7 +53,9 @@ func _ready() -> void:
 
 func present(spec: Spec) -> void:
 	_world.add_child(STREET.instantiate())
-	Graybox.box(_world, Vector3(0, -0.15, 0.0), Vector3(12.0, 0.25, 14.0), spec.ground)
+	_world.add_child(BAY.instantiate())
+	var ground := Graybox.box(_world, Vector3(0, -0.125, 0), Vector3(12, 0.25, 14), spec.ground)
+	ground.material_override = Materials.ground(spec.ground)
 	if spec.scenery:
 		_world.add_child(spec.scenery.instantiate())
 	Graybox.mark_restricted(_world, spec.restricted, Crane.BASE.z)

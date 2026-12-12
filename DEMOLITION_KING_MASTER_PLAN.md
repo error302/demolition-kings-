@@ -907,3 +907,17 @@ Record source and scene changes, test commands and raw results, dependency verdi
 ### 18.1 Career navigation and mastery feedback
 
 Show the next job in authored order with the first-clear range calculated by the same rules as settlement. After all contracts are cleared, offer replay selection. District totals count each contract’s best stars once. Missing stars includes unplayed and partially mastered jobs. Keep swing par visually separate from hard limits, show chain or timed mastery progress where applicable and retain the actual settlement rules. Settings and pause share gesture sensitivities. Verify short tablet screens alongside phone orientations.
+
+## 19. Owner direction · playable game before campaign-wide polish
+
+The December 12 vibrant art and AAA-inspired briefs refine the presentation targets in sections 17–18. Keep Error302 Studios as the current identity. Prioritize reliable core play and the remaining fleet and progression milestones before the broad art pass. Keep the crane routes, existing saves and earned rewards working. Preserve offline play. Never represent a 90-star save as release readiness.
+
+First Swing is the benchmark for later visual rollout. Capture the same mobile views before and after. Build a colorful miniature place with warm sun, soft contact shadows, subtle reflections, beveled architecture, rich paint, a readable skyline and neutral negative space. Residential gardens and houses, commercial shopfronts and signage, and industrial container yards and factories need distinct silhouettes. Give targets, protected props, restricted lanes and salvage distinct symbols, shapes or patterns in addition to color. Use mobile presets and measure the cost. Retain the official logo, idle machinery and a prominent career action. Keep celebrations proportional to real accomplishments.
+
+| Palette | Colors |
+| --- | --- |
+| Brand | Machinery #FFC107, impact #FF852B, charcoal #202B38, warm white #FFF5DF |
+| Environment | Sky #54BDF5, grass #70C94B, sand #F3CF95, terracotta #E87960 |
+| Progression | Achievement #FFD700, success #35D98B, XP #46A5FF, rare #A66CFF |
+
+Before visual sign-off score machinery, gestures, physics, puzzles, environment, sound, HUD, navigation, rewards, progression, optimization and overall polish separately from 0–10 with evidence. Aim for 9+, leaving untested dimensions open. Review first impressions, color balance, hierarchy, accessibility, frame pacing, real-device recordings, headphone and phone speaker mixes. Require a five-contract review before applying the benchmark broadly. Verify licenses and record provenance before integrating external assets. Keep optional modes hidden until playable.
