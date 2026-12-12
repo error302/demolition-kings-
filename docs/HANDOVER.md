@@ -110,3 +110,47 @@ Rebuild the nine scenery and facade GLBs with `source_art/build_late_industrial.
 The revised `build/demolition-king-0.15.0-final.apk` is installed on the S22. Jobs 26–28 passed at three stars in Portrait and Landscape, and the phone is back in its original Portrait preference. The career cold-launched with 28 perfect contracts, 7,300 coins and 5,820 XP. Start the next authoring pass with Final Shift.
 
 The portrait control fixture covers the baseline routes with `-- --industrial-late` and the landscape input zones with `-- --industrial-late --landscape`. The device driver in `build/v015-device.ps1` and the screenshots, receipts and logs in `build/v015-s22` are local test artifacts. For cold-launch checks use `am start` with the resolved launcher activity. The `monkey` launcher briefly re-enabled Android auto-rotate during this pass, so the original system Portrait lock was restored and verified through Quick Settings. See [TESTING.md](TESTING.md) for the APK fingerprint and measured playtest results.
+
+## 0.16.0 Campaign completion
+
+Jobs 29 and 30 use the stable IDs `final_shift` and `kings_contract`. Final Shift is an Industrial timed job with a 30-second limit. The concrete `ForgeFoot` anchors the charging gantry at normal height and the raised steel `ChargingHanger` anchors it on the left. The gantry, the forge stack, the flue, the ladle and the timber scaffold stay up until both supports release. A normal strike, a 72-tick left drive, a 0.25 upward hoist drag and a second strike drop all 18 modules in a 16-piece chain. Three stars need two swings, a chain of at least 14 and an intact shift office. The first star needs 100% demolition.
+
+King's Contract is a site-clearance job with a 38-second limit. Both crown abutments hold the crown span, so the span drops when the second abutment releases. The 13-piece chain must settle outside the marked ceremonial approach on the left of the crane. Three stars need two swings, sixteen active seconds and an intact foundation stone. A settled module keeps the job active until the ball pushes it out of the approach, or the timer ends the attempt.
+
+Both resources follow the existing ContractSpec fields and need no new code. The result sheet adds the line "Campaign complete" when the finished job is the last catalog entry. Its primary button then opens First Swing again, so the career wraps without a dead end.
+
+`source_art/build_final_shift.py` writes `source_art/final_shift.blend` and exports `final_shift.glb`, `kings_contract.glb`, `facade_forge_skin.glb` and `facade_crown_skin.glb`. Run it with Blender's factory startup and a local `BLENDER_USER_RESOURCES` directory. The forge and crown facade skins attach to existing scored modules through `Graybox.add_details`; the validator checks that the skins carry no collision nodes. All scenery is static and adds no debris bodies.
+
+Run `tests/final_contracts_smoke.gd` for the two golden routes, a three-swing two-star route, a timed failure and the settlement replay checks. Use `tests/portrait_contract_controls_smoke.gd -- --finale` and add `--landscape` for the touch routes. `tests/framing_capture.gd` saves briefing and live-site frames for framing review. Scene fixtures set `ContractSave.override_path` to their own random `user://test-...` career before they load a scene, so parallel runs are safe. Use `ContractSave.fixture_path()` and `ContractSave.remove_files()` for a new fixture. The real `user://career` is only used by the game itself.
+
+Remaining: the S22 has not played either new contract. A physical run should confirm the two-swing routes, the approach clearance, the frame times and the "Campaign complete" transition. The Final Shift physics monitor peak of 589 ms in one headless portrait run disagrees with its 21 ms worst frame and needs a device measurement. Broader device-matrix, audio and thermal gates stay open as before.
+
+## 0.17.0 startup and menu handover
+
+`project.godot` starts at `scenes/boot/boot.tscn`. `scripts/ui/boot.gd` draws the studio mark, requests `scenes/ui/main_menu.tscn` with `ResourceLoader.load_threaded_request`, and switches after a 1.5 s minimum hold. Do not point `run/main_scene` back at a contract scene.
+
+`scripts/ui/main_menu.gd` owns the menu UI and navigation, and `scripts/ui/menu_world.gd` owns the diorama. The diorama reuses `crane.gd` constants and the chassis, turret and ball GLBs without physics. Set `reduced` on `menu_world.gd` to stop the camera drift and the swing.
+
+The hub entries `scenes/contracts/hub_*.tscn` inherit `dispatch.tscn` and set `open_view` (`home`, `briefing`, `contracts`, `trophies`, `career`, `garage`, `settings`) plus `exit_to_menu = true`. `first_swing.gd` maps them onto `career_board.gd`, and `career_board.exit_to_menu` changes the back label and the close action. Keep both defaults (`open_view = "home"`, `exit_to_menu = false`) so the site scenes and the existing fixtures behave as before.
+
+The menu does not play music yet. Add a licensed loop on a Music bus before release, and keep it muted until the player enables sound.
+
+## 0.17.1 braced supports
+
+`contract_spec.gd` has `braced: Array[Dictionary]`. Each entry is `{"id": held, "requires": pin}`. `target_wall.gd` copies valid entries into `braced_until`, draws a thin steel strut between the two modules in `_braces`, blocks damage to the held module and emits `brace_blocked`, then frees the strut and emits `brace_released` when the pin detaches. `first_swing.gd` announces the block and swaps the HUD hint for the lock rule.
+
+Only `assets/contracts/final_shift.tres` uses it: `ChargingHanger` stays locked until `ForgeFoot` detaches. Keep the pin a root module that the authored route removes first, or the lock hides the only route. A blocked hit still costs a swing on purpose.
+
+## 0.17.2 King's Contract clearance lane
+
+`kings_contract.tres` keeps `clearance_zone = Rect2(-3.55, 0.45, 2.05, 1.70)`. The lane is a guarantee line on the open pad left of the crane, outside the measured debris field: the authored route leaves 0.87 m of clearance, and the fixture fails if that drops below 0.5 m.
+
+Do not claim the lane adds a second puzzle. Measurements in `TESTING.md` show that extra swings, a lower strike, a wide drive, a reversed order and a span-first strike all leave it empty. Making it a real gate needs a debris source or a fall change that the tested two-swing route does not have. If that work happens, rerun the variant probe and keep the route at three stars.
+
+## 0.17.3 test career isolation
+
+`contract_save.gd` has a static `override_path`. When a fixture sets it, `Save.new()` uses that path unless the caller passes an explicit path. Use `ContractSave.fixture_path("<name>")` to make a random `user://test-<name>-<id>` path and `ContractSave.remove_files(path)` to delete the `.0.json`, `.1.json` and `.tmp` files at exit.
+
+Every scene-level fixture sets the override before it loads a scene: campaign, field failures, finale, first swing, landscape gestures, M2 sites, menu flow, portrait controls, pendulum comparison and the framing capture. The finale settlement check also uses `fixture_path()` for its separate save. `m3_contract_smoke.gd` is not a scene fixture; it already passes an explicit random path to `Save.new(path)`, so it needed no change.
+
+The menu fixture now expects "Start career" as the first button, because its isolated career is new. The campaign (30/30 at three stars) and finale (0 failures) fixtures pass after the change. A same-time run of First Swing and M2 sites also passed with exit 0 from both.

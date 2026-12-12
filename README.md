@@ -1,6 +1,6 @@
 # Demolition King
 
-An offline demolition puzzle game and contractor career simulator. **Continue career** opens the briefing for the next unfinished contract. Drag the 3D preview to inspect the structure, then begin the job. **Contracts** lists all 28 playable contracts with district filters and personal bests. New profiles start in Landscape. **Settings → Screen orientation** also offers Portrait, Reverse landscape and Follow device.
+An offline demolition puzzle game and contractor career simulator. **Continue career** opens the briefing for the next unfinished contract. Drag the 3D preview to inspect the structure, then begin the job. **Contracts** lists all 30 playable contracts with district filters and personal bests. New profiles start in Landscape. **Settings → Screen orientation** also offers Portrait, Reverse landscape and Follow device.
 
 Open `project.godot` with Godot 4.7.2 and press F6 with the contract scene open or F5 from anywhere.
 
@@ -24,4 +24,8 @@ The ARM64 Android debug preset uses an isolated `.debug` package. Export with ma
 
 See [STATUS.md](STATUS.md), [testing](docs/TESTING.md) and [handover](docs/HANDOVER.md) for verification and open gates.
 
-To validate authored content, run `godot --headless --path . --script tests/validate_contract_content.gd`. The campaign base-crane regression is in `tests/contract_campaign_smoke.gd`.
+For the standard test run, use `tests/run_standard_tests.ps1`. It runs all 14 fixtures headless in their own processes (3 at a time by default), including the briefing layout check for all 30 contracts and the sound-loop seam check. Each test has a 600 second time limit. Logs go to `build/standard-tests/`; on failure the runner prints the last 20 log lines. The run exits 1 if any test fails.
+
+For the windowed picture path, run `tests/run_slow_capture.ps1` by hand. It draws one briefing in a real window and saves a PNG.
+
+To validate authored content, run `godot --headless --path . --script tests/validate_contract_content.gd`. The campaign base-crane regression is in `tests/contract_campaign_smoke.gd`. The standard run in `tests/run_standard_tests.ps1` runs the validator, all 14 fixtures and the all-30 briefing layout check. Logs go to `build/standard-tests/`.

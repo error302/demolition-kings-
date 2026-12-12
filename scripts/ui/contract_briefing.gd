@@ -14,6 +14,18 @@ var _details := VBoxContainer.new()
 var _top_gradient := TextureRect.new()
 var _bottom_gradient := TextureRect.new()
 var _details_bottom := 0.0
+var _district_label: Label
+var _title_label: Label
+var _machine_label: Label
+var _back_button: Button
+var _objective_labels: Array[Label] = []
+var _objective_stars: Array[TextureRect] = []
+var _tutorial_label: Label
+var _earned_label: Label
+var _start_button: Button
+var _details_width := 610.0
+var _tier := 0
+var _fitting := false
 
 
 func present(spec: Spec, earned: String, replay: bool) -> void:
@@ -31,15 +43,16 @@ func present(spec: Spec, earned: String, replay: bool) -> void:
 	var copy := VBoxContainer.new()
 	copy.size_flags_horizontal = SIZE_EXPAND_FILL
 	top.add_child(copy)
-	_text(copy, spec.district + "  /  " + spec.category_name(), 25, GOLD)
-	_text(copy, spec.title, 53)
+	_district_label = _text(copy, spec.district + "  /  " + spec.category_name(), 25, GOLD)
+	_title_label = _text(copy, spec.title, 53)
 	var go_back := Button.new()
+	_back_button = go_back
 	go_back.text = "Contracts"
 	go_back.custom_minimum_size = Vector2(192, 69)
 	go_back.add_theme_font_size_override("font_size", 27)
 	top.add_child(go_back)
 	go_back.pressed.connect(func() -> void: back.emit())
-	_text(_header, spec.machine + "   ·   Drag to inspect", 24, Color("#f2efe6"))
+	_machine_label = _text(_header, spec.machine + "   ·   Drag to inspect", 24, Color("#f2efe6"))
 	add_child(_details)
 	_details.add_theme_constant_override("separation", 13)
 	_details.mouse_filter = MOUSE_FILTER_IGNORE
@@ -55,10 +68,12 @@ func present(spec: Spec, earned: String, replay: bool) -> void:
 		star.custom_minimum_size = Vector2(36, 36)
 		star.mouse_filter = MOUSE_FILTER_IGNORE
 		line.add_child(star)
-		_text(line, objective, 27)
-	_text(_details, spec.tutorial, 23, Color("#bdcbd3"))
-	_text(_details, earned, 26, GOLD)
+		_objective_stars.append(star)
+		_objective_labels.append(_text(line, objective, 27))
+	_tutorial_label = _text(_details, spec.tutorial, 23, Color("#bdcbd3"))
+	_earned_label = _text(_details, earned, 26, GOLD)
 	var start := Button.new()
+	_start_button = start
 	start.text = "Replay contract" if replay else "Begin contract"
 	start.custom_minimum_size.y = 82
 	start.add_theme_font_size_override("font_size", 30)
@@ -72,20 +87,75 @@ func layout(safe: Rect2, portrait: bool) -> void:
 	_preview.compose(portrait)
 	_header.position = safe.position
 	_header.size.x = safe.size.x
-	var width := minf(safe.size.x, 1260.0) if portrait else minf(safe.size.x, 610.0)
-	_details.size.x = width
-	_details.position.x = safe.position.x if portrait else safe.end.x - width
+	if portrait:
+		_details_width = minf(safe.size.x, 1260.0)
+	else:
+		# A wider panel in short landscape screens wraps text onto fewer lines,
+		# which is what lets the whole briefing fit the available height.
+		_details_width = minf(safe.size.x, clampf(safe.size.x * 0.64, 480.0, 900.0)) if safe.size.x > 480.0 else safe.size.x
+	_details.size.x = _details_width
+	_details.position.x = safe.position.x if portrait else safe.end.x - _details_width
 	_details_bottom = safe.end.y
-	_position_details()
+	if _tier != 0:
+		_tier = 0
+		_apply_tier()
+	_position_details.call_deferred()
 	_top_gradient.position = Vector2.ZERO
 	_top_gradient.size = Vector2(size.x, safe.position.y + 350.0)
 
 
 func _position_details() -> void:
-	_details.size.y = _details.get_combined_minimum_size().y
+	if _fitting or _details_bottom <= 0.0 or not is_inside_tree():
+		return
+	_fitting = true
+	_details.size.x = _details_width
+	await get_tree().process_frame
+	var header_bottom := _header.position.y + _header.get_combined_minimum_size().y
+	var available := _details_bottom - header_bottom - 16.0
+	if available < 120.0:
+		available = maxf(120.0, _details_bottom * 0.45)
+	while _tier < 2 and _details.get_combined_minimum_size().y > available:
+		_tier += 1
+		_apply_tier()
+		_details.reset_size()
+		await get_tree().process_frame
+	var needed := _details.get_combined_minimum_size().y
+	_details.size = Vector2(_details_width, minf(needed, available))
 	_details.position.y = _details_bottom - _details.size.y
+	# Last-resort guard: never draw text outside the fitted panel.
+	_details.clip_contents = needed > available + 0.5
 	_bottom_gradient.position.y = maxf(0.0, _details.position.y - 250.0)
 	_bottom_gradient.size = Vector2(size.x, size.y - _bottom_gradient.position.y)
+	_fitting = false
+
+
+func _apply_tier() -> void:
+	var district_size: int = [25, 21, 18][_tier]
+	var title_size: int = [53, 44, 36][_tier]
+	var machine_size: int = [24, 20, 18][_tier]
+	var back_size: Vector2 = [Vector2(192, 69), Vector2(160, 58), Vector2(138, 50)][_tier]
+	var back_font: int = [27, 23, 20][_tier]
+	var objective_size: int = [27, 23, 20][_tier]
+	var star_size: float = [36.0, 30.0, 26.0][_tier]
+	var separation: int = [13, 9, 6][_tier]
+	var tutorial_size: int = [23, 20, 18][_tier]
+	var earned_size: int = [26, 22, 20][_tier]
+	var start_height: float = [82.0, 68.0, 58.0][_tier]
+	var start_font: int = [30, 26, 23][_tier]
+	_district_label.add_theme_font_size_override("font_size", district_size)
+	_title_label.add_theme_font_size_override("font_size", title_size)
+	_machine_label.add_theme_font_size_override("font_size", machine_size)
+	_back_button.custom_minimum_size = back_size
+	_back_button.add_theme_font_size_override("font_size", back_font)
+	for label in _objective_labels:
+		label.add_theme_font_size_override("font_size", objective_size)
+	for star in _objective_stars:
+		star.custom_minimum_size = Vector2(star_size, star_size)
+	_details.add_theme_constant_override("separation", separation)
+	_tutorial_label.add_theme_font_size_override("font_size", tutorial_size)
+	_earned_label.add_theme_font_size_override("font_size", earned_size)
+	_start_button.custom_minimum_size.y = start_height
+	_start_button.add_theme_font_size_override("font_size", start_font)
 
 
 func _gradient(visual: TextureRect, top: Color, bottom: Color) -> void:

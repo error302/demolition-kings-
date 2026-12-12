@@ -7,6 +7,7 @@ const PATH := "user://reward_settings.cfg"
 var reduced := false
 var vibration := false
 var audio := true
+var music := true
 var orientation := 2
 var foundry_gold := true
 var precision_hoist := true
@@ -18,10 +19,14 @@ func load_settings() -> void:
 	reduced = config.get_value("feedback", "reduced_motion", false) == true
 	vibration = config.get_value("feedback", "vibration", false) == true
 	audio = config.get_value("feedback", "audio", true) == true
+	music = config.get_value("feedback", "music", true) == true
 	foundry_gold = config.get_value("equipment", "foundry_gold", true) == true
 	precision_hoist = config.get_value("equipment", "precision_hoist", true) == true
 	orientation = clampi(int(config.get_value("display", "orientation", 2)), 0, ORIENTATIONS.size() - 1)
 	AudioServer.set_bus_mute(0, not audio)
+	var music_bus := AudioServer.get_bus_index(&"Music")
+	if music_bus >= 0:
+		AudioServer.set_bus_mute(music_bus, not music)
 	_apply_orientation()
 
 
@@ -30,11 +35,15 @@ func save_settings() -> void:
 	config.set_value("feedback", "reduced_motion", reduced)
 	config.set_value("feedback", "vibration", vibration)
 	config.set_value("feedback", "audio", audio)
+	config.set_value("feedback", "music", music)
 	config.set_value("display", "orientation", orientation)
 	config.set_value("equipment", "foundry_gold", foundry_gold)
 	config.set_value("equipment", "precision_hoist", precision_hoist)
 	config.save(PATH)
 	AudioServer.set_bus_mute(0, not audio)
+	var music_bus := AudioServer.get_bus_index(&"Music")
+	if music_bus >= 0:
+		AudioServer.set_bus_mute(music_bus, not music)
 
 
 func set_orientation(mode: int) -> void:

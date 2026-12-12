@@ -73,6 +73,10 @@ func _run() -> void:
 		await process_frame
 	print("CCD moving debris: " if _moving else "CCD solid-target impacts: ", _hits.size(), "/", CASES, " pass-through samples: ", failures,
 		" peak cable error: ", snappedf(peak_error, 0.001), " m. Momentum transfers: ", _momentum.size())
+	if failures == 0 and _hits.size() == CASES and peak_error < 0.16 and (not _moving or _momentum.size() == CASES):
+		print("TEST PASS pendulum_ccd_smoke checks=%d failures=0 hits=%d" % [CASES, _hits.size()])
+	else:
+		print("TEST FAIL pendulum_ccd_smoke checks=%d failures=%d hits=%d" % [CASES, failures, _hits.size()])
 	quit(0 if failures == 0 and _hits.size() == CASES and peak_error < 0.16 and (not _moving or _momentum.size() == CASES) else 1)
 
 

@@ -3,6 +3,7 @@ extends SceneTree
 const StructureGraph := preload("res://scripts/destruction/structure_graph.gd")
 
 var _failures := 0
+var _checks := 0
 
 
 func _initialize() -> void:
@@ -21,10 +22,15 @@ func _initialize() -> void:
 	graph.detach(&"deck")
 	graph.detach(&"deck")
 	_check(graph.unsupported() == [&"cab", &"cycle_a", &"cycle_b"], "Duplicate detach leaves the same graph state")
+	if _failures == 0:
+		print("TEST PASS structure_graph_smoke checks=%d failures=0" % _checks)
+	else:
+		print("TEST FAIL structure_graph_smoke checks=%d failures=%d" % [_checks, _failures])
 	quit(0 if _failures == 0 else 1)
 
 
 func _check(condition: bool, description: String) -> void:
+	_checks += 1
 	if condition:
 		print("PASS  ", description)
 	else:

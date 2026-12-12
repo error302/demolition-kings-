@@ -423,11 +423,12 @@ Jobs 14–22 complete the Commercial run with the base crawler crane.
 | 27 | Workshop Strip | Precision | Raise the ball to the hood hanger and leave the compressor and workbench intact. |
 | 28 | Clear Access | Site clearance | Remove the two delivery obstructions and wait for the marked emergency approach to clear. |
 
-Jobs 29–30 remain the authoring backlog. Advance the campaign with ordinary clears. Keep replay and mastery independent of premium purchases and advertising. Each district introduces a mechanism in a short, readable job before combining it with established rules.
+Jobs 29–30 complete the 30-contract campaign. Advance with ordinary clears. Keep replay and mastery independent of premium purchases and advertising. Each district introduces a mechanism in a short, readable job before combining it with established rules.
 
-| District | Remaining authored contract slots | Building and objective progression |
-|---|---|---|
-| Industrial | 29 Final Shift, 30 King's Contract | Combine the established timing, material, structural and clearance challenges using the earned tools the contracts have already taught. |
+| Order | Contract | Category | Distinct lesson |
+|---|---|---|---|
+| 29 | Final Shift | Timed job | A shared charging gantry rests on two different supports. Break the concrete forge foot at normal height, reposition, then lift the ball for the steel hanger. The stack falls only when both supports release. Mastery needs two swings, a chain of fourteen and an intact shift office. |
+| 30 | King's Contract | Site clearance | Both crown abutments hold the crown span. The marked ceremonial approach must stay clear after the collapse. Mastery needs two swings within sixteen active seconds and an intact foundation stone. |
 
 ### 6.4 Authoring tools and validation
 
@@ -875,3 +876,13 @@ References are starting points; agents must check documentation against installe
 > You are the lead engineer for Demolition King, an offline-first, premium-feeling 3D mobile arcade demolition game by Nurheli Solutions. Read `DEMOLITION_KING_MASTER_PLAN.md` in full. It is the canonical product and engineering specification. Inspect the actual local project, Git status, Godot/Blender/Android tools, STATUS.md, decisions, tests and last handover before editing. Do not restart from scratch or discard working functionality. Determine the first incomplete milestone and implement the next smallest coherent task. Prioritize real satisfying demolition physics, mobile touch controls, support graph, performance, scoring and the offline contract loop before menus, ads or monetization. Use GDScript, original modular Blender assets and approved free tools. No paid services or production releases without owner approval. Run actual tests and Android device builds where possible; never invent success. Document changes, commands, measured results, remaining blockers and next task in STATUS and HANDOVER, keeping this specification aligned with any approved decisions. Work toward the final release by passing every milestone gate, not by pretending the entire game is complete. If no project exists, begin DK-001/M0. If one exists, continue from the first verified incomplete milestone.
 
 **END OF CANONICAL MASTER PLAN**
+
+## Executed in 0.17.0
+
+- Phase 1 (audit): the baseline is recorded in [STATUS.md](STATUS.md) and the new assessment.
+- Phase 4 (startup and menu): done as described above. Studio splash, threaded load, animated 3D menu, five implemented destinations, hub wrappers, portrait and landscape layouts.
+- Phases 2, 3, 5–10: still open. The physics defects listed in the reliability brief, the 80–120 sound library, the pooled VFX library, the premium pass on the first five contracts, device profiling and release preparation were not delivered in this build.
+
+- 0.17.1 adds an order-lock mechanic to Final Shift so the contract is not a second copy of the two-support pattern. The two-swing route and its three-star result stay intact.
+
+- 0.17.2 measured the King's Contract approach against careless routes. The lane stays a guarantee line outside the fall path, and the briefing now states that instead of implying a second task.

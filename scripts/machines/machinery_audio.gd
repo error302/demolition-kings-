@@ -1,19 +1,38 @@
 extends Node3D
 
-const TRACKS := preload("res://assets/audio/crawler_tracks.wav")
-const WINCH := preload("res://assets/audio/cable_winch.wav")
+const TRACKS := preload("res://assets/audio/lib_loop_tracks_loop.wav")
+const WINCH := preload("res://assets/audio/lib_loop_winch_loop.wav")
+const ENGINE := preload("res://assets/audio/lib_loop_engine_idle.wav")
+const SoundLibrary := preload("res://scripts/gameplay/sound_library.gd")
 var _tracks: AudioStreamPlayer3D
 var _winch: AudioStreamPlayer3D
+var _engine: AudioStreamPlayer3D
+var _sounds: SoundLibrary
+var _slew_cooldown := 0.0
 
 
 func _ready() -> void:
 	_tracks = _voice(TRACKS, Vector3(0, 0.5, 3.16))
 	_winch = _voice(WINCH, Vector3(0, 1.45, 3.16))
+	_engine = _voice(ENGINE, Vector3(0, 0.9, 3.16))
+	_engine.volume_db = -38.0
+	_engine.play()
+	_sounds = SoundLibrary.new()
+	add_child(_sounds)
 
 
 func motion(track: float, reel: float, delta: float) -> void:
 	_update_voice(_tracks, track, delta)
 	_update_voice(_winch, reel, delta)
+	# Engine idle runs all the time, quieter than tracks/winch.
+	_engine.volume_db = move_toward(_engine.volume_db, lerpf(-38.0, -30.0, track), delta * 20.0)
+	_engine.pitch_scale = lerpf(1.0, 1.12, track)
+	_slew_cooldown -= delta
+	if _slew_cooldown <= 0.0 and reel > 0.35:
+		_slew_cooldown = 0.9
+		_sounds.play_at("hydraulic", global_position + Vector3(0, 1.2, 0), 0.4)
+		if reel > 0.65:
+			_sounds.play_at("chain_rattle", global_position + Vector3(0, 1.4, 0), 0.5)
 
 
 func _voice(sample: AudioStreamWAV, point: Vector3) -> AudioStreamPlayer3D:

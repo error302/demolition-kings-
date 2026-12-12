@@ -4,8 +4,11 @@ const TouchControls := preload("res://scripts/ui/touch_controls.gd")
 const CameraGestures := preload("res://scripts/gameplay/camera_gestures.gd")
 const Crane := preload("res://scripts/machines/crane.gd")
 const SITE := preload("res://scenes/contracts/first_swing.tscn")
+const Save := preload("res://scripts/gameplay/contract_save.gd")
 
 var _failures := 0
+var _checks := 0
+var _save_path := ""
 var _swings: Array[Vector2] = []
 var _height: Array[float] = []
 var _drive := Vector2.ZERO
@@ -13,6 +16,8 @@ var _resets := 0
 
 
 func _initialize() -> void:
+	_save_path = Save.fixture_path("landscape")
+	Save.override_path = _save_path
 	_run.call_deferred()
 
 
@@ -95,6 +100,11 @@ func _run() -> void:
 	input.queue_free()
 	unload_current_scene()
 	await create_timer(0.35).timeout
+	Save.remove_files(_save_path)
+	if _failures == 0:
+		print("TEST PASS landscape_gesture_smoke checks=%d failures=0" % _checks)
+	else:
+		print("TEST FAIL landscape_gesture_smoke checks=%d failures=%d" % [_checks, _failures])
 	quit(0 if _failures == 0 else 1)
 
 
@@ -105,6 +115,7 @@ func _gesture(controls: TouchControls, start: Vector2, end: Vector2, now: int) -
 
 
 func _check(valid: bool, message: String) -> void:
+	_checks += 1
 	if valid:
 		print("PASS  ", message)
 	else:

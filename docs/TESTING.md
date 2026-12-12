@@ -250,3 +250,119 @@ An ADB touch driver exercised the live Android controls at 1080 × 2340 in Portr
 | Clear Access | Landscape | 2 | 4/4 | 2 | 13.81 ms | 16.08 ms | 6.00 s |
 
 No pieces escaped or waited for a debris slot. The largest release rate was four pieces per physics tick. Each Portrait completion awarded 220 coins and 200 XP. Each Landscape replay paid its 64-coin and 40-XP replay reward. The final save held 28 perfect contracts, 7,300 coins and 5,820 XP at revision 138. The cold launch added no attempt or reward, and the original in-game settings and Android Portrait lock were restored. The playtest logs and result screenshots are in `build/v015-s22`.
+
+## 0.16.0 campaign finale, desktop
+
+All results below are desktop runs of Godot 4.7.2 in Compatibility mode at the headless fixed step. No Android device or emulator ran this build. Commands:
+
+```sh
+GODOT="C:/Users/user/Desktop/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe"
+"$GODOT" --headless --path . --editor --import --quit
+"$GODOT" --headless --path . --script res://tests/validate_contract_content.gd
+"$GODOT" --headless --path . --script res://tests/final_contracts_smoke.gd
+"$GODOT" --headless --path . --script res://tests/contract_campaign_smoke.gd
+"$GODOT" --headless --path . --script res://tests/portrait_contract_controls_smoke.gd -- --finale
+"$GODOT" --headless --path . --script res://tests/portrait_contract_controls_smoke.gd -- --finale --landscape
+"$GODOT" --path . --script res://tests/framing_capture.gd -- --site=28 --mode=briefing --size=540x1170 --out=<file>
+```
+
+| Fixture | Result |
+|---|---|
+| Content validator | 30 contracts accepted. Final Shift 18 modules, King's Contract 15. |
+| Full campaign, real time | 30/30 at three stars, exit 0. |
+| Final Shift, golden route | 18/18, 100%, 2 swings, 3 stars, chain 16, 4.41 s active. |
+| King's Contract, golden route | 15/15, 100%, 2 swings, 3 stars, chain 13, 6.69 s active, approach clear. |
+| Final Shift, three swings | 2 stars and a reduced replay payout. |
+| King's Contract, idle | Timer expiry, zero stars, zero coins, best preserved. |
+| Settlement | First mastery 220 coins, duplicate settlement leaves 220, distinct two-star replay pays 56. |
+| Final result sheet | Shows "Campaign complete" and its primary action returns to First Swing. |
+| First Swing, structure graph, M2 sites | 13, 4 and 7 checks pass. |
+| M3 save and reward fixture | 43 checks pass. |
+| Gesture and field failures | 10 and 3 checks pass. |
+| CCD contacts at 20 and 60 fixed FPS | 120/120 impacts, zero pass-through, 0.027 m peak cable error. |
+
+Authored routes, from the real crane and the touch fixture:
+
+- Final Shift: a normal-height swing on the concrete `ForgeFoot`, a 72-tick left drive (about 1.42 m), a short upward hoist drag of 0.25, then a full swing on the steel `ChargingHanger`. The gantry stays up until both supports release.
+- King's Contract: a normal-height swing on `CrownAbutmentEast`, the same left drive, then a full swing on `CrownAbutmentWest`. The crown span and its frame fall as one chain and settle outside the marked approach.
+
+Collapse telemetry for the finale fixture, headless:
+
+| Contract | Peak active debris | Peak queued | Releases per tick | Retired | Escaped | p95 frame | Max frame |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Final Shift | 17 | 16 | 4 | 17 | 0 | 7.67 ms | 21.03 ms |
+| King's Contract | 14 | 13 | 4 | 13 | 0 | 7.71 ms | 21.09 ms |
+
+Campaign material landings were 113 stone, 26 timber, 85 steel and 6 glass contacts. The Final Shift window reported a 589 ms physics monitor peak in one portrait run while its worst frame was 21 ms, so that monitor value is treated as a headless artifact and needs a device measurement.
+
+The briefing and live-site captures in both orientations used `tests/framing_capture.gd` at 540 × 1170 and 1170 × 540. The breakable structures, protected props and the marked approach are inside the frame. The approach marking sits to the left of the crane because the crane body hides any marking placed directly under it.
+
+Scene fixtures no longer share a career. Each one sets `ContractSave.override_path` to a random `user://test-<name>-<id>` path before it loads a scene and removes its files at exit. Two fixtures can now run at the same time. The old shared-save failure (one false Clear Access result in a combined run) came from two writers on `user://career`; the override removes that cause.
+
+## 0.17.0 startup and menu
+
+```powershell
+& $godot --headless --path . --script res://tests/menu_flow_smoke.gd
+& $godot --path . --script res://tests/framing_capture.gd -- --mode=scene --scene=res://scenes/ui/main_menu.tscn --size=540x1170 --out=<file>.png
+```
+
+- `menu_flow_smoke.gd` passes 38 checks. It confirms the splash loads the main menu, the menu offers exactly the five implemented destinations, the primary action is Continue career or Start career, every hub opens its requested tab, the back label reads Main menu, and each hub returns to the menu.
+- Startup is covered end to end in headless mode only. The splash holds for at least 1.5 s while the menu scene loads on a worker thread.
+- Captures at 540 × 1170 and 1170 × 540 show the 3D site, the crane, the hanging ball, the sky and the textured ground with the menu panel. The panel no longer overflows the frame after the reference canvas was fixed to 1080 × 1600 and 1920 × 1080.
+- Regression fixtures still pass: first swing, structure graph, portrait contract controls, landscape gestures, content validator (30 resources).
+
+## 0.17.1 Final Shift brace
+
+```powershell
+& $godot --headless --path . --script res://tests/final_contracts_smoke.gd
+& $godot --headless --path . --script res://tests/validate_contract_content.gd
+```
+
+- The content validator now checks that every `braced` entry names two scored modules and that the held module is not its own pin. Final Shift validates with its new entry.
+- `final_contracts_smoke.gd` adds a blocked-first route. Driving left, hoisting and striking the hanger first spends one swing, records at least one brace block, keeps the hanger on the target layer and detaches nothing.
+- The same fixture confirms the golden route still clears 18/18 in two swings with a 16-piece chain and three stars, and that dropping the forge foot empties `braced_until`.
+- A close-up capture put a temporary camera next to the brace midpoint and showed the steel strut between the foot and the hanger. The temporary script was deleted.
+
+## 0.17.2 King's Contract approach measurement
+
+A temporary headless probe (deleted after the run) opened `kings_contract.tscn`, ran one route, waited 12 s for the debris to settle and printed every settled debris rectangle and the lane intersection count.
+
+| Route | Detached | Swings | Stars | Lane pieces |
+|---|---:|---:|---:|---:|
+| Authored: east, left drive, west | 15/15 | 2 | 3 | 0 |
+| Extra swing 1.4 s after the second | 15/15 | 3 | 2 | 0 |
+| Third swing after driving left / forward / into the pile | 15/15 | 3 | 2 | 0 |
+| Lower second strike | 15/15 | 2 | 3 | 0 |
+| Wide left drive | 14/15 | 2 | 0 | 0 |
+| Reversed order | 1/15 | 2 | 0 | 0 |
+| First strike on the span | 0/15 | 1 | 0 | 0 |
+
+The extra swings produced no new direct hit, so the ball never reached the rubble. A grid search of 1.6 × 1.2 m lanes over x −3.6..0.8 and z −2.6..2.6 found zero lanes that the authored route keeps clear and a careless route fouls with two or more pieces.
+
+`final_contracts_smoke.gd` keeps the authored route at three stars and now asserts that settled debris stays at least 0.5 m outside the lane. The measured gap is 0.87 m. Rerun the probe before changing the abutments, the span supports or the cascade drift.
+
+## 0.17.3 isolated test careers
+
+```powershell
+& $godot --headless --path . --script res://tests/contract_campaign_smoke.gd
+& $godot --headless --path . --script res://tests/final_contracts_smoke.gd
+& $godot --headless --path . --script res://tests/menu_flow_smoke.gd
+```
+
+- `tests/contract_campaign_smoke.gd`: 30/30 contracts at three stars, exit 0. Material contacts: 115 stone, 29 timber, 86 steel and 5 glass.
+- `tests/final_contracts_smoke.gd`: `FINALE FAILURES: 0`.
+- `tests/menu_flow_smoke.gd`: 38 checks pass. Because the fixture now starts with a new career, the first menu button is "Start career" rather than "Continue career".
+- `tests/first_swing_smoke.gd`: 13 checks pass. `tests/m2_sites_smoke.gd`: 7 checks pass. `tests/landscape_gesture_smoke.gd`: 10 checks pass.
+- Parallel check: First Swing and the M2 sites fixture ran at the same time. Both exited 0 and no `user://test-...` files remained afterwards.
+
+This change only affects test fixtures. The real game still writes to `user://career`.
+
+## Standard test run
+
+Run `tests/run_standard_tests.ps1` from the project root. It runs all 14 fixtures headless, each in its own process, and does not stop at the first failure. The briefing layout check runs for all 30 contracts at 1170x540 and 540x1170 (`framing_capture -- --all-sites`), and the portrait fixture runs with `--finale`. After the Godot tests it runs `tests/check_loop_seams.py`, which checks each sound loop for a click or silence at the seam. Logs are in `build/standard-tests/`.
+
+Each fixture prints one exact verdict line, `TEST PASS <fixture> checks=<n> failures=0`, and the runner passes a test only on exit 0 plus that line. Campaign also prints `contracts=<n> three_star=<n>` and framing prints `sites=<n>/<total>`; the runner checks those counts match. On failure the runner prints the last 20 lines of the test log. Each test has a time limit (`-TestTimeoutSeconds`, default 600); a hanging test is killed and counts as a failure, so it cannot block the run. Up to 3 tests run at the same time (`-Jobs`); each fixture uses its own save file. Set `-Jobs 1` to run one at a time.
+
+The runner also fails if a `.gd` test file in `tests/` is not in its list, so a new test cannot be forgotten. The run exits 1 if any fixture or the seam check fails.
+
+The standard run is headless only and draws no picture. For the windowed PNG path, run the slow check by hand: `tests/run_slow_capture.ps1`. It draws one briefing at 1170x540 in a real window and passes only if the PNG is written.

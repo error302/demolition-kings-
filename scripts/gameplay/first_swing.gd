@@ -5,6 +5,7 @@ const Crane := preload("res://scripts/machines/crane.gd")
 const TargetWall := preload("res://scripts/destruction/target_wall.gd")
 const TouchControls := preload("res://scripts/ui/touch_controls.gd")
 const ImpactEffects := preload("res://scripts/gameplay/impact_effects.gd")
+const SoundLibrary := preload("res://scripts/gameplay/sound_library.gd")
 const CollapseMetrics := preload("res://scripts/gameplay/collapse_metrics.gd")
 const ContractAttempt := preload("res://scripts/gameplay/contract_attempt.gd")
 const ContractRules := preload("res://scripts/gameplay/contract_rules.gd")
@@ -17,10 +18,27 @@ const CameraGestures := preload("res://scripts/gameplay/camera_gestures.gd")
 const GestureSettings := preload("res://scripts/ui/gesture_settings.gd")
 const GESTURE_CUE := preload("res://assets/audio/crane_gesture.wav")
 const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
+const Materials := preload("res://scripts/gameplay/site_materials.gd")
+const SKY := preload("res://assets/environment/daylight_sky.tres")
 const STREET := preload("res://assets/models/environment/worksite_street.glb")
+const MENU := "res://scenes/ui/main_menu.tscn"
+# Vibrant benchmark dressing for the first contract. Visual only, and only
+# for First Swing; every other site keeps its authored look. These boxes
+# are plain meshes with no colliders, so physics and scoring cannot change.
+const BENCHMARK_TINTS := {
+	"ground": Color("#f3cf95"),
+	"grass": Color("#70c94b"),
+	"sand": Color("#f3cf95"),
+	"hedge": Color("#58b368"),
+	"flower": Color("#ff852b"),
+	"flower2": Color("#ffd700"),
+	"path": Color("#fff5df"),
+}
 
 @export var site := 0
 @export var brief_on_open := false
+@export var open_view := "home"
+@export var exit_to_menu := false
 var _restricted_breach := false
 var _reported_protection := false
 var _last_clock_second := -1
@@ -74,6 +92,7 @@ var _gesture_voice: AudioStreamPlayer3D
 var _last_display := ""
 var _safe_area_timer := 0.0
 var _metrics := CollapseMetrics.new()
+var _ambience: SoundLibrary
 
 
 func _enter_tree() -> void:
@@ -85,6 +104,8 @@ func _ready() -> void:
 	crane.process_mode = Node.PROCESS_MODE_PAUSABLE
 	wall.process_mode = Node.PROCESS_MODE_PAUSABLE
 	var spec := Catalog.SPECS[site]
+	$Environment.environment.background_mode = Environment.BG_SKY
+	$Environment.environment.sky = SKY
 	$Site.add_child(STREET.instantiate())
 	if spec.scenery:
 		$Site.add_child(spec.scenery.instantiate())
@@ -98,7 +119,11 @@ func _ready() -> void:
 			Vector3(zone.size.x, 0.025, zone.size.y), Color("#438e7e"))
 	_camera_offset = ($Camera.position - _camera_focus) * 0.77
 	_camera_gestures.place($Camera, _camera_focus, _camera_offset, 0.0)
-	_site_box(Vector3(0, -0.25, 0), Vector3(12, 0.5, 14), spec.ground)
+	var ground := _site_box(Vector3(0, -0.25, 0), Vector3(12, 0.5, 14), spec.ground)
+	if ground:
+		ground.material_override = Materials.ground(spec.ground)
+	if site == 0:
+		_apply_benchmark_look(spec.ground)
 	for side: float in [-1.0, 1.0]:
 		_site_box(Vector3(side * 5.9, 0.17, 0), Vector3(0.2, 0.34, 14), Color.TRANSPARENT)
 		_site_box(Vector3(0, 0.17, side * 6.9), Vector3(12, 0.34, 0.2), Color.TRANSPARENT)
@@ -232,9 +257,15 @@ func _ready() -> void:
 	var effects := ImpactEffects.new()
 	effects.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(effects)
+	_ambience = SoundLibrary.new()
+	add_child(_ambience)
+	_ambience.play_loop("ambience", "lib_loop_ambience_loop.wav", &"Environment", -24.0)
+	_ambience.play_loop("music", "lib_loop_music_game.wav", &"Music", -20.0)
 	crane.contact.connect(wall.receive_contact)
 	crane.swing_released.connect(_record_swing)
 	wall.progress_changed.connect(_update_readout)
+	wall.brace_blocked.connect(_on_brace_blocked)
+	wall.brace_released.connect(func(_id: StringName) -> void: _update_readout(0))
 	wall.piece_detached.connect(_score_feedback)
 	wall.material_impact.connect(effects.play)
 	if OS.is_debug_build():
@@ -245,10 +276,50 @@ func _ready() -> void:
 		_update_readout(0)
 		get_tree().paused = true
 		_backdrop.show()
+		_board.exit_to_menu = exit_to_menu
+		_board.close_label = "Main menu" if exit_to_menu else "Back to site"
 		_board.show_career(_career)
-		_board.show_home(site)
+		if open_view == "home":
+			_board.show_home(site)
+		elif open_view == "briefing":
+			_board.show_home(site)
+			_board.show_briefing(_resume_site())
+		else:
+			_board.open_view(open_view)
 	else:
 		_begin_attempt()
+
+
+func _apply_benchmark_look(ground_tint: Color) -> void:
+	# Bright blue sky for this site only. Other sites keep the shared sky.
+	var sky := Sky.new()
+	var material := ProceduralSkyMaterial.new()
+	material.sky_top_color = Color("#54bdf5")
+	material.sky_horizon_color = Color("#cfeeff")
+	material.ground_bottom_color = Color("#f3cf95")
+	material.ground_horizon_color = Color("#fff5df")
+	material.sun_angle_max = 22.0
+	sky.sky_material = material
+	$Environment.environment.sky = sky
+	# Warm sandy yard under the crane, green strips at the edges, and bright
+	# flowers along the path to the practice wall. Visual meshes only.
+	var dress := Node3D.new()
+	$Site.add_child(dress)
+	var yard := Graybox.box(dress, Vector3(0, 0.06, 0.6), Vector3(11.6, 0.024, 13.6), BENCHMARK_TINTS.ground)
+	yard.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Graybox.box(dress, Vector3(-5.4, 0.09, -2.5), Vector3(1.0, 0.06, 9.0), BENCHMARK_TINTS.grass).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Graybox.box(dress, Vector3(5.4, 0.09, -2.5), Vector3(1.0, 0.06, 9.0), BENCHMARK_TINTS.grass).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Graybox.box(dress, Vector3(0, 0.09, -6.4), Vector3(11.8, 0.06, 1.0), BENCHMARK_TINTS.grass).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Graybox.box(dress, Vector3(0, 0.08, 2.2), Vector3(2.2, 0.04, 7.0), BENCHMARK_TINTS.path).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for x: float in [-4.6, -3.4, 3.4, 4.6]:
+		Graybox.box(dress, Vector3(x, 0.16, -5.9), Vector3(0.9, 0.32, 0.5), BENCHMARK_TINTS.hedge)
+	for i: int in range(14):
+		var x := -5.0 + float(i) * 0.77
+		var tint: Color = BENCHMARK_TINTS.flower if i % 2 == 0 else BENCHMARK_TINTS.flower2
+		Graybox.box(dress, Vector3(x, 0.10, -5.35), Vector3(0.22, 0.20, 0.22), tint).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for side: float in [-1.0, 1.0]:
+		Graybox.box(dress, Vector3(side * 3.1, 0.22, -2.3), Vector3(0.28, 0.44, 0.28), BENCHMARK_TINTS.flower)
+		Graybox.box(dress, Vector3(side * 3.1, 0.44, -2.3), Vector3(0.34, 0.10, 0.34), BENCHMARK_TINTS.path)
 
 
 func _record_swing() -> void:
@@ -331,7 +402,8 @@ func _layout_hud() -> void:
 	var reference := Vector2i(1080, 1600) if portrait else Vector2i(1920, 1080)
 	if get_window().content_scale_size != reference:
 		get_window().content_scale_size = reference
-	var size := get_viewport().get_visible_rect().size
+	var fit := minf(physical.x / float(reference.x), physical.y / float(reference.y))
+	var size := physical / maxf(fit, 0.01)
 	var safe := DisplayServer.get_display_safe_area() if _mobile else Rect2i()
 	var key := "%s %s %s" % [size, physical, safe]
 	if key == _last_display:
@@ -483,9 +555,21 @@ func _open_board() -> void:
 	_set_paused(true)
 
 
+func _resume_site() -> int:
+	for index in Catalog.ORDER:
+		if _career.best(Catalog.SPECS[index].id) < 3:
+			return index
+	return Catalog.ORDER[0]
+
+
 func _close_board() -> void:
 	if _board.is_briefing():
 		_board.display_contracts()
+		return
+	if exit_to_menu:
+		get_tree().paused = false
+		_restart_pending = true
+		get_tree().change_scene_to_file(MENU)
 		return
 	if brief_on_open and _attempt.state == ContractAttempt.State.READY:
 		_board.show_home(site)
@@ -687,6 +771,8 @@ func _show_result() -> void:
 		_result.set_award(_attempt.stars, int(receipt.earned), int(receipt.get("xp", 0)))
 		var spec := Catalog.SPECS[site]
 		var details := "%s  ·  %d%% demolished  ·  %s" % [spec.title, _attempt.progress, _swing_count(_attempt.swings)]
+		if Catalog.next(site) == Catalog.ORDER[0]:
+			details = "Campaign complete  ·  " + details
 		_result.set_evaluation([spec.primary, spec.efficiency, spec.mastery_label],
 			[true, _attempt.efficiency_met, _attempt.precision], bool(receipt.improved))
 		if status == ContractSave.Status.APPLIED:
@@ -758,6 +844,10 @@ func _result_secondary() -> void:
 		_next_site()
 
 
+func _on_brace_blocked(_id: StringName) -> void:
+	_banner.announce("Support braced", "Release its pin before this section can fall", 2)
+
+
 func _update_readout(_detached: int) -> void:
 	_readout.text = Catalog.SPECS[site].title
 	if _attempt.update_progress(wall.detached_weight, wall.total_weight, wall.recovered, wall.clearance_ready):
@@ -783,12 +873,14 @@ func _update_readout(_detached: int) -> void:
 	elif spec.time_limit > 0.0:
 		_limits.text = "%ds left" % ceili(maxf(0.0, spec.time_limit - _attempt.elapsed))
 	if spec.clearance_zone.has_area() and wall.detached_weight == wall.total_weight and not wall.clearance_ready:
-		objective = "Clear settled rubble from the marked lane"
+		objective = "Keep the marked approach clear of rubble"
 	if not spec.salvage_piece.is_empty() and not wall.recovered:
 		objective += " · Waiting for crate recovery"
 	if wall.protected_damage or _restricted_breach:
 		objective += " · Site protection breached"
 	var hint := spec.hud_hint if not spec.hud_hint.is_empty() else spec.tutorial
+	if not wall.braced_until.is_empty():
+		hint = "A braced support is locked. Release its pin before it can be knocked out."
 	_hint.text = "%s\n%s" % [objective, hint]
 
 
@@ -796,15 +888,17 @@ func _swing_count(count: int) -> String:
 	return "%d %s" % [count, "swing" if count == 1 else "swings"]
 
 
-func _site_box(at: Vector3, dimensions: Vector3, color: Color) -> void:
+func _site_box(at: Vector3, dimensions: Vector3, color: Color) -> MeshInstance3D:
 	var body := StaticBody3D.new()
 	body.position = at
 	body.collision_layer = Graybox.SITE
 	body.collision_mask = 0
 	Graybox.collider(body, dimensions)
+	var visual: MeshInstance3D = null
 	if color.a > 0.0:
-		Graybox.box(body, Vector3.ZERO, dimensions, color)
+		visual = Graybox.box(body, Vector3.ZERO, dimensions, color)
 	$Site.add_child(body)
+	return visual
 
 
 func _label(parent: Control, content: String, font_size: int) -> Label:

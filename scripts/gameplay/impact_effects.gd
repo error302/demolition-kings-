@@ -1,16 +1,10 @@
 extends Node3D
 
-const CONTACTS := {
-	&"stone": preload("res://assets/audio/stone_contact.wav"),
-	&"timber": preload("res://assets/audio/timber_contact.wav"),
-	&"steel": preload("res://assets/audio/steel_contact.wav"),
-	&"glass": preload("res://assets/audio/glass_contact.wav"),
-}
-const BALL_IMPACT := preload("res://assets/audio/ball_impact.wav")
+const SoundLibrary := preload("res://scripts/gameplay/sound_library.gd")
 const POOL_SIZE := 3
 
 var _dust: Array[CPUParticles3D] = []
-var _voices: Array[AudioStreamPlayer3D] = []
+var _sounds: SoundLibrary
 var _cursor := 0
 
 
@@ -49,18 +43,12 @@ func _ready() -> void:
 		add_child(puff)
 		puff.emitting = DisplayServer.get_name() != "headless"
 		_dust.append(puff)
-		var voice := AudioStreamPlayer3D.new()
-		voice.bus = &"Destruction"
-		voice.unit_size = 8.0
-		voice.max_distance = 35.0
-		voice.max_db = 0.0
-		add_child(voice)
-		_voices.append(voice)
+	_sounds = SoundLibrary.new()
+	add_child(_sounds)
 
 
 func play(point: Vector3, intensity: float, direct: bool, surface: StringName) -> void:
 	var puff := _dust[_cursor]
-	var voice := _voices[_cursor]
 	_cursor = (_cursor + 1) % POOL_SIZE
 	var strength := clampf(intensity / 12.0, 0.25, 1.0)
 	puff.global_position = point
@@ -75,8 +63,19 @@ func play(point: Vector3, intensity: float, direct: bool, surface: StringName) -
 	puff.initial_velocity_max = (4.1 if direct else 2.7) * strength + 0.5
 	puff.restart()
 	puff.emitting = surface != &"steel" or direct
-	voice.global_position = point
-	voice.stream = BALL_IMPACT if direct and surface == &"stone" else CONTACTS.get(surface, CONTACTS[&"stone"])
-	voice.pitch_scale = lerpf(1.12, 0.86, strength)
-	voice.volume_db = lerpf(-11.0, -3.0, strength) if direct else lerpf(-23.0, -13.0, strength)
-	voice.play()
+	# Pick a library sound with variation. Direct heavy hits use the break
+	# sounds; lighter contact uses material hits. Strong hits layer a thump.
+	var group := "%s_hit" % str(surface)
+	if direct and strength > 0.72:
+		match surface:
+			&"concrete", &"stone":
+				group = "concrete_break"
+			&"timber":
+				group = "timber_break"
+			&"steel":
+				group = "steel_bend"
+			&"glass":
+				group = "glass_shatter"
+	_sounds.play_at(group, point, strength if direct else strength * 0.55)
+	if direct and strength > 0.8:
+		_sounds.play_at("rubble", point, strength * 0.7)

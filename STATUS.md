@@ -1,6 +1,6 @@
 # Demolition King current status
 
-Updated 2026-12-11 against Godot 4.7.2. The current contract build is 0.15.0.
+Updated 2026-12-11 against Godot 4.7.2. The current contract build is 0.16.0.
 
 | ID | State | Evidence / gate |
 |---|---|---|
@@ -10,7 +10,7 @@ Updated 2026-12-11 against Godot 4.7.2. The current contract build is 0.15.0.
 | M3 | PASS | The offline APK passed swipe-to-result, replay, next contract, abort, cold relaunch and ten consecutive retries on the S22. One first clear earned 220 coins, a distinct replay earned 64, and duplicate taps and restarts left the saved 284-coin balance unchanged. |
 | M4 | IN PROGRESS | Direct swipes, two-finger camera ownership, animated tracks, event-driven audio, the landscape-first HUD and cinematic awards are integrated. The S22 Industrial routes passed in Portrait. The wider device matrix and hands-on audio mix review remain open. |
 | M5 | NOT STARTED | Excavator and bulldozer. |
-| M6 | PARTIAL | XP, five medal tiers, contract bests and selectable earned equipment work across 28 sites. Final Shift and King's Contract remain to be authored. |
+| M6 | PARTIAL | XP, five medal tiers, contract bests and selectable earned equipment work across all 30 sites. The desktop campaign earns three stars on every contract from a fresh offline career. Final Shift and King's Contract still need a physical-device playtest. |
 | M7 | NOT STARTED | Optimization, accessibility and device matrix. |
 | M8 | NOT STARTED | Optional rewarded ads and consent. |
 | M9 | NOT STARTED | Release AAB, store assets and testing tracks. |
@@ -63,3 +63,45 @@ Build 0.15.0 adds Twin Towers, Workshop Strip and Clear Access. A real-time desk
 The revised signed 0.15.0 APK is installed on the Galaxy S22. The wider Twin Towers briefing shows both tower crowns. Twin Towers, Workshop Strip and Clear Access earned three stars in both Portrait and Landscape in two, one and two swings respectively. Twin Towers released and retired all 28 pieces, with no escapes and p95 frame times of 12.41 ms in Portrait and 13.26 ms in Landscape.
 
 The in-place update preserved the existing career. After the six playtests, the save held 28 perfect contracts, 7,300 coins and 5,820 XP. A cold launch verified the original Portrait preference and the saved career. Final Shift is the next contract to author.
+
+Build 0.16.0 completes the campaign with Final Shift and King's Contract. Final Shift is a 30-second Industrial job: the concrete forge foot holds the charging gantry at normal height and the raised steel hanger holds it on the left. A normal strike, a left drive, a short upward hoist drag and a second strike drop an 18-module stack in a 16-piece chain. King's Contract is a 38-second clearance job: two crown abutments hold the crown span, the release chain drops 13 modules, and the marked ceremonial approach on the left must be free of settled rubble. Both jobs use the existing ContractSpec resources, support graph, debris budget, objective events, career, achievements and save path.
+
+The real-time desktop campaign now clears all 30 contracts at three stars, including the earlier 28. The portrait and landscape desktop control fixtures pass both new routes in two swings. The content validator accepts 30 resources. First Swing, structure graph, M2 sites, contract field failures, gesture and M3 save fixtures pass. The new finale fixture covers a three-swing two-star clear, a timed failure, a first 220-coin mastery, one duplicate settlement with no extra pay and a 56-coin distinct replay.
+
+Blender 5.3 generated `final_shift.glb`, `kings_contract.glb` and two facade skins from `source_art/build_final_shift.py`. Scenery is static and adds no physics bodies. Frame times for the new sites were measured on desktop only. The S22 has not run Final Shift or King's Contract yet, so the device gate for M6 stays open.
+
+## 0.17.0 startup and menu pass
+
+Build 0.17.0 replaces the direct-to-contract start with an application flow: a Nurheli Solutions splash, a threaded load of the menu, then an animated main menu. `project.godot` now starts at `scenes/boot/boot.tscn`. The old `scenes/contracts/dispatch.tscn` still opens the career board, but only when the player asks for it.
+
+The menu is a real 3D diorama: the shared street, an authored site backdrop, the crawler crane with a slow turret sway and a hanging ball on a live cable, drifting camera, sky environment and slow dust. It shows the player rank, coins and the next contract, and it offers Continue career (Start career for a new save), Contracts, Machinery garage, Trophy room and Settings. Free Demolition is not offered because it is not implemented. The layout is a bottom sheet in portrait and a left panel in landscape, with a 1080 × 1600 and 1920 × 1080 reference canvas and Android safe-area clamping.
+
+Navigation uses five hub scenes that inherit the dispatch scene with an `open_view` value. Closing a hub returns to the menu. Continue career opens the next uncleared briefing.
+
+The visual pass adds a CC0 Poly Haven sky, a CC0 ambientCG concrete ground material with triplanar mapping, and Barlow display and body fonts in the shared theme. The sky and the textured ground are applied to every contract scene and to the 3D preview.
+
+Not done in this build: the 80–120 sound library and audio bus mix, the pooled VFX library, the premium pass on the first five contracts, device profiling and release preparation. The S22 has not run this build. Recommended scores are in [the assessment](docs/ASSESSMENT.md).
+
+## 0.17.1 Final Shift order lock
+
+Final Shift no longer repeats the low-support plus raised-support shape on its own. The steel `ChargingHanger` is now braced by the concrete `ForgeFoot`: while the foot stands, a direct hit on the hanger is spent but deals no damage and releases nothing. When the foot falls, the brace opens with a metal cue and the hanger can be knocked out.
+
+The tested two-swing route is unchanged. A normal strike drops the foot, the 72-tick left drive and the 0.25 hoist line up the freed hanger, and the second strike still releases 18/18 modules in a 16-piece chain for three stars. A new fixture proves the gate: the hanger first costs one swing, `brace_blocks` is at least one, the hanger keeps its target layer and nothing detaches.
+
+The braced modules are declared per contract with `braced = [{"id": ..., "requires": ...}]` on the contract resource. Other 29 contracts leave the list empty, so their tests and routes are unchanged. The brace is drawn as a thin steel strut between the two modules and the HUD replaces its hint with the lock rule while the pin stands.
+
+## 0.17.2 King's Contract approach check
+
+The marked approach was tested as a possible gate. Seven route variants ran on the real site and stopped after the debris settled: the authored two-swing route, an extra swing 1.4 s after the second, a third swing after driving left, a third swing after driving forward, a third swing after driving into the pile, a lower second strike, a wide left drive, a reversed strike order and a first strike on the span.
+
+Every variant that cleared the job left the approach lane empty. The extra swings recorded no new direct contact, so they never reached the settled rubble. A grid search over 1.6 × 1.2 m zones from x −3.6 to 0.8 and z −2.6 to 2.6 found no zone that the authored route keeps clear while a careless route fouls it by two or more modules.
+
+The lane therefore cannot be an honest puzzle gate without changing the collapse, which would put the tested route at risk. It stays out of the fall path, and the briefing now says so: the span is cut to fall into the yard, away from the approach. The briefing no longer says "reopen the approach", the mastery line is only the two-swing, sixteen-second finish with the foundation stone intact, and the HUD objective reads "Keep the marked approach clear of rubble".
+
+The lane moved to `Rect2(-3.55, 0.45, 2.05, 1.70)`, clear of the crane and further from the debris field. The finale fixture now measures the gap from settled debris to the lane and fails below 0.5 m. The authored route measures 0.87 m.
+
+## 0.17.3 isolated test careers
+
+Scene fixtures no longer share the player's career save. `ContractSave.override_path` lets a fixture point the save at its own random `user://test-<name>-<id>` file before it loads a scene, and `ContractSave.fixture_path()` and `ContractSave.remove_files()` create and clean up that file. The game itself still uses `user://career` when no override is set.
+
+The campaign and finale fixtures pass after the change. The campaign clears all 30 contracts at three stars, and the finale fixture reports 0 failures. Two scene fixtures were also run at the same time as a direct check: First Swing passed 13 checks and the M2 sites fixture passed 7 checks, with both processes exiting 0. No `test-...` save files remained after those runs.

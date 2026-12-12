@@ -29,11 +29,18 @@ const CATEGORIES := ["Standard demolition", "Precision", "Limited swings", "Time
 @export var require_preservation := false
 @export var mastery_seconds := 0.0
 @export var pieces: Array[Dictionary] = []
+# Optional order lock: {"id": "ChargingHanger", "requires": "ForgeFoot"} keeps
+# the first module intact until the second module has been released.
+@export var braced: Array[Dictionary] = []
 @export var protected_objects: Array[Dictionary] = []
 @export var restricted := Rect2()
 @export var salvage_piece: StringName
 @export var recovery_zone := Rect2()
 @export var clearance_zone := Rect2()
+# Loose rubble chunks ({id, position, size, tint, mass}) placed outside any
+# clearance zone. A careless swing can knock them into the zone; while one
+# rests there the clearance stays blocked.
+@export var loose_rubble: Array[Dictionary] = []
 @export var scenery: PackedScene
 @export var ground := Color("#555e62")
 @export var camera_focus := Vector3(0, 1.65, 0.7)
