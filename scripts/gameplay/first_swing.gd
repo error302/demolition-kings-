@@ -99,6 +99,8 @@ var _pause_sheet: PanelContainer
 var _pause_actions: VBoxContainer
 var _pause_scrim: ColorRect
 var _settings: GestureSettings
+var _pause_shake: CheckButton
+var _pause_reduced: CheckButton
 var _gesture_voice: AudioStreamPlayer3D
 var _last_display := ""
 var _safe_area_timer := 0.0
@@ -130,9 +132,7 @@ func _ready() -> void:
 	Graybox.mark_restricted($Site, spec.restricted, Crane.BASE.z)
 	Graybox.mark_clearance($Site, spec.clearance_zone)
 	if spec.recovery_zone.has_area():
-		var zone := spec.recovery_zone
-		Graybox.box($Site, Vector3(zone.get_center().x, 0.014, zone.get_center().y),
-			Vector3(zone.size.x, 0.025, zone.size.y), Color("#438e7e"))
+		Graybox.mark_recovery($Site, spec.recovery_zone)
 	_camera_offset = ($Camera.position - _camera_focus) * 0.77
 	_camera_gestures.place($Camera, _camera_focus, _camera_offset, 0.0)
 	var ground := _site_box(Vector3(0, -0.25, 0), Vector3(12, 0.5, 14), spec.ground)
@@ -216,21 +216,21 @@ func _ready() -> void:
 	_reset.text = "Retry"
 	_reset.add_theme_font_size_override("font_size", 29)
 	_pause_actions.add_child(_reset)
-	_reset.custom_minimum_size.y = 66
+	_reset.custom_minimum_size.y = 96
 	_reset.hide()
 	_reset.pressed.connect(_restart)
 	_next = Button.new()
 	_next.text = "Next contract"
 	_next.add_theme_font_size_override("font_size", 29)
 	_pause_actions.add_child(_next)
-	_next.custom_minimum_size.y = 66
+	_next.custom_minimum_size.y = 96
 	_next.hide()
 	_next.pressed.connect(_next_site)
 	_end = Button.new()
 	_end.text = "End attempt"
 	_end.add_theme_font_size_override("font_size", 29)
 	_pause_actions.add_child(_end)
-	_end.custom_minimum_size.y = 66
+	_end.custom_minimum_size.y = 96
 	_end.hide()
 	_end.pressed.connect(_end_attempt)
 	_career_button = Button.new()
@@ -434,6 +434,17 @@ func _mount_gestures(overlay: Control) -> void:
 	_touch.reset_requested.connect(func(point: Vector2) -> void: _reset_camera.call_deferred(point))
 	_settings = GestureSettings.new()
 	_pause_actions.add_child(_settings)
+	_pause_shake = _pause_toggle("Camera shake")
+	_pause_shake.toggled.connect(func(value: bool) -> void:
+		_result.preferences.camera_shake = value
+		_result.preferences.save_settings()
+		if not value:
+			_effects.clear_motion())
+	_pause_reduced = _pause_toggle("Reduce motion")
+	_pause_reduced.toggled.connect(func(value: bool) -> void:
+		_result.preferences.reduced = value
+		_result.preferences.save_settings()
+		_apply_display())
 	var sensitivity := _settings.values()
 	_touch.sensitivity = sensitivity.x
 	_camera_gestures.sensitivity = sensitivity.y
@@ -442,11 +453,22 @@ func _mount_gestures(overlay: Control) -> void:
 		_camera_gestures.sensitivity = camera)
 
 
+func _pause_toggle(title: String) -> CheckButton:
+	var toggle := CheckButton.new()
+	toggle.text = title
+	toggle.add_theme_font_size_override("font_size", 29)
+	toggle.custom_minimum_size.y = 88
+	_pause_actions.add_child(toggle)
+	return toggle
+
+
 func _apply_display() -> void:
 	var prefs := _result.preferences
 	prefs.apply_graphics(get_viewport())
 	$Sun.shadow_enabled = not prefs.low
 	_effects.configure(prefs.low)
+	_coach.add_theme_font_size_override("font_size", 34 if prefs.large_hud else 29)
+	_pause_notice.add_theme_font_size_override("font_size", 30 if prefs.large_hud else 25)
 	_hint.add_theme_font_size_override("font_size", 34 if prefs.large_hud else 27)
 	_hint.add_theme_color_override("font_color", Color.WHITE if prefs.large_hud else Color("#d8dbd5"))
 	_readout.add_theme_font_size_override("font_size", 46 if prefs.large_hud else 40)
@@ -478,7 +500,7 @@ func _layout_hud() -> void:
 	var scale := size / physical if physical.x > 0 and physical.y > 0 else Vector2.ONE
 	var start := Vector2.ZERO
 	var end := size
-	if safe.has_area() and safe.size.x >= physical.x * 0.70 and safe.size.y >= physical.y * 0.70:
+	if safe.has_area() and safe.size.x >= physical.x * 0.60 and safe.size.y >= physical.y * 0.60:
 		start = (Vector2(safe.position) * scale).clamp(Vector2.ZERO, size)
 		end = (Vector2(safe.end) * scale).clamp(Vector2.ZERO, size)
 	var margin := Vector2(36.0, 27.0)
@@ -490,9 +512,14 @@ func _layout_hud() -> void:
 	_objective_width = minf(670.0 if portrait else 585.0, end.x - start.x - (136.0 if portrait else 320.0))
 	_objectives.position = start
 	_fit_objectives()
-	_place(_pause, Vector2(end.x - 116, start.y), Vector2(116, 73))
-	_place(_career_button, Vector2(end.x - 278, start.y), Vector2(146, 73))
-	_place(_limits, Vector2(end.x - 313, start.y + 83), Vector2(313, 120))
+	if left_handed:
+		_place(_pause, Vector2(start.x, start.y), Vector2(116, 110))
+		_place(_career_button, Vector2(start.x + 132, start.y), Vector2(146, 110))
+		_place(_limits, Vector2(start.x, start.y + 120), Vector2(313, 120))
+	else:
+		_place(_pause, Vector2(end.x - 116, start.y), Vector2(116, 110))
+		_place(_career_button, Vector2(end.x - 278, start.y), Vector2(146, 110))
+		_place(_limits, Vector2(end.x - 313, start.y + 120), Vector2(313, 120))
 	var coach_width := minf(920.0, end.x - start.x - (0.0 if portrait else 500.0))
 	_coach.text = "Swipe on the left to swing  ·  Drag the right to orbit  ·  Pinch to zoom" if left_handed \
 		else "Swipe on the right to swing  ·  Drag the left to orbit  ·  Pinch to zoom"
@@ -514,7 +541,7 @@ func _layout_hud() -> void:
 		Vector2(670.0, 85.0))
 	_diagnostics.position = start + Vector2(0, 170)
 	var pause_width := minf(590.0, end.x - start.x)
-	_place(_pause_sheet, Vector2(end.x - pause_width, start.y + 96), Vector2(pause_width, 0))
+	_place(_pause_sheet, Vector2(start.x if left_handed else end.x - pause_width, start.y + 120), Vector2(pause_width, 0))
 	_result.layout(Rect2(start, end - start), portrait)
 	if is_instance_valid(_touch):
 		_touch.layout(Rect2(start, end - start), left_handed)
@@ -734,6 +761,11 @@ func _set_paused(value: bool) -> void:
 	_pause_notice.text = "Free play — nothing is saved." if ContractSave.sandbox else "Leaving ends this attempt."
 	if is_instance_valid(_settings):
 		_settings.visible = can_abandon
+	if is_instance_valid(_pause_shake):
+		_pause_shake.set_pressed_no_signal(_result.preferences.camera_shake)
+		_pause_shake.visible = can_abandon
+		_pause_reduced.set_pressed_no_signal(_result.preferences.reduced)
+		_pause_reduced.visible = can_abandon
 		var active := not value and _attempt.state == ContractAttempt.State.ACTIVE
 		_touch.visible = active
 		_touch.set_process_input(active)

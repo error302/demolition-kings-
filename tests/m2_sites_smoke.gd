@@ -67,6 +67,14 @@ func _run() -> void:
 		and fresh.pending_count() == 0, "Tower restart clears pieces, queues, and counters")
 	_check((fresh.get_node("Plinth").get_child(1) as MeshInstance3D).mesh is BoxMesh,
 		"Restart clears fracture geometry")
+	change_scene_to_file("res://scenes/contracts/service_lane.tscn")
+	await scene_changed
+	await _ticks(5)
+	var lane := current_scene.get_node("TargetWall") as Wall
+	var marker := lane.find_child("ProtectedMarker", true, false) as Node3D
+	_check(marker != null, "Protected props carry the non-color marker")
+	_check(marker != null and marker.get_parent().has_meta(&"protected"),
+		"Marker sits on a protected prop")
 	Save.remove_files(_save_path)
 	if _failures == 0:
 		print("TEST PASS m2_sites_smoke checks=%d failures=0" % _checks)

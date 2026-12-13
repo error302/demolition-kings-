@@ -157,6 +157,7 @@ func _add_protected(item: Dictionary) -> void:
 	prop.set_meta(&"protected", true)
 	Graybox.collider(prop, item.size)
 	Graybox.box(prop, Vector3.ZERO, item.size, Color(item.tint))
+	Graybox.mark_protected(prop, item.size)
 	Graybox.add_details(prop, item)
 	add_child(prop)
 	var sensor := Area3D.new()

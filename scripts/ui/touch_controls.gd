@@ -255,14 +255,18 @@ func _draw() -> void:
 	for step in range(4):
 		var tick := Vector2.RIGHT.rotated(PI * 0.5 * step)
 		draw_line(stick_origin + tick * 61.0, stick_origin + tick * 72.0, GOLD, 2.0, true)
-	draw_circle(stick_tip, 38.0 if strong else 29.0, GOLD, true, -1.0, true)
+	draw_circle(stick_tip, 52.0 if strong else 44.0, GOLD, true, -1.0, true)
 	var font := get_theme_default_font()
-	var label_color := Color("#f2efe6", 0.6)
-	draw_string(font, stick_origin + Vector2(-34, RADIUS + 30), "DRIVE",
-		HORIZONTAL_ALIGNMENT_CENTER, 68.0, 21, label_color)
+	var label_color := Color("#f2efe6", 0.92)
+	var drive_pos := stick_origin + Vector2(-44, RADIUS + 34)
+	drive_pos.x = clampf(drive_pos.x, drive_area.position.x, maxf(drive_area.position.x, drive_area.end.x - 88.0))
+	drive_pos.y = minf(drive_pos.y, drive_area.end.y - 8.0)
+	draw_string_outline(font, drive_pos, "DRIVE", HORIZONTAL_ALIGNMENT_CENTER, 88.0, 27, 6, Color("#182129", 0.85))
+	draw_string(font, drive_pos, "DRIVE", HORIZONTAL_ALIGNMENT_CENTER, 88.0, 27, label_color)
 	if not bulldozer:
-		draw_string(font, swing_area.position + Vector2(14, 34), "SWING",
-			HORIZONTAL_ALIGNMENT_LEFT, -1.0, 21, Color("#f2efe6", 0.45))
+		var swing_pos := swing_area.position + Vector2(14, 40)
+		draw_string_outline(font, swing_pos, "SWING", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 27, 6, Color("#182129", 0.8))
+		draw_string(font, swing_pos, "SWING", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 27, Color("#f2efe6", 0.8))
 	for index in _owners:
 		if _owners[index] == Action.SWING:
 			var origin := _origins[index]
@@ -290,9 +294,10 @@ func _draw() -> void:
 	var lift_center := hoist_area.get_center() - Vector2(0, 12)
 	draw_style_box(_rail, Rect2(lift_center - Vector2(24, 75), Vector2(48, 150)))
 	draw_line(lift_center - Vector2(0, 53), lift_center + Vector2(0, 53), GOLD.darkened(0.45), 3.0, true)
-	draw_circle(lift_center + Vector2(0, lerpf(53.0, -53.0, _height)), 21.0 if strong else 15.0, GOLD, true, -1.0, true)
-	draw_string(font, lift_center + Vector2(-40, 128), "HEIGHT",
-		HORIZONTAL_ALIGNMENT_CENTER, 80.0, 21, label_color)
+	draw_circle(lift_center + Vector2(0, lerpf(53.0, -53.0, _height)), 32.0 if strong else 26.0, GOLD, true, -1.0, true)
+	var height_pos := lift_center + Vector2(-44, 128)
+	draw_string_outline(font, height_pos, "HEIGHT", HORIZONTAL_ALIGNMENT_CENTER, 88.0, 27, 6, Color("#182129", 0.85))
+	draw_string(font, height_pos, "HEIGHT", HORIZONTAL_ALIGNMENT_CENTER, 88.0, 27, label_color)
 	var hook := lift_center + Vector2(0, 96)
 	if bulldozer:
 		draw_polyline(PackedVector2Array([hook + Vector2(-16, -10), hook + Vector2(-12, 0), hook + Vector2(12, 0), hook + Vector2(16, -10)]), GOLD, 4.0, true)

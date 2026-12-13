@@ -72,7 +72,7 @@ func _ready() -> void:
 	masthead.add_child(_title)
 	_skip = Button.new()
 	_skip.text = "Skip"
-	_skip.custom_minimum_size = Vector2(102, 58)
+	_skip.custom_minimum_size = Vector2(120, 88)
 	_skip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	masthead.add_child(_skip)
 	_skip.pressed.connect(_finish_early)
@@ -135,7 +135,7 @@ func _ready() -> void:
 	_secondary = _button(actions, false)
 	bonus = Button.new()
 	bonus.text = "Watch an ad for 50 extra coins"
-	bonus.custom_minimum_size.y = 88
+	bonus.custom_minimum_size.y = 110
 	bonus.hide()
 	column.add_child(bonus)
 	_primary.pressed.connect(func() -> void: primary_pressed.emit())
@@ -305,7 +305,7 @@ func silence() -> void:
 
 func _button(container: HBoxContainer, primary: bool) -> Button:
 	var button := Button.new()
-	button.custom_minimum_size.y = 102
+	button.custom_minimum_size.y = 112
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.add_theme_font_size_override("font_size", 30)
 	if primary:

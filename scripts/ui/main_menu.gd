@@ -162,7 +162,7 @@ func _build_ui() -> void:
 	_action(destinations, "Settings", _open.bind("settings"))
 	_switch = _action(_overlay, "Back to my career" if Save.guest else "Play as guest", _switch_profile)
 	_switch.size_flags_horizontal = Control.SIZE_SHRINK_END
-	_switch.custom_minimum_size = Vector2(350, 96)
+	_switch.custom_minimum_size = Vector2(350, 112)
 	_fade = ColorRect.new()
 	_fade.color = Color("#0d171f")
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE

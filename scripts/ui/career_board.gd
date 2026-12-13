@@ -273,7 +273,7 @@ func _contracts(profile: Dictionary) -> void:
 			row.add_child(_texture(ON if star < _save.best(spec.id) else OFF, Vector2(53, 53)))
 		var inspect := Button.new()
 		inspect.text = "Play free" if Save.sandbox else "Briefing"
-		inspect.custom_minimum_size = Vector2(168, 86)
+		inspect.custom_minimum_size = Vector2(168, 110)
 		inspect.add_theme_font_size_override("font_size", 25)
 		row.add_child(inspect)
 		inspect.pressed.connect(show_briefing.bind(index))
@@ -300,7 +300,7 @@ func _open_district(district: String) -> void:
 func _page_button(row: HBoxContainer, label: String, target: int, enabled: bool) -> void:
 	var button := Button.new()
 	button.text = label
-	button.custom_minimum_size = Vector2(230, 64)
+	button.custom_minimum_size = Vector2(240, 96)
 	button.add_theme_font_size_override("font_size", 25)
 	button.disabled = not enabled
 	row.add_child(button)
@@ -439,7 +439,7 @@ func _store(profile: Dictionary, message := "") -> void:
 			_label(copy, "Earn %d more coins" % (price - _save.coins()), 24, Color("#ffca81"))
 		var review := _button(row, "Owned" if price < 0 else "%d coins" % price, _review.bind(id, tier), price > 0)
 		review.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		review.custom_minimum_size = Vector2(194, 96)
+		review.custom_minimum_size = Vector2(200, 110)
 		review.disabled = price < 0 or not available or price > _save.coins()
 		if id == "coast":
 			_button(copy, "Preview finish", _review.bind(id, tier))
@@ -558,7 +558,7 @@ func _choice(title: String, items: Array[String], selected: int, change: Callabl
 	var row := _row()
 	_label(row, title, 29).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var pick := OptionButton.new()
-	pick.custom_minimum_size = Vector2(300, 78)
+	pick.custom_minimum_size = Vector2(300, 104)
 	pick.add_theme_font_size_override("font_size", 28)
 	row.add_child(pick)
 	for item in items:
@@ -584,7 +584,8 @@ func _settings() -> void:
 	_list.add_child(options)
 	_label(options, "Feedback", 31, Color("#eab83f"))
 	_option(options, "Reduce motion", preferences.reduced, func(value: bool) -> void: preferences.reduced = value)
-	_option(options, "Vibration", preferences.vibration, func(value: bool) -> void: preferences.vibration = value)
+	_choice("Vibration", ["Off", "Low", "Standard"], preferences.haptic_intensity,
+		func(index: int) -> void: preferences.set_vibration_level(index))
 	_option(options, "Master audio", preferences.audio, func(value: bool) -> void: preferences.audio = value)
 	_option(options, "Music", preferences.music, func(value: bool) -> void: preferences.music = value)
 	_option(options, "Sound effects", preferences.sound_effects, func(value: bool) -> void: preferences.sound_effects = value)
@@ -609,7 +610,7 @@ func _settings() -> void:
 		var title_label := _label(display, "Screen orientation", 25)
 		title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var picker := OptionButton.new()
-		picker.custom_minimum_size = Vector2(240, 65)
+		picker.custom_minimum_size = Vector2(260, 92)
 		picker.add_theme_font_size_override("font_size", 25)
 		for choice in ["Follow device", "Portrait", "Landscape", "Reverse landscape"]:
 			picker.add_item(choice)
@@ -626,7 +627,7 @@ func _option(row: BoxContainer, title: String, enabled: bool, apply: Callable) -
 	toggle.button_pressed = enabled
 	toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	toggle.add_theme_font_size_override("font_size", 31)
-	toggle.custom_minimum_size.y = 90
+	toggle.custom_minimum_size.y = 110
 	row.add_child(toggle)
 	toggle.toggled.connect(func(value: bool) -> void:
 		apply.call(value)
@@ -638,7 +639,7 @@ func _option(row: BoxContainer, title: String, enabled: bool, apply: Callable) -
 func _button(parent: Control, title: String, action: Callable, primary := false) -> Button:
 	var button := Button.new()
 	button.text = title
-	button.custom_minimum_size.y = 76
+	button.custom_minimum_size.y = 110
 	button.add_theme_font_size_override("font_size", 29)
 	if primary:
 		button.theme_type_variation = &"PrimaryButton"

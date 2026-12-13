@@ -24,6 +24,8 @@ var _tutorial_label: Label
 var _earned_label: Label
 var _mark_label: Label
 var _daily_label: Label
+var _earned_base := ""
+var _daily_text := ""
 var _start_button: Button
 var _details_width := 610.0
 var _tier := 0
@@ -88,9 +90,11 @@ func present(spec: Spec, earned: String, replay: bool, excavator := false, bulld
 	if OS.has_feature("pc") and "--mouse-play" in OS.get_cmdline_user_args():
 		instruction = instruction.replace("Swipe", "Drag")
 	_tutorial_label = _text(_details, instruction, 23, Color("#bdcbd3"))
+	_earned_base = earned
 	_earned_label = _text(_details, earned, 26, GOLD)
 	var mark_goal := "full clear" if spec.mark_percent >= 100 else "%d%% demolition" % spec.mark_percent
 	_mark_label = _text(_details, "King's Mark — %s, nothing damaged, inside par" % mark_goal, 24, Color("#f5d88c"))
+	_daily_text = daily_text
 	if not daily_text.is_empty():
 		_daily_label = _text(_details, daily_text, 24, Color("#65c993"))
 	var start := Button.new()
@@ -174,14 +178,14 @@ func _apply_tier() -> void:
 	var district_size: int = [30, 21, 18, 17, 17][_tier]
 	var title_size: int = [66, 44, 36, 30, 26][_tier]
 	var machine_size: int = [29, 20, 18, 16, 16][_tier]
-	var back_size: Vector2 = [Vector2(192, 69), Vector2(160, 58), Vector2(138, 50), Vector2(112, 44), Vector2(112, 44)][_tier]
+	var back_size: Vector2 = [Vector2(192, 96), Vector2(176, 84), Vector2(160, 76), Vector2(144, 72), Vector2(144, 72)][_tier]
 	var back_font: int = [32, 23, 20, 18, 18][_tier]
 	var objective_size: int = [32, 23, 20, 18, 18][_tier]
 	var star_size: float = [44.0, 30.0, 26.0, 22.0, 19.0][_tier]
-	var separation: int = [13, 9, 6, 4, 3][_tier]
-	var tutorial_size: int = [29, 20, 18, 16, 16][_tier]
+	var separation: int = [13, 9, 6, 4, 0][_tier]
+	var tutorial_size: int = [29, 20, 18, 16, 14][_tier]
 	var earned_size: int = [31, 22, 20, 18, 18][_tier]
-	var start_height: float = [98.0, 68.0, 58.0, 52.0, 52.0][_tier]
+	var start_height: float = [110.0, 96.0, 88.0, 80.0, 64.0][_tier]
 	var start_font: int = [36, 26, 23, 20, 20][_tier]
 	if _portrait and _safe_rect.size.x < 480.0 and _tier >= 3:
 		# Narrow portrait cannot widen to compensate; keep the previous
@@ -193,7 +197,7 @@ func _apply_tier() -> void:
 		objective_size = 17 if _tier == 3 else 15
 		tutorial_size = 15 if _tier == 3 else 13
 		earned_size = 17 if _tier == 3 else 15
-		start_height = 48.0 if _tier == 3 else 42.0
+		start_height = 56.0 if _tier == 3 else 48.0
 		start_font = 19 if _tier == 3 else 17
 	_district_label.add_theme_font_size_override("font_size", district_size)
 	_title_label.add_theme_font_size_override("font_size", title_size)
@@ -212,6 +216,10 @@ func _apply_tier() -> void:
 	if _daily_label:
 		_daily_label.add_theme_font_size_override("font_size", earned_size)
 		_daily_label.visible = _tier < 4
+	# At the smallest tier the daily bonus merges into the earnings line
+	# instead of disappearing: paid facts are never hidden.
+	_earned_label.text = _earned_base if _tier < 4 or _daily_text.is_empty() \
+		else "%s · %s" % [_earned_base, _daily_text]
 	_start_button.custom_minimum_size.y = start_height
 	_start_button.add_theme_font_size_override("font_size", start_font)
 

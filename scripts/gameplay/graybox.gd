@@ -45,6 +45,34 @@ static func add_details(parent: Node3D, module: Dictionary) -> void:
 		box(parent, detail.position, detail.size, Color(detail.tint))
 
 
+## Universal non-color marker for protected props: dark cap plus two white
+## diagonal bands on the front face, identical on every protected object.
+static func mark_protected(prop: Node3D, size: Vector3) -> void:
+	var marker := Node3D.new()
+	marker.name = "ProtectedMarker"
+	prop.add_child(marker)
+	var cap := box(marker, Vector3(0, size.y * 0.5 + 0.035, 0), Vector3(size.x * 1.08, 0.07, size.z * 1.08), Color("#182129"))
+	cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var band_length := maxf(size.x, size.y) * 1.05
+	for turn: float in [-0.65, 0.65]:
+		var band := box(marker, Vector3(0, 0, size.z * 0.5 + 0.015), Vector3(band_length, 0.1, 0.025), Color("#f5f7fa"))
+		band.rotation.z = turn
+		band.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+static func mark_recovery(parent: Node3D, rect: Rect2) -> void:
+	if not rect.has_area():
+		return
+	var center := rect.get_center()
+	box(parent, Vector3(center.x, 0.014, center.y), Vector3(rect.size.x, 0.025, rect.size.y), Color("#438e7e"))
+	var paint := Color("#eaffcc")
+	var y := 0.032
+	box(parent, Vector3(center.x, y, rect.position.y), Vector3(rect.size.x, 0.02, 0.09), paint)
+	box(parent, Vector3(center.x, y, rect.end.y), Vector3(rect.size.x, 0.02, 0.09), paint)
+	box(parent, Vector3(rect.position.x, y, center.y), Vector3(0.09, 0.02, rect.size.y), paint)
+	box(parent, Vector3(rect.end.x, y, center.y), Vector3(0.09, 0.02, rect.size.y), paint)
+
+
 static func mark_clearance(parent: Node3D, rect: Rect2) -> void:
 	if not rect.has_area():
 		return

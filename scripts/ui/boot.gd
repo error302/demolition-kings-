@@ -13,11 +13,30 @@ var _bar: ProgressBar
 var _status: Label
 var _mark: TextureRect
 var _studio: Label
+var _column: VBoxContainer
 var _preferences := Preferences.new()
 var _started := 0
 var _loaded := false
 var _switched := false
 var _progress: Array = []
+
+
+func _apply_safe_insets() -> void:
+	if not is_instance_valid(_column):
+		return
+	var physical := Vector2(DisplayServer.window_get_size())
+	_column.offset_left = 40
+	_column.offset_right = -40
+	_column.offset_top = 0
+	_column.offset_bottom = 0
+	var safe := DisplayServer.get_display_safe_area()
+	if safe.size.x >= physical.x * 0.6 and safe.size.y >= physical.y * 0.6 and physical.x > 0.0 and physical.y > 0.0:
+		var content := Vector2(get_window().content_scale_size)
+		var unit := content / physical
+		_column.offset_left = maxf(40.0, safe.position.x * unit.x)
+		_column.offset_right = -maxf(40.0, (physical.x - safe.end.x) * unit.x)
+		_column.offset_top = maxf(24.0, safe.position.y * unit.y)
+		_column.offset_bottom = -maxf(24.0, (physical.y - safe.end.y) * unit.y)
 
 
 func _ready() -> void:
@@ -75,14 +94,9 @@ func _ready() -> void:
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	column.offset_left = 40
 	column.offset_right = -40
-	var safe := DisplayServer.get_display_safe_area()
-	if safe.size.x >= physical.x * 0.6 and safe.size.y >= physical.y * 0.6 and physical.x > 0.0 and physical.y > 0.0:
-		var content := Vector2(get_window().content_scale_size)
-		var unit := content / physical
-		column.offset_left = maxf(40.0, safe.position.x * unit.x)
-		column.offset_right = -maxf(40.0, (physical.x - safe.end.x) * unit.x)
-		column.offset_top = maxf(24.0, safe.position.y * unit.y)
-		column.offset_bottom = -maxf(24.0, (physical.y - safe.end.y) * unit.y)
+	_column = column
+	_apply_safe_insets()
+	get_viewport().size_changed.connect(_apply_safe_insets)
 	var seal := PanelContainer.new()
 	seal.custom_minimum_size = Vector2(392, 392)
 	seal.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

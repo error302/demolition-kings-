@@ -13,6 +13,7 @@ var large_hud := false
 var low := false
 var reduced := false
 var vibration := false
+var haptic_intensity := 0
 var audio := true
 var music := true
 var sound_effects := true
@@ -43,6 +44,8 @@ func load_settings() -> void:
 	large_hud = config.get_value("display", "large_hud", false) == true
 	reduced = config.get_value("feedback", "reduced_motion", false) == true
 	vibration = config.get_value("feedback", "vibration", false) == true
+	haptic_intensity = clampi(int(config.get_value("feedback", "haptic_intensity", 2 if vibration else 0)), 0, 2)
+	vibration = haptic_intensity > 0
 	audio = config.get_value("feedback", "audio", true) == true
 	music = config.get_value("feedback", "music", true) == true
 	sound_effects = config.get_value("feedback", "sound_effects", true) == true
@@ -67,6 +70,7 @@ func save_settings() -> void:
 	config.set_value("display", "large_hud", large_hud)
 	config.set_value("feedback", "reduced_motion", reduced)
 	config.set_value("feedback", "vibration", vibration)
+	config.set_value("feedback", "haptic_intensity", haptic_intensity)
 	config.set_value("feedback", "audio", audio)
 	config.set_value("feedback", "music", music)
 	config.set_value("feedback", "sound_effects", sound_effects)
@@ -113,6 +117,12 @@ func _apply_orientation() -> void:
 		DisplayServer.screen_set_orientation(ORIENTATIONS[orientation])
 
 
+func set_vibration_level(level: int) -> void:
+	haptic_intensity = clampi(level, 0, 2)
+	vibration = haptic_intensity > 0
+
+
 func pulse(duration: int) -> void:
-	if vibration and OS.has_feature("mobile"):
-		Input.vibrate_handheld(duration)
+	if haptic_intensity > 0 and OS.has_feature("mobile"):
+		var scaled := duration if haptic_intensity == 2 else maxi(1, roundi(duration * 0.55))
+		Input.vibrate_handheld(scaled)

@@ -27,7 +27,9 @@ Final routes live in `tests/excavator_smoke.gd` through the real gate. Results a
 
 King's Mark fairness: `contract_campaign_smoke` also asserts the Mark on every baseline route — 30/30 earn it, so only First Swing needed its authored `mark_percent = 25`.
 
-Full standard run after all 0.23.0 work: **STANDARD TESTS PASS** — 24 fixtures (run_standard_tests.ps1, Jobs 3) plus `check_loop_seams` (70 fingerprints, 0 changed). Slowest: campaign 292.75s, excavator 165.12s (19 routes), final contracts 78.99s.
+Accessibility re-audit fixes verified by `m2_sites_smoke` (87 checks, protected marker), `display_smoke`, `menu_flow_smoke` and `framing_capture` (66/66 incl. Final Shift at 360×640, 720×400 and 640×360 after the tier-4 compensation above).
+
+Full standard run after all 0.23.0 work: **STANDARD TESTS PASS** — 24 fixtures (run_standard_tests.ps1, Jobs 3) plus `check_loop_seams` (70 fingerprints, 0 changed). Slowest: campaign 383.29s, excavator 220.23s (19 routes), final contracts 96.79s (timings vary with parallel load).
 
 Commands: `& $godot --headless --path . --script res://tests/<fixture>.gd` per fixture. The standard runner (`tests/run_standard_tests.ps1`) now lists 24 fixtures; the full run below supersedes the per-fixture checks. No device run: audio mix, haptic feel and frame times on the S22 remain unverified for 0.23.0.
 

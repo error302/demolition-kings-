@@ -69,9 +69,10 @@ func present(spec: Spec, bulldozer := false) -> void:
 	for item in spec.loose_rubble:
 		Graybox.box(_world, item.position, item.size, Color(item.tint))
 	if spec.recovery_zone.has_area():
-		var zone := spec.recovery_zone
-		Graybox.box(_world, Vector3(zone.get_center().x, 0.015, zone.get_center().y),
-			Vector3(zone.size.x, 0.025, zone.size.y), Color("#438e7e"))
+		Graybox.mark_recovery(_world, spec.recovery_zone)
+	var protected_ids := {}
+	for item in spec.protected_objects:
+		protected_ids[str(item.get("id", ""))] = true
 	var top := 0.0
 	for item in spec.pieces + spec.protected_objects:
 		var box := BoxMesh.new()
@@ -81,6 +82,8 @@ func present(spec: Spec, bulldozer := false) -> void:
 			visual.position.x += Crane.Bulldozer.START.x
 		visual.rotation.z = item.get("roll", 0.0)
 		Graybox.add_details(visual, item)
+		if protected_ids.has(str(item.get("id", ""))):
+			Graybox.mark_protected(visual, item.size)
 		top = maxf(top, item.position.y + item.size.y * 0.5)
 	var tall_offset := maxf(0.0, top - 3.25)
 	_site_target.y = 1.3 + tall_offset * 0.73

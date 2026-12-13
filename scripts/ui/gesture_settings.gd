@@ -42,7 +42,7 @@ func _slider(column: VBoxContainer, title: String, key: String) -> HSlider:
 	label.add_theme_font_size_override("font_size", 29)
 	column.add_child(label)
 	var slider := HSlider.new()
-	slider.custom_minimum_size = Vector2(310.0, 56.0)
+	slider.custom_minimum_size = Vector2(310.0, 88.0)
 	slider.min_value = 0.6
 	slider.max_value = 1.6
 	slider.step = 0.1
