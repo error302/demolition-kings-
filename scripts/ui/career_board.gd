@@ -14,6 +14,7 @@ const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
 const Briefing := preload("res://scripts/ui/contract_briefing.gd")
 const SitePreview := preload("res://scripts/ui/site_preview.gd")
 const Rules := preload("res://scripts/gameplay/contract_rules.gd")
+const DailyJob := preload("res://scripts/gameplay/daily_job.gd")
 const Save := preload("res://scripts/gameplay/contract_save.gd")
 const Preferences := preload("res://scripts/ui/reward_preferences.gd")
 var _headline: Label
@@ -326,7 +327,15 @@ func show_briefing(index: int) -> void:
 	if preferences.overtime and spec.time_limit > 0 and _save.tier("overtime") > 0:
 		extra = Shop.ITEMS.overtime.step
 		award += "   ·   +5s shift"
-	_briefing_page.present(spec, award, best > 0, use_arm, use_dozer, extra)
+	var daily_text := ""
+	var profile := _save.career()
+	var effective := DailyJob.effective_date(profile)
+	var daily_pick := DailyJob.pick(effective, DailyJob.eligible_sites(_save.best_all()))
+	if not daily_pick.is_empty() and int(daily_pick.site) == index \
+			and str(profile.get("daily", {}).get("last", "")) != effective:
+		daily_text = "Today's Job — %s · +%d coins" % [
+			DailyJob.modifier_label(str(daily_pick.modifier)), DailyJob.BONUS]
+	_briefing_page.present(spec, award, best > 0, use_arm, use_dozer, extra, daily_text)
 	_briefing_page.back.connect(display_contracts)
 	_briefing_page.confirmed.connect(func() -> void: site_chosen.emit(index))
 	briefing_changed.emit()

@@ -12,6 +12,7 @@ const Spec := preload("res://scripts/gameplay/contract_spec.gd")
 const ContractRules := preload("res://scripts/gameplay/contract_rules.gd")
 const Shop := preload("res://scripts/gameplay/workshop.gd")
 const ContractSave := preload("res://scripts/gameplay/contract_save.gd")
+const DailyJob := preload("res://scripts/gameplay/daily_job.gd")
 const ContractResult := preload("res://scripts/ui/contract_result.gd")
 const CareerBoard := preload("res://scripts/ui/career_board.gd")
 const CareerProgress := preload("res://scripts/gameplay/career_progress.gd")
@@ -314,10 +315,13 @@ func _ready() -> void:
 			_board.show_home(site)
 		elif open_view == "briefing":
 			_board.show_home(site)
-			_board.show_briefing(_career.next_uncleared_site(Catalog.ORDER[0]))
+			var pending := DailyJob.pending_site
+			DailyJob.pending_site = -1
+			_board.show_briefing(pending if pending >= 0 else _career.next_uncleared_site(Catalog.ORDER[0]))
 		else:
 			_board.open_view(open_view)
 	else:
+		DailyJob.pending_site = -1
 		_begin_attempt()
 
 
@@ -854,6 +858,7 @@ func _show_result() -> void:
 	var previous_rank := CareerProgress.rank(int(_career.career().xp))
 	var payment := _career.settle(_attempt.id, Catalog.SPECS[site].id, _attempt.stars,
 		{"progress": _attempt.progress, "swings": _attempt.swings, "cascade": wall.peak_cascade,
+		"elapsed": _attempt.elapsed,
 		"clean": not wall.protected_damage and not _restricted_breach and not wall.salvage_damaged,
 		"precise": ContractRules.precise(site, wall.direct_hits)})
 	var status := int(payment.status)
@@ -885,6 +890,8 @@ func _show_result() -> void:
 			details = "TOTAL COLLAPSE · " + details
 		elif _attempt.precision and not wall.protected_damage:
 			details = "CLEAN DEMOLITION · " + details
+		if int(receipt.get("daily_bonus", 0)) > 0:
+			details += "  ·  +%d Today's Job" % int(receipt.daily_bonus)
 		var objectives: Array[String] = [Shop.objective(spec.primary, spec.time_limit, _attempt.extra_seconds), spec.efficiency, spec.mastery_label]
 		var rows: Array[String] = spec.dozer_objectives() if wall.collecting else objectives
 		rows.append("Full clear · clean · inside par" if spec.mark_percent >= 100

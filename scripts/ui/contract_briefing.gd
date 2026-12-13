@@ -23,6 +23,7 @@ var _objective_stars: Array[TextureRect] = []
 var _tutorial_label: Label
 var _earned_label: Label
 var _mark_label: Label
+var _daily_label: Label
 var _start_button: Button
 var _details_width := 610.0
 var _tier := 0
@@ -31,7 +32,7 @@ var _safe_rect := Rect2()
 var _portrait := true
 
 
-func present(spec: Spec, earned: String, replay: bool, excavator := false, bulldozer := false, extra := 0) -> void:
+func present(spec: Spec, earned: String, replay: bool, excavator := false, bulldozer := false, extra := 0, daily_text := "") -> void:
 	_preview = SitePreview.new()
 	add_child(_preview)
 	_preview.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -90,6 +91,8 @@ func present(spec: Spec, earned: String, replay: bool, excavator := false, bulld
 	_earned_label = _text(_details, earned, 26, GOLD)
 	var mark_goal := "full clear" if spec.mark_percent >= 100 else "%d%% demolition" % spec.mark_percent
 	_mark_label = _text(_details, "King's Mark — %s, nothing damaged, inside par" % mark_goal, 24, Color("#f5d88c"))
+	if not daily_text.is_empty():
+		_daily_label = _text(_details, daily_text, 24, Color("#65c993"))
 	var start := Button.new()
 	_start_button = start
 	start.text = "Replay contract" if replay else "Begin contract"
@@ -206,6 +209,9 @@ func _apply_tier() -> void:
 	_earned_label.add_theme_font_size_override("font_size", earned_size)
 	_mark_label.add_theme_font_size_override("font_size", earned_size)
 	_mark_label.visible = _tier < 4
+	if _daily_label:
+		_daily_label.add_theme_font_size_override("font_size", earned_size)
+		_daily_label.visible = _tier < 4
 	_start_button.custom_minimum_size.y = start_height
 	_start_button.add_theme_font_size_override("font_size", start_font)
 

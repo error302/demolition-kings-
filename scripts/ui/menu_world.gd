@@ -16,6 +16,24 @@ const BACKDROP := preload("res://assets/models/environment/final_shift.glb")
 var low := false
 var coastal := false
 var reduced := false
+var _yard_banner: Node3D
+var _yard_sign: Node3D
+var _yard_fleet: Node3D
+var _mark_stones: Array[Node3D] = []
+
+
+static func yard_tier(stars: int) -> int:
+	if stars >= 90:
+		return 3
+	if stars >= 60:
+		return 2
+	if stars >= 30:
+		return 1
+	return 0
+
+
+static func mark_steps(marks: int) -> int:
+	return clampi(marks / 10, 0, 3)
 var _camera: Camera3D
 var _turret: Node3D
 var _ball: Node3D
@@ -29,6 +47,7 @@ func _ready() -> void:
 	_build_environment()
 	_build_ground()
 	_build_site()
+	_build_yard()
 	_build_crane()
 	if coastal:
 		Materials.coastal(_turret)
@@ -97,6 +116,86 @@ func _build_site() -> void:
 		var strip := Graybox.box(wall, Vector3(-2.36 + index * 0.94, 0.022, -0.02),
 			Vector3(0.42, 0.03, 0.42), Color("#e7b64a"))
 		strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Career yard dressing, revealed by stars (banner/sign/fleet) and King's
+## Marks (gold capstones). Pure decor: plain boxes, no shadows on small parts.
+func _build_yard() -> void:
+	_yard_banner = Node3D.new()
+	_yard_banner.name = "YardBanner"
+	_yard_banner.position = Vector3(-3.1, 0, -2.0)
+	add_child(_yard_banner)
+	for side in [-0.9, 0.9]:
+		var post := Graybox.box(_yard_banner, Vector3(side, 0.75, 0), Vector3(0.12, 1.5, 0.12), Color("#394754"))
+		post.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var board := Graybox.box(_yard_banner, Vector3(0, 1.35, 0), Vector3(2.0, 0.55, 0.08), Color("#1f6f7a"))
+	board.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var trim := Graybox.box(_yard_banner, Vector3(0, 1.66, 0), Vector3(2.0, 0.08, 0.09), Color("#eab83f"))
+	trim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_yard_sign = Node3D.new()
+	_yard_sign.name = "YardSign"
+	_yard_sign.position = Vector3(2.9, 0, -0.6)
+	_yard_sign.rotation.y = -0.4
+	add_child(_yard_sign)
+	var sign_post := Graybox.box(_yard_sign, Vector3(0, 0.55, 0), Vector3(0.12, 1.1, 0.12), Color("#394754"))
+	sign_post.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var sign := Graybox.box(_yard_sign, Vector3(0, 1.0, 0), Vector3(1.3, 0.7, 0.07), Color("#e97625"))
+	sign.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for index in range(3):
+		var cone := Graybox.box(_yard_sign, Vector3(-0.8 + index * 0.45, 0.25, 0.55), Vector3(0.22, 0.5, 0.22), Color("#e97625"))
+		cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var barrel := Graybox.box(_yard_sign, Vector3(0.85, 0.3, 0.5), Vector3(0.34, 0.6, 0.34), Color("#28618f"))
+	barrel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_yard_fleet = Node3D.new()
+	_yard_fleet.name = "YardFleet"
+	_yard_fleet.position = Vector3(3.0, 0, 1.9)
+	_yard_fleet.rotation.y = 0.5
+	add_child(_yard_fleet)
+	# Parked dozer silhouette beside the crane.
+	var dozer := Node3D.new()
+	_yard_fleet.add_child(dozer)
+	var dozer_body := Graybox.box(dozer, Vector3(0, 0.45, 0), Vector3(1.5, 0.5, 0.8), Color("#e8a51c"))
+	dozer_body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var dozer_cab := Graybox.box(dozer, Vector3(-0.2, 0.95, 0), Vector3(0.6, 0.55, 0.6), Color("#394754"))
+	dozer_cab.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var blade := Graybox.box(dozer, Vector3(0, 0.35, -0.85), Vector3(0.15, 0.55, 1.1), Color("#9aa7ad"))
+	blade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Parked excavator silhouette with a raised arm.
+	var digger := Node3D.new()
+	digger.position = Vector3(-1.9, 0, 0.7)
+	digger.rotation.y = -0.7
+	_yard_fleet.add_child(digger)
+	var digger_base := Graybox.box(digger, Vector3(0, 0.35, 0), Vector3(1.4, 0.4, 0.9), Color("#394754"))
+	digger_base.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var digger_cab := Graybox.box(digger, Vector3(0, 0.8, 0.1), Vector3(0.7, 0.6, 0.7), Color("#e8a51c"))
+	digger_cab.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var boom := Graybox.box(digger, Vector3(0, 1.35, -0.55), Vector3(0.22, 1.3, 0.22), Color("#e8a51c"))
+	boom.rotation.x = 0.7
+	boom.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for index in range(3):
+		var stone := Node3D.new()
+		stone.name = "MarkStone%d" % index
+		stone.position = Vector3(-1.7 + index * 0.55, 0, 1.55)
+		add_child(stone)
+		var pillar := Graybox.box(stone, Vector3(0, 0.35, 0), Vector3(0.18, 0.7, 0.18), Color("#394754"))
+		pillar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var cap := Graybox.box(stone, Vector3(0, 0.85, 0), Vector3(0.3, 0.3, 0.3), Color("#eab83f"))
+		cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_mark_stones.append(stone)
+	set_yard(0, 0)
+
+
+func set_yard(stars: int, marks: int) -> void:
+	var tier := yard_tier(stars)
+	if is_instance_valid(_yard_banner):
+		_yard_banner.visible = tier >= 1
+	if is_instance_valid(_yard_sign):
+		_yard_sign.visible = tier >= 2
+	if is_instance_valid(_yard_fleet):
+		_yard_fleet.visible = tier >= 3
+	var steps := mark_steps(marks)
+	for index in range(_mark_stones.size()):
+		_mark_stones[index].visible = index < steps
 
 
 func _build_crane() -> void:

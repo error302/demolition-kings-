@@ -11,6 +11,7 @@ const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
 const Progress := preload("res://scripts/gameplay/career_progress.gd")
 const Preferences := preload("res://scripts/ui/reward_preferences.gd")
 const SoundLibrary := preload("res://scripts/gameplay/sound_library.gd")
+const DailyJob := preload("res://scripts/gameplay/daily_job.gd")
 const BRAND := preload("res://assets/branding/launcher-safe.png")
 
 const HUB := {
@@ -40,6 +41,7 @@ var _next_title: Label
 var _next_detail: Label
 var _switch: Button
 var _primary: Button
+var _daily_button: Button
 var _fade: ColorRect
 var _opened := false
 var _busy := false
@@ -143,6 +145,7 @@ func _build_ui() -> void:
 	_next_detail = _label("", 31, Color("#cad8df"))
 	_next_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_primary = _action(_stack, "Continue career", _open.bind("briefing"), true)
+	_daily_button = _action(_stack, "Daily job", _open_daily)
 	var destinations := GridContainer.new()
 	destinations.columns = 3
 	destinations.add_theme_constant_override("h_separation", 16)
@@ -248,6 +251,18 @@ func _refresh() -> void:
 	if not _save.error.is_empty():
 		_next_title.text = "Career unavailable"
 		_next_detail.text = _save.error
+	var stars_total := 0
+	for value: Variant in _save.best_all().values():
+		stars_total += int(value)
+	_world.set_yard(stars_total, int(profile.get("marks", 0)))
+	var effective := DailyJob.effective_date(profile)
+	var daily_pick := DailyJob.pick(effective, DailyJob.eligible_sites(_save.best_all()))
+	_daily_button.visible = not daily_pick.is_empty()
+	if not daily_pick.is_empty():
+		var daily_spec := Catalog.SPECS[int(daily_pick.site)]
+		var done := str(profile.get("daily", {}).get("last", "")) == effective
+		_daily_button.text = "Today's Job — %s · %s%s" % [daily_spec.title,
+			DailyJob.modifier_label(str(daily_pick.modifier)), "  ·  Done" if done else ""]
 
 
 func _thousands(value: int) -> String:
@@ -306,10 +321,21 @@ func _fit_stack() -> void:
 		_shade.size = Vector2(_stack.position.x + _stack.size.x + 330, _last_size.y)
 
 
+func _open_daily() -> void:
+	if _busy:
+		return
+	var profile := _save.career()
+	var chosen := DailyJob.pick(DailyJob.effective_date(profile), DailyJob.eligible_sites(_save.best_all()))
+	if chosen.is_empty():
+		return
+	DailyJob.pending_site = int(chosen.site)
+	_open("briefing")
+
+
 func _open(destination: String) -> void:
 	if _busy:
 		return
-	if destination == "briefing" and _save.next_uncleared_site() < 0:
+	if destination == "briefing" and _save.next_uncleared_site() < 0 and DailyJob.pending_site < 0:
 		destination = "contracts"
 	_busy = true
 	_preferences.save_settings()

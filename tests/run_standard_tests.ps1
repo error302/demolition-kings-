@@ -78,7 +78,9 @@ $tests = @(
     'final_contracts_smoke',
     'portrait_contract_controls_smoke',
     'juice_tiers_smoke',
-    'mark_smoke'
+    'mark_smoke',
+    'daily_smoke',
+    'yard_smoke'
 )
 
 # Exact check count each test must print in its TEST PASS line.
@@ -104,6 +106,8 @@ $expectedChecks = @{
     'portrait_contract_controls_smoke' = 6
     'juice_tiers_smoke' = 15
     'mark_smoke' = 30
+    'daily_smoke' = 21
+    'yard_smoke' = 17
 }
 
 # Extra command line args per test.

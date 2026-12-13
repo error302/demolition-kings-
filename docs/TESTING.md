@@ -20,12 +20,15 @@ Final routes live in `tests/excavator_smoke.gd` through the real gate. Results a
 | `m3_contract_smoke` | PASS 45/45 (7 medals incl. Full House and King's Mark) |
 | `economy_smoke` | PASS 140/140 (stacked-hoist check moved to Final Shift; Old Garden Wall equips the excavator) |
 | `bonus_smoke` | PASS 24/24 |
+| `daily_smoke` | PASS 21/21 (new; picker determinism/eligibility, bonus once, duplicate, rollback, forward date, migration refill) |
+| `yard_smoke` | PASS 17/17 (new; yard tiers, mark capstones, prop visibility) |
+| `menu_flow_smoke` | PASS 54/54 (destination list gained Daily job) |
 
 King's Mark fairness: `contract_campaign_smoke` also asserts the Mark on every baseline route — 30/30 earn it, so only First Swing needed its authored `mark_percent = 25`.
 
-Full standard run after all 0.23.0 work: **STANDARD TESTS PASS** — 21 fixtures (run_standard_tests.ps1, Jobs 3) plus `check_loop_seams`. Slowest: campaign 296.56s, excavator 164.57s (19 routes), final contracts 82.4s.
+Full standard run after all 0.23.0 work: **STANDARD TESTS PASS** — 23 fixtures (run_standard_tests.ps1, Jobs 3) plus `check_loop_seams`. Slowest: campaign 314.55s, excavator 187.04s (19 routes), final contracts 79.17s.
 
-Commands: `& $godot --headless --path . --script res://tests/<fixture>.gd` per fixture. The standard runner (`tests/run_standard_tests.ps1`) now lists 21 fixtures; the full run below supersedes the per-fixture checks. No device run: audio mix, haptic feel and frame times on the S22 remain unverified for 0.23.0.
+Commands: `& $godot --headless --path . --script res://tests/<fixture>.gd` per fixture. The standard runner (`tests/run_standard_tests.ps1`) now lists 23 fixtures; the full run below supersedes the per-fixture checks. No device run: audio mix, haptic feel and frame times on the S22 remain unverified for 0.23.0.
 
 ## 0.22.0 PC checkpoint · 2026-12-13
 

@@ -3,6 +3,7 @@ extends RefCounted
 const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
 const Rules := preload("res://scripts/gameplay/contract_rules.gd")
 const Progress := preload("res://scripts/gameplay/career_progress.gd")
+const DailyJob := preload("res://scripts/gameplay/daily_job.gd")
 const PATH := "user://career"
 const VERSION := 4
 const Shop := preload("res://scripts/gameplay/workshop.gd")
@@ -69,6 +70,8 @@ func open() -> bool:
 			error = "The career save could not be read."
 			return false
 		notice = "Recovered the last readable career save."
+	if _data.career is Dictionary and _data.career.has("records"):
+		_fill_v4(_data.career)
 	_loaded = true
 	return true
 
@@ -90,6 +93,13 @@ func _fill_v4(career: Dictionary) -> void:
 	career.full_clears = clampi(int(career.get("full_clears", full)), 0, MAX_NUMBER)
 	career.perfect_hits = clampi(int(career.get("perfect_hits", 0)), 0, MAX_NUMBER)
 	career.marks = marks
+	var daily: Variant = career.get("daily", {})
+	if not daily is Dictionary:
+		daily = {}
+	career.daily = {
+		"last": str(daily.get("last", "")),
+		"highest": str(daily.get("highest", "")),
+		"count": clampi(int(daily.get("count", 0)), 0, MAX_NUMBER)}
 
 
 func coins() -> int:
@@ -98,6 +108,10 @@ func coins() -> int:
 
 func best(contract_id: String) -> int:
 	return int(_data.get("best", {}).get(contract_id, 0))
+
+
+func best_all() -> Dictionary:
+	return _data.get("best", {}).duplicate(true)
 
 
 func next_uncleared_site(fallback := -1) -> int:
@@ -190,12 +204,15 @@ func settle(attempt_id: int, contract_id: String, stars: int, facts: Dictionary 
 	var new_best := maxi(old_best, stars)
 	var award := Rules.reward(stars, old_best)
 	next.coins = coins() + award
+	var daily_bonus := DailyJob.evaluate(next.career, _data.get("best", {}), contract_id, stars, facts)
+	next.coins += daily_bonus
 	next.spent = 0
 	next.erase("bonus_since_receipt")
 	if new_best > 0:
 		next.best[contract_id] = new_best
 	next.receipt = {"attempt": attempt_id, "contract": contract_id, "stars": stars,
-		"earned": award, "best": new_best, "improved": new_best > old_best, "balance": next.coins}
+		"earned": award, "daily_bonus": daily_bonus, "best": new_best,
+		"improved": new_best > old_best, "balance": next.coins}
 	next.receipt.merge(Progress.settle(next.career, next.best, contract_id, stars, old_best, facts))
 	if not _commit(next):
 		return {"status": Status.FAILED}
@@ -294,6 +311,11 @@ func _valid(item: Dictionary) -> bool:
 			for field: String in ["full_clears", "perfect_hits", "marks"]:
 				if not _integer(stats.get(field), 0, MAX_NUMBER):
 					return false
+			var daily: Variant = stats.get("daily", {})
+			if not daily is Dictionary or not (daily.get("last", "") is String) \
+					or not (daily.get("highest", "") is String) \
+					or not _integer(daily.get("count", 0), 0, MAX_NUMBER):
+				return false
 		for medal: Dictionary in Progress.MEDALS:
 			if stats.earned.has(medal.id) and not stats.earned[medal.id] is String:
 				return false

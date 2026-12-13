@@ -15,7 +15,7 @@ const HUBS := [
 	["res://scenes/contracts/hub_settings.tscn", 4, false],
 	["res://scenes/contracts/dispatch_briefing.tscn", 2, true],
 ]
-const EXPECTED := ["Start career", "Contracts", "Garage", "Store", "Career", "Trophy room", "Settings", "Play as guest"]
+const EXPECTED := ["Start career", "Daily job", "Contracts", "Garage", "Store", "Career", "Trophy room", "Settings", "Play as guest"]
 const Save := preload("res://scripts/gameplay/contract_save.gd")
 const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
 

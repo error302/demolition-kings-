@@ -35,7 +35,8 @@ static func initial(best: Dictionary) -> Dictionary:
 		perfect += int(int(value) == 3)
 	return {"xp": past_stars * 40, "clears": best.size(), "mastery": perfect,
 		"chain": 0, "perfect_sites": perfect, "full_clears": 0, "perfect_hits": 0,
-		"marks": 0, "records": {}, "earned": {}}
+		"marks": 0, "daily": {"last": "", "highest": "", "count": 0},
+		"records": {}, "earned": {}}
 
 
 static func rank(xp: int) -> String:
