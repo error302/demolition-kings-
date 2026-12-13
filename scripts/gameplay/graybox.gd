@@ -54,6 +54,17 @@ static func mark_clearance(parent: Node3D, rect: Rect2) -> void:
 		box(parent, Vector3(x, 0.027, center.y), Vector3(0.045, 0.017, rect.size.y), Color("#ffda74"))
 
 
+static func mark_bay(parent: Node3D, rect: Rect2) -> void:
+	var center := Vector3(rect.get_center().x, 0.013, rect.get_center().y)
+	var paint := Color("#eaffcc")
+	box(parent, center, Vector3(rect.size.x, 0.02, rect.size.y), Color("#298964"))
+	for side: float in [-1.0, 1.0]:
+		box(parent, center + Vector3(side * rect.size.x * 0.5, 0.016, 0), Vector3(0.09, 0.02, rect.size.y), paint)
+		for x in [-1.35, 0.0, 1.35]:
+			box(parent, center + Vector3(x + side * 0.28, 0.016, 0),
+				Vector3(0.7, 0.02, 0.14), paint).rotation.y = -side * 0.57
+
+
 static func mark_restricted(parent: Node3D, rect: Rect2, spawn_z: float) -> void:
 	if not rect.has_area():
 		return

@@ -246,8 +246,9 @@ func _contracts(profile: Dictionary) -> void:
 		var record: Dictionary = profile.records.get(spec.id, {})
 		if not record.is_empty():
 			var swings := int(record.swings)
+			var unit := "move" if spec.collection_bay.has_area() else "swing"
 			_label(copy, "Best  %d%% demolition  ·  %d %s" % [int(record.score), swings,
-				"swing" if swings == 1 else "swings"], 26, Color("#efc774"))
+				unit if swings == 1 else unit + "s"], 26, Color("#efc774"))
 		for star in range(3):
 			row.add_child(_texture(ON if star < _save.best(spec.id) else OFF, Vector2(53, 53)))
 		var inspect := Button.new()
@@ -301,7 +302,8 @@ func show_briefing(index: int) -> void:
 	var best := _save.best(spec.id)
 	var award := "Potential earnings   %d–%d coins" % [Rules.reward(1, best), Rules.reward(3, best)]
 	var use_arm := spec.allows_excavator and preferences.excavator and int(_save.career().xp) >= Progress.EXCAVATOR_XP
-	_briefing_page.present(spec, award, best > 0, use_arm)
+	var use_dozer := spec.collection_bay.has_area() and preferences.bulldozer and int(_save.career().xp) >= Progress.DOZER_XP
+	_briefing_page.present(spec, award, best > 0, use_arm, use_dozer)
 	_briefing_page.back.connect(display_contracts)
 	_briefing_page.confirmed.connect(func() -> void: site_chosen.emit(index))
 	briefing_changed.emit()
@@ -352,17 +354,24 @@ func _garage(profile: Dictionary) -> void:
 	var xp := int(profile.xp)
 	var available := xp >= Progress.EXCAVATOR_XP
 	var selected := available and preferences.excavator
-	_label(_list, "Excavator" if selected else "Crawler crane", 39, Color("#eab83f"))
+	var dozing := xp >= Progress.DOZER_XP and preferences.bulldozer
+	_label(_list, "Bulldozer" if dozing else ("Excavator" if selected else "Crawler crane"), 39, Color("#eab83f"))
 	var picker := _option(_list, "Use excavator on compatible contracts", selected, func(value: bool) -> void:
 		preferences.excavator = value
 		_draw_tab.call_deferred(3))
 	picker.disabled = not available
-	_label(_list, "First Swing and Loading Bay  ·  Other jobs use the crane" if available else
+	_label(_list, "First Swing and Loading Bay" if available else
 		"Earn %d XP to unlock the excavator" % Progress.EXCAVATOR_XP, 27)
+	var blade := _option(_list, "Use bulldozer for debris clearing", dozing, func(value: bool) -> void:
+		preferences.bulldozer = value
+		_draw_tab.call_deferred(3))
+	blade.disabled = xp < Progress.DOZER_XP
+	_label(_list, "Clear the Drive and Clear Access" if not blade.disabled else
+		"Earn %d XP to unlock the bulldozer" % Progress.DOZER_XP, 27)
 	var machine := SitePreview.new()
 	machine.custom_minimum_size.y = 365
 	_list.add_child(machine)
-	machine.present_machine(xp >= Progress.PAINT_XP and preferences.foundry_gold, selected)
+	machine.present_machine(xp >= Progress.PAINT_XP and preferences.foundry_gold, selected, dozing)
 	var tools := _copy(_row())
 	var hoist := _option(tools, "Precision Hoist", xp >= Progress.HOIST_XP and preferences.precision_hoist,
 		func(value: bool) -> void: preferences.precision_hoist = value)

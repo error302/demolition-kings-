@@ -2,6 +2,18 @@
 
 The project is connected to the owner’s GitHub repository at `origin`. The canonical design lives in the master plan.
 
+## 2026-12-13 · 0.19.0 installed fleet checkpoint
+
+Supersedes the 0.18.0 installation instructions. Godot 4.7.2 exported build/demolition-king-0.19.0.apk (code 29, SHA-256 13E3B52A33FA4937EC10A95DCFE16CA444091BB97E34B770A6555459AAF9B8F3). Verified the signature, installed over the old debug app with install -r and confirmed versionName. USB appeared alternately on ADB ports 5037 and 5039. Check devices -l first. Never uninstall to update.
+
+The S22 is in Portrait, bulldozer on, excavator off. Garage choices are independent, XP-gated and take effect on the next attempt. The 650 XP dozer uses the same receipt, stars and record as each crane job. The legacy swings field counts forward passes here. Replay pays normally, and re-submitting the same attempt pays nothing.
+
+Use the joystick to steer and drive. Reverse and pivot are free. The rail raises the blade and world drags orbit. On Clear the Drive hold forward with the blade down. On Clear Access pivot left about 18 degrees before pushing. Wait for every piece to settle in the chevron bay. A protected contact costs mastery. Replay if rubble leaves the site.
+
+ContractSpec declares collection_bay, push_targets, dozer_heading_degrees and dozer_hint. The crane controller stows the ball and drives the tracked chassis. scripts/machines/bulldozer.gd checks prospective hull and blade contacts, articulates the links and pushes physics bodies. TargetWall uses the existing support graph, keeps detached pieces mobile and checks centers inside the bay, full bounds outside the lane and 0.6 seconds of low motion before retiring the pile. Use small sites below the 24-body budget. The independent Blender exports and source are listed in ASSET_LICENSES.md.
+
+Both machines passed their Portrait S22 clears. See TESTING.md. Next verify landscape, cancellation, save after cold restart, and real player recovery of off-axis pieces. Profile before adding shader cost. Keep the 30 baseline routes intact. M6 economy balancing remains open.
+
 ## Implementation
 
 - `project.godot` and `export_presets.cfg` configure orientation, the Compatibility renderer, input, collision layers and debug export.
@@ -186,10 +198,10 @@ The S22 now has 0.17.9, 90/90 stars and Portrait restored. Do not reset the care
 
 Fracture meshes replace visual geometry on qualified contacts, preserve box bounds and share chipped undersides within a collapse. Keep collisions and settlement separate. The new Blender reclamation kit is visual only. Revisit clearance wait feedback, high frame times and the landscape pager.
 
-## 2026-12-13 · 0.18.0 desktop and export checkpoint
+## Historical 0.18.0 desktop and export checkpoint
 
 Install build/demolition-king-0.18.0.apk over 0.17.9 with adb install -r after confirming the S22. No uninstall or save edit. Existing phone career already qualifies. Open Garage, enable the excavator, verify the 3D model and restart. Replay First Swing with one full reach into the low row. On Loading Bay, reach the right support, let the arm retract, drive left for about 1.2 seconds, then reach the left support. Check cancellation, repeated swipes during return, height, camera, pause and both orientations. Confirm remaining jobs still use the crane. Restore Portrait. Check the fixed pager on a completed career.
 
-Machine compatibility is opt-in on ContractSpec. Both the briefing and attempt check the saved preference, XP and eligibility. The arm is mounted on the shared tracked vehicle, with the ball frozen, masked and hidden. Changing equipment applies to the next attempt. Bucket extension sweeps intact targets, queued pieces and site geometry. No free rubble scoop or bulldozer functionality yet. Next fleet work is the bulldozer and a meaningful cleanup objective, followed by device performance and progression gates. Preserve the successful 30 crane routes.
+Machine compatibility is opt-in on ContractSpec. Both the briefing and attempt check the saved preference, XP and eligibility. The arm is mounted on the shared tracked vehicle, with the ball frozen, masked and hidden. Changing equipment applies to the next attempt. Bucket extension sweeps intact targets, queued pieces and site geometry. The excavator does not scoop loose rubble. See 0.19.0 above for cleanup. Preserve the successful 30 crane routes.
 
 Source art and the regeneration scripts are under source_art. Local rendered checks are in build/fracture including fleet-garage.png, fleet-crane.png, pager.png, arm-preview.png, first_swing-arm.png and loading_bay-arm.png.

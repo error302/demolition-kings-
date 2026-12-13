@@ -11,6 +11,11 @@ const CATEGORIES := ["Standard demolition", "Precision", "Limited swings", "Time
 @export_enum("Residential", "Commercial", "Industrial") var district := "Residential"
 @export var category: Category
 @export_file("*.tscn") var scene_path := ""
+# Optional dozer route. Bounds use world X/Z, as do clearance markings.
+@export var collection_bay := Rect2()
+@export var push_targets: Array[StringName] = []
+@export_range(-60, 60) var dozer_heading_degrees := 0.0
+@export var dozer_hint := ""
 @export var allows_excavator := false
 @export var machine := "Crawler crane"
 @export var primary := ""
@@ -46,6 +51,13 @@ const CATEGORIES := ["Standard demolition", "Precision", "Limited swings", "Time
 @export var ground := Color("#555e62")
 @export var camera_focus := Vector3(0, 1.65, 0.7)
 @export var camera_offset := Vector3.ZERO
+
+
+func dozer_objectives() -> Array[String]:
+	var safety := "Avoid the protected controls" if not restricted.has_area() else "Spare the cabinet and avoid the striped zone"
+	return ["Park all %d pieces in the green bay and clear the lane." % pieces.size(),
+		"Use at most %d forward passes." % par,
+		"%s in %d %s." % [safety, mastery_par, "pass" if mastery_par == 1 else "passes"]]
 
 
 func category_name() -> String:

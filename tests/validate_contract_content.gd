@@ -52,6 +52,14 @@ func _initialize() -> void:
 			_check(not spec.protected_objects.is_empty() or spec.restricted.has_area(), spec, "authored preservation target")
 		_check(graph.unsupported().is_empty(), spec, "all modules start grounded")
 		_check(total > 0 and pieces.size() <= 64, spec, "scoring denominator and authored body budget")
+		if spec.collection_bay.has_area() or not spec.push_targets.is_empty() or not spec.dozer_hint.is_empty():
+			_check(spec.collection_bay.has_area() and spec.clearance_zone.has_area()
+				and not spec.collection_bay.intersects(spec.clearance_zone)
+				and not spec.dozer_hint.is_empty() and not spec.push_targets.is_empty()
+				and not spec.allows_excavator and spec.loose_rubble.is_empty()
+				and spec.mastery == Spec.Mastery.PRESERVE, spec, "valid dozer route")
+			for id in spec.push_targets:
+				_check(pieces.has(String(id)), spec, "blade contact target exists")
 		if spec.clearance_zone.has_area():
 			_check(spec.category == Spec.Category.CLEARANCE and spec.target_percent == 100,
 				spec, "physical clearance requires every target to detach")

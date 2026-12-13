@@ -3,6 +3,8 @@ extends Node3D
 signal contact(target: Object, velocity: Vector3, normal: Vector3, point: Vector3)
 signal swing_released
 
+const Bulldozer := preload("res://scripts/machines/bulldozer.gd")
+var dozer: Bulldozer
 const ExcavatorArm := preload("res://scripts/machines/excavator_arm.gd")
 var arm: ExcavatorArm
 
@@ -97,21 +99,40 @@ func _ready() -> void:
 	_update_cable()
 
 
-func equip_excavator() -> void:
-	if arm:
-		return
+func _stow_crane() -> void:
 	_ball.freeze = true
 	_ball.collision_mask = 0
 	_ball.collision_layer = 0
 	_ball.hide()
 	_cable.hide()
 	_turret.get_child(0).hide()
+
+
+func equip_bulldozer(heading: float) -> void:
+	if arm or dozer:
+		return
+	_stow_crane()
+	dozer = Bulldozer.new()
+	dozer.position = Bulldozer.START
+	dozer.rotation.y = heading
+	_chassis.transform = dozer.transform
+	add_child(dozer)
+	dozer.pass_started.connect(swing_released.emit)
+
+
+func equip_excavator() -> void:
+	if arm or dozer:
+		return
+	_stow_crane()
 	arm = ExcavatorArm.new()
 	_turret.add_child(arm)
 	arm.struck.connect(contact.emit)
 
 
 func _physics_process(delta: float) -> void:
+	if dozer:
+		_drive_dozer(delta)
+		return
 	var previous_length := _length
 	var previous_heading := _track_heading
 	var previous_travel := _travel
@@ -173,6 +194,23 @@ func _physics_process(delta: float) -> void:
 		_update_cable()
 
 
+func _drive_dozer(delta: float) -> void:
+	var keys := Input.get_vector("drive_left", "drive_right", "drive_forward", "drive_back")
+	var drive := (keys + touch_drive).limit_length()
+	var old_height := dozer.height
+	var lift := Input.get_axis("lower_ball", "raise_ball")
+	dozer.target_height = clampf(dozer.target_height + lift * delta, 0.0, 1.0)
+	dozer.advance(drive, delta)
+	var turn := dozer.rotation.y - _chassis.rotation.y
+	var distance := -(dozer.position - _chassis.position).dot(dozer.basis.z)
+	_tracks.advance(distance, turn)
+	_chassis.transform = dozer.transform
+	_travel = dozer.position - Vector3(0, 0, BASE.z)
+	_machinery.position = _travel
+	_machinery.motion(minf(1, absf(distance) / (delta * Bulldozer.SPEED) + absf(turn) / delta),
+		absf(old_height - dozer.height) / (1.25 * delta), delta)
+
+
 func physics_readout() -> String:
 	return "Ball %.2f m/s · %.1f kg · Cable error %.3f m\n%d contacts · Last %s" % [
 		_ball.linear_velocity.length(), _ball.mass, absf(_ball.position.distance_to(_pivot()) - _length),
@@ -180,7 +218,8 @@ func physics_readout() -> String:
 
 
 func apply_foundry_finish() -> void:
-	for mesh: MeshInstance3D in _turret.find_children("*", "MeshInstance3D", true, false):
+	var model: Node3D = dozer if dozer else _turret
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		for index in range(mesh.mesh.get_surface_count()):
 			var material := mesh.get_active_material(index) as StandardMaterial3D
 			if material and material.resource_name == "Painted construction yellow":
@@ -201,7 +240,7 @@ func release_touch_pull() -> void:
 
 
 func swipe_swing(strength: float, sideways: float) -> void:
-	if block_swing:
+	if block_swing or dozer:
 		return
 	_ball.brake = false
 	var power := clampf(strength, 0.0, 1.0)
@@ -230,10 +269,15 @@ func _on_ball_contact(target: Object, velocity: Vector3, normal: Vector3, point:
 
 
 func hoist_fraction() -> float:
+	if dozer:
+		return dozer.height
 	return inverse_lerp(3.65, 2.52, _length)
 
 
 func swipe_height(amount: float) -> void:
+	if dozer:
+		dozer.target_height = clampf(dozer.target_height - amount * 2.5, 0, 1)
+		return
 	_height_target = clampf((_height_target if _height_target >= 0.0 else _length) + amount, 2.52, 3.65)
 
 
@@ -268,6 +312,8 @@ func _advance_tracks(drive: Vector2, delta: float) -> void:
 
 
 func clear_input() -> void:
+	if dozer:
+		dozer.stop()
 	if arm:
 		arm.cancel()
 	touch_slew = 0.0

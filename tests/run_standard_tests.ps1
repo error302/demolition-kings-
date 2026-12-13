@@ -63,6 +63,7 @@ $tests = @(
     'contract_campaign_smoke',
     'first_swing_smoke',
     'excavator_smoke',
+    'bulldozer_smoke',
     'm2_sites_smoke',
     'structure_graph_smoke',
     'm3_contract_smoke',
@@ -77,11 +78,12 @@ $tests = @(
 
 # Exact check count each test must print in its TEST PASS line.
 $expectedChecks = @{
-    'validate_contract_content' = 1440
+    'validate_contract_content' = 1445
     'framing_capture' = 66
     'contract_campaign_smoke' = 30
     'first_swing_smoke' = 13
     'excavator_smoke' = 10
+    'bulldozer_smoke' = 22
     'm2_sites_smoke' = 85
     'structure_graph_smoke' = 4
     'm3_contract_smoke' = 43

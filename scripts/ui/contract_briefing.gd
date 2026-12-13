@@ -28,11 +28,11 @@ var _tier := 0
 var _fitting := false
 
 
-func present(spec: Spec, earned: String, replay: bool, excavator := false) -> void:
+func present(spec: Spec, earned: String, replay: bool, excavator := false, bulldozer := false) -> void:
 	_preview = SitePreview.new()
 	add_child(_preview)
 	_preview.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	_preview.present(spec)
+	_preview.present(spec, bulldozer)
 	_gradient(_top_gradient, Color("#0d171fdc"), Color("#0d171f00"))
 	_gradient(_bottom_gradient, Color("#0d171f00"), Color("#0c161ff8"))
 	add_child(_header)
@@ -53,12 +53,14 @@ func present(spec: Spec, earned: String, replay: bool, excavator := false) -> vo
 	go_back.add_theme_font_size_override("font_size", 27)
 	top.add_child(go_back)
 	go_back.pressed.connect(func() -> void: back.emit())
-	var machine := "Excavator" if excavator else spec.machine
+	var machine := "Bulldozer" if bulldozer else ("Excavator" if excavator else spec.machine)
 	_machine_label = _text(_header, machine + "   ·   Drag to inspect", 24, Color("#f2efe6"))
 	add_child(_details)
 	_details.add_theme_constant_override("separation", 13)
 	_details.mouse_filter = MOUSE_FILTER_IGNORE
-	var objectives := [spec.primary, spec.efficiency, spec.mastery_label]
+	var objectives: Array[String] = [spec.primary, spec.efficiency, spec.mastery_label]
+	if bulldozer:
+		objectives = spec.dozer_objectives()
 	for index in range(objectives.size()):
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 12)
@@ -74,7 +76,7 @@ func present(spec: Spec, earned: String, replay: bool, excavator := false) -> vo
 		_objective_stars.append(star)
 		var tint := Color("#f5d88c") if index == 2 else Color("#f2efe6")
 		_objective_labels.append(_text(line, objectives[index], 27, tint))
-	var instruction := spec.tutorial
+	var instruction := spec.dozer_hint if bulldozer else spec.tutorial
 	if excavator:
 		instruction = "Swipe to extend the bucket. Adjust height with the rail. Each reach uses one swing."
 		if spec.id == "loading_bay":

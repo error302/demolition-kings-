@@ -74,6 +74,7 @@ var _career := ContractSave.new()
 var _result_saved := false
 var _camera_focus := Vector3(0, 1.65, 0.7)
 var _camera_offset: Vector3
+var _scenery: Node3D
 var _camera_gestures := CameraGestures.new()
 var _mobile := false
 var _header: VBoxContainer
@@ -113,7 +114,8 @@ func _ready() -> void:
 	$Site.add_child(STREET.instantiate())
 	$Site.add_child(BAY.instantiate())
 	if spec.scenery:
-		$Site.add_child(spec.scenery.instantiate())
+		_scenery = spec.scenery.instantiate()
+		$Site.add_child(_scenery)
 	$Camera.position += spec.camera_offset
 	_camera_focus = spec.camera_focus
 	Graybox.mark_restricted($Site, spec.restricted, Crane.BASE.z)
@@ -367,10 +369,15 @@ func _process(delta: float) -> void:
 		_last_clock_second = seconds_left
 		_update_readout(wall.detached_count)
 	var subject := spec.camera_focus + offset * 0.5
+	if wall.collecting:
+		subject += Vector3(0, -0.78, -1.05)
 	_camera_focus = _camera_focus.lerp(subject, 1.0 - exp(-5.5 * delta))
 	_camera_gestures.place($Camera, _camera_focus, _camera_offset, delta)
 	if OS.is_debug_build():
 		_metrics.sample(Catalog.SPECS[site].title.to_upper(), wall)
+	if wall.collecting and wall.debris.escaped and _attempt.lose_debris():
+		_show_result()
+		return
 	if wall.salvage_damaged and _attempt.fail_salvage():
 		_show_result()
 		return
@@ -444,6 +451,8 @@ func _layout_hud() -> void:
 	var coach_width := minf(920.0, end.x - start.x - (0.0 if portrait else 500.0))
 	_coach.text = "Swipe on the left to swing  ·  Drag the right to orbit  ·  Pinch to zoom" if left_handed \
 		else "Swipe on the right to swing  ·  Drag the left to orbit  ·  Pinch to zoom"
+	if crane.dozer:
+		_coach.text = "Joystick to drive and steer  ·  Rail to lift blade  ·  Drag to orbit"
 	_place(_coach, Vector2((start.x + end.x - coach_width) * 0.5, end.y - (324.0 if portrait else 115.0)),
 		Vector2(coach_width, 0))
 	var board_width := minf(1600.0, end.x - start.x)
@@ -697,7 +706,24 @@ func _begin_attempt() -> void:
 		_result.present("Career unavailable", _career.error, "Retry save")
 		return
 	var xp := int(_career.career().xp)
-	if Catalog.SPECS[site].allows_excavator and xp >= CareerProgress.EXCAVATOR_XP and _result.preferences.excavator:
+	var spec := Catalog.SPECS[site]
+	if spec.collection_bay.has_area() and xp >= CareerProgress.DOZER_XP and _result.preferences.bulldozer:
+		wall.collecting = true
+		crane.equip_bulldozer(deg_to_rad(spec.dozer_heading_degrees))
+		_camera_offset = Vector3(4.1, 9.2, 8.1)
+		_camera_gestures.place($Camera, _camera_focus, _camera_offset, 0.0)
+		if _scenery:
+			_scenery.position.z -= 1.9
+		crane.dozer.pressure.connect(wall.push_barrier)
+		crane.dozer.protected_contact.connect(func() -> void: wall.protected_damage = true)
+		crane.dozer.scrape.connect(_effects.scrape)
+		Graybox.mark_bay($Site, spec.collection_bay)
+		if is_instance_valid(_touch):
+			_touch.bulldozer = true
+		_last_display = ""
+		_layout_hud()
+		_update_readout(0)
+	elif spec.allows_excavator and xp >= CareerProgress.EXCAVATOR_XP and _result.preferences.excavator:
 		crane.equip_excavator()
 		_update_readout(wall.detached_count)
 	crane.hoist_rate = 1.65 if xp >= CareerProgress.HOIST_XP and _result.preferences.precision_hoist else 1.2
@@ -705,7 +731,7 @@ func _begin_attempt() -> void:
 		crane.apply_foundry_finish()
 	_result.hide()
 	_result_scrim.hide()
-	if _mobile and _career.best(Catalog.SPECS[site].id) == 0:
+	if _mobile and (wall.collecting or _career.best(spec.id) == 0):
 		_coach.modulate.a = 1.0
 		_coach.show()
 		create_tween().tween_callback(_fade_coach).set_delay(11.0)
@@ -787,10 +813,13 @@ func _show_result() -> void:
 		_result.set_award(_attempt.stars, int(receipt.earned), int(receipt.get("xp", 0)))
 		var spec := Catalog.SPECS[site]
 		var details := "%s  ·  %d%% demolished  ·  %s" % [spec.title, _attempt.progress, _swing_count(_attempt.swings)]
+		if wall.collecting:
+			details = "%s  ·  %d pieces parked  ·  %s" % [spec.title, wall.collected, _swing_count(_attempt.swings)]
 		if Catalog.next(site) == Catalog.ORDER[0]:
 			details = "Campaign complete  ·  " + details
-		_result.set_evaluation([spec.primary, spec.efficiency, spec.mastery_label],
-			[true, _attempt.efficiency_met, _attempt.precision], bool(receipt.improved))
+		var objectives: Array[String] = [spec.primary, spec.efficiency, spec.mastery_label]
+		_result.set_evaluation(spec.dozer_objectives() if wall.collecting else objectives,
+			[true, _attempt.efficiency_met, _attempt.precision], bool(receipt.improved), wall.collecting)
 		if status == ContractSave.Status.APPLIED:
 			_unannounced = receipt.duplicate()
 			var new_rank := CareerProgress.rank(int(_career.career().xp))
@@ -815,6 +844,8 @@ func _show_result() -> void:
 			outcome = "Contract limit reached"
 		elif _attempt.outcome == ContractAttempt.Outcome.SALVAGE_DAMAGED:
 			outcome = "Salvage damaged"
+		elif _attempt.outcome == ContractAttempt.Outcome.LOST_DEBRIS:
+			outcome = "Debris left the site"
 		_result.present(outcome, "%d%% demolished · 0 coins" % _attempt.progress, "Retry", "Next contract")
 
 
@@ -881,6 +912,8 @@ func _update_readout(_detached: int) -> void:
 			_touch.set_process_input(false)
 	var spec := Catalog.SPECS[site]
 	var percent := ContractRules.percent(wall.detached_weight, wall.total_weight)
+	if wall.collecting:
+		percent = ContractRules.percent(wall.collected, wall.piece_count())
 	if _progress_motion:
 		_progress_motion.kill()
 	if _result.preferences.reduced:
@@ -895,7 +928,7 @@ func _update_readout(_detached: int) -> void:
 		counters.append("%s left" % _swing_count(maxi(0, spec.swing_limit - _attempt.swings)))
 	if spec.time_limit > 0.0:
 		counters.append("%ds left" % ceili(maxf(0.0, spec.time_limit - _attempt.elapsed)))
-	counters.append("Swings %d   /   Par %d" % [_attempt.swings, spec.par])
+	counters.append("%s %d   /   Par %d" % ["Passes" if wall.collecting else "Swings", _attempt.swings, spec.par])
 	if spec.mastery == Spec.Mastery.CHAIN:
 		counters.append("Best chain %d / %d" % [wall.peak_cascade, spec.chain_goal])
 	elif spec.mastery == Spec.Mastery.TIME:
@@ -906,9 +939,13 @@ func _update_readout(_detached: int) -> void:
 		objective = "Keep the marked approach clear of rubble"
 	if not spec.salvage_piece.is_empty() and not wall.recovered:
 		objective += " · Waiting for crate recovery"
+	if wall.collecting:
+		objective = "Parked %d / %d  ·  Clear the lane" % [wall.collected, wall.piece_count()]
 	if wall.protected_damage or _restricted_breach:
 		objective += " · Site protection breached"
 	var hint := spec.hud_hint if not spec.hud_hint.is_empty() else spec.tutorial
+	if wall.collecting:
+		hint = "Push low into the green bay, then let the pieces settle." if wall.detached_count else spec.dozer_hint
 	if crane.arm and site == 0:
 		hint = "Swipe to extend the bucket. Use the height rail to aim low."
 	if not wall.braced_until.is_empty():
@@ -917,6 +954,8 @@ func _update_readout(_detached: int) -> void:
 
 
 func _swing_count(count: int) -> String:
+	if wall.collecting:
+		return "%d %s" % [count, "pass" if count == 1 else "passes"]
 	return "%d %s" % [count, "swing" if count == 1 else "swings"]
 
 

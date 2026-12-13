@@ -115,3 +115,7 @@ Original project art generated with Blender 5.3 by source_art/build_reclamation.
 ## Excavator
 
 Original project work in source_art/build_excavator.py and excavator.blend, exported as excavator_cab.glb and excavator_bucket.glb. The articulated links and cylinder use project-generated Godot meshes. The vehicle reuses the project's tracked chassis and licensed audio. No new third-party material.
+
+## Bulldozer
+
+Original Blender 5.3 project artwork from source_art/build_bulldozer.py and source_art/bulldozer.blend. The dozer_body.glb and dozer_blade.glb meshes reuse the project crawler chassis and tracks in Godot. The hydraulic links are generated at runtime. No new third-party assets.

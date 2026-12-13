@@ -49,9 +49,18 @@ func step(delta: float, keep_mobile := Callable()) -> void:
 		var quiet := linear_sq < 0.075 and angular_sq < 0.12
 		if age >= MIN_LIFE and (body.sleeping or (age >= QUIET_TIME and quiet)) \
 				and (not keep_mobile.is_valid() or not keep_mobile.call(body)):
-			_ages.erase(body)
-			body.max_contacts_reported = 0
-			body.freeze = true
-			body.collision_layer = Graybox.DEBRIS
-			body.collision_mask = 0
-			retired += 1
+			_retire(body)
+
+
+func retire_collection() -> void:
+	for body in _ages.keys():
+		_retire(body)
+
+
+func _retire(body: RigidBody3D) -> void:
+	_ages.erase(body)
+	body.max_contacts_reported = 0
+	body.freeze = true
+	body.collision_layer = Graybox.DEBRIS
+	body.collision_mask = 0
+	retired += 1

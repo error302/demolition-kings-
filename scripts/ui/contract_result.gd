@@ -191,8 +191,8 @@ func set_award(stars: int, coins: int, xp: int) -> void:
 	_xp = xp
 
 
-func set_evaluation(objectives: Array[String], passed: Array[bool], new_best: bool) -> void:
-	var titles := ["Demolition", "Efficiency", "Mastery"]
+func set_evaluation(objectives: Array[String], passed: Array[bool], new_best: bool, clearance := false) -> void:
+	var titles := ["Clearance" if clearance else "Demolition", "Efficiency", "Mastery"]
 	for index in range(titles.size()):
 		_evaluation_text[index].text = "%s  ·  %s" % [titles[index], objectives[index]]
 		_evaluation_badge[index].text = "Met" if passed[index] else "Missed"

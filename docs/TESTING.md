@@ -1,5 +1,18 @@
 # Testing
 
+## 0.19.0 fleet · 2026-12-13
+
+Godot 4.7.2 standard runner with four workers passed all 16 fixtures plus check_loop_seams. The campaign returned 30/30 three-star results. Content validation passed 1,445 checks. The isolated bulldozer fixture passed 22 checks including locked fallback, one unlock crossing 650 XP, raised blade, reverse, pivot, partial progress, all pieces retired, saved results, duplicate settlement after reload and opting out. Some desktop processes still report ObjectDB warnings at exit.
+
+Galaxy S22 SM-S901U, signed debug update, Portrait, USB ADB touch input through the actual Garage, district selector and briefing. All four replays earned three stars, 64 coins and 40 XP each. Existing 90 stars survived the update. Both dozer windows measured with M2_METRICS in milliseconds.
+
+| Contract | Action | Parked | Peak bodies | p50 | p95 | Worst | Frames |
+|---|---|---|---|---|---|---|---|
+| Clear the Drive | Forward | 3/3 | 3 | 17.69 | 19.64 | 26.50 | 342 |
+| Clear Access | Left pivot then forward | 4/4 | 4 | 17.96 | 20.06 | 25.94 | 332 |
+
+Both ended with zero escaped, pending or active bodies. First Swing reached 25% in one bucket stroke. Loading Bay held at 16% after the right support and fell to 100% after driving left and extending again. Local captures under build/dozer include briefS22, driveS22, turnS22, accessS22, armresult, bridge, bridgeResult and savedGarage (-full.png). Raw timing excerpts in device-metrics.txt. Desktop captures include landscape and portrait with simulated touch UI. Physical fleet landscape, thermal soak, subjective audio and haptics remain unverified.
+
 ## Baseline
 
 Before implementation, this directory contained only the master plan. There was no existing game or test runner to execute. Godot CLI and MCP both reported `4.7.2.stable.official.ed1daf0bf`. Blender CLI reported 5.3.0. The installed SDK has platforms 31, 34, 35, 36 and 36.1. Godot used OpenJDK 21.0.13.1 and SDK Build Tools 36.0.0 for debug export.

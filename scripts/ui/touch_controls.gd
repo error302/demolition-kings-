@@ -17,6 +17,7 @@ const INK := Color("#182129df")
 
 var sensitivity := 1.0
 var drive_area := Rect2()
+var bulldozer := false
 var swing_area := Rect2()
 var hoist_area := Rect2()
 var hud_buttons: Array[Control] = []
@@ -172,7 +173,7 @@ func _area_at(point: Vector2) -> Action:
 		return Action.DRIVE
 	if hoist_area.has_point(point):
 		return Action.HOIST
-	if swing_area.has_point(point):
+	if not bulldozer and swing_area.has_point(point):
 		return Action.SWING
 	return Action.CAMERA
 
@@ -214,6 +215,9 @@ func _draw() -> void:
 	draw_line(lift_center - Vector2(0, 53), lift_center + Vector2(0, 53), GOLD.darkened(0.45), 3.0, true)
 	draw_circle(lift_center + Vector2(0, lerpf(53.0, -53.0, _height)), 15.0, GOLD, true, -1.0, true)
 	var hook := lift_center + Vector2(0, 96)
+	if bulldozer:
+		draw_polyline(PackedVector2Array([hook + Vector2(-16, -10), hook + Vector2(-12, 0), hook + Vector2(12, 0), hook + Vector2(16, -10)]), GOLD, 4.0, true)
+		return
 	draw_line(hook - Vector2(0, 12), hook, GOLD, 3.0, true)
 	draw_arc(hook + Vector2(-4, 1), 5.0, 0.0, PI * 1.25, 12, GOLD, 3.0, true)
 

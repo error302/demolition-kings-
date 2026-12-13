@@ -51,15 +51,20 @@ func _ready() -> void:
 	_camera.fov = 39
 
 
-func present(spec: Spec) -> void:
+func present(spec: Spec, bulldozer := false) -> void:
 	_world.add_child(STREET.instantiate())
 	_world.add_child(BAY.instantiate())
 	var ground := Graybox.box(_world, Vector3(0, -0.125, 0), Vector3(12, 0.25, 14), spec.ground)
 	ground.material_override = Materials.ground(spec.ground)
 	if spec.scenery:
-		_world.add_child(spec.scenery.instantiate())
+		var scenery := spec.scenery.instantiate() as Node3D
+		if bulldozer:
+			scenery.position.z -= 1.9
+		_world.add_child(scenery)
 	Graybox.mark_restricted(_world, spec.restricted, Crane.BASE.z)
 	Graybox.mark_clearance(_world, spec.clearance_zone)
+	if bulldozer:
+		Graybox.mark_bay(_world, spec.collection_bay)
 	for item in spec.loose_rubble:
 		Graybox.box(_world, item.position, item.size, Color(item.tint))
 	if spec.recovery_zone.has_area():
@@ -71,6 +76,8 @@ func present(spec: Spec) -> void:
 		var box := BoxMesh.new()
 		box.size = item.size
 		var visual := Graybox.solid(_world, box, item.position, Color(item.tint))
+		if bulldozer:
+			visual.position.x += Crane.Bulldozer.START.x
 		visual.rotation.z = item.get("roll", 0.0)
 		Graybox.add_details(visual, item)
 		top = maxf(top, item.position.y + item.size.y * 0.5)
@@ -80,7 +87,7 @@ func present(spec: Spec) -> void:
 	_frame()
 
 
-func present_machine(gold: bool, excavator := false) -> void:
+func present_machine(gold: bool, excavator := false, bulldozer := false) -> void:
 	_garage = true
 	_yaw = -1.96
 	_elevation = 0.24
@@ -94,6 +101,17 @@ func present_machine(gold: bool, excavator := false) -> void:
 	var tracks := Crane.CrawlerTracks.new()
 	tracks.position.z = Crane.BASE.z
 	_world.add_child(tracks)
+	if bulldozer:
+		var dozer := Crane.Bulldozer.new()
+		dozer.preview = true
+		_machine = dozer
+		_machine.position.z = Crane.BASE.z
+		_world.add_child(_machine)
+		_site_target = Vector3(0, 1.2, 2.7)
+		_yaw = -2.30
+		_site_distance = 7.1
+		set_finish(gold)
+		return
 	if excavator:
 		_machine = Crane.ExcavatorArm.new()
 		_world.add_child(_machine)

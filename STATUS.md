@@ -1,6 +1,6 @@
 # Demolition King current status
 
-Updated 2026-12-13 against Godot 4.7.2. Review APK 0.18.0. Last installed S22 build 0.17.9.
+Updated 2026-12-13 against Godot 4.7.2. Signed debug APK 0.19.0 (29) installed on Galaxy S22.
 
 | ID | State | Evidence / gate |
 |---|---|---|
@@ -9,8 +9,8 @@ Updated 2026-12-13 against Godot 4.7.2. Review APK 0.18.0. Last installed S22 bu
 | M2 | PASS | Desktop fixtures and the S22 three-site profile passed. The bridge stayed up on one support. Stack Yard released 37/37 with a 24-body peak and a drained queue. Across four collapse windows, p95 was 11.27–12.31 ms and the worst observed frame was 18.54 ms. |
 | M3 | PASS | The offline APK passed swipe-to-result, replay, next contract, abort, cold relaunch and ten consecutive retries on the S22. One first clear earned 220 coins, a distinct replay earned 64, and duplicate taps and restarts left the saved 284-coin balance unchanged. |
 | M4 | IN PROGRESS | Direct swipes, two-finger camera ownership, animated tracks, event-driven audio, the landscape-first HUD and cinematic awards are integrated. The S22 Industrial routes passed in Portrait. The wider device matrix and hands-on audio mix review remain open. |
-| M5 | IN PROGRESS | Excavator integrated on First Swing and Loading Bay. Desktop passed. S22 excavator tests and bulldozer gameplay remain open. |
-| M6 | PARTIAL | XP, five medal tiers, contract bests and selectable earned equipment work across all 30 sites. The desktop campaign earns three stars on every contract from a fresh offline career. Both finales passed on S22 in Portrait and Landscape. Fleet progression remains open. |
+| M5 | PASS | Both opt-in machines cleared two sites each on S22 in Portrait with three stars. See the fleet checkpoint below. |
+| M6 | PARTIAL | XP, five medal tiers, contract bests and selectable earned equipment work across all 30 sites. The desktop campaign earns three stars on every contract from a fresh offline career. Both finales passed on S22 in Portrait and Landscape. Fleet unlocks work. Economy balancing and longer career testing remain open. |
 | M7 | NOT STARTED | Optimization, accessibility and device matrix. |
 | M8 | NOT STARTED | Optional rewarded ads and consent. |
 | M9 | NOT STARTED | Release AAB, store assets and testing tracks. |
@@ -130,8 +130,16 @@ All 14 standard Godot fixtures and the audio loop check passed locally, includin
 
 Installed code 27 in place after 0.17.8. The 0.15.0 career survived both updates. Verified 90/90 saved stars, cold launch, Stack Yard and two-swing three-star clears on both finales in Portrait and Landscape. Restored Portrait. Peak frame times remain above target. Finish the fleet before the broad visual pass.
 
-## 0.18.0 fleet integration
+## 0.19.0 fleet checkpoint
+
+The Garage unlocks the bulldozer at 650 XP. Clear the Drive and Clear Access offer optional blade cleanup with physical rubble, steering, lift, protection and pass objectives. The crane remains available on all 30 sites. The full desktop suite passed all 16 fixtures and the loop check, including the 30/30 three-star crane campaign and 22 bulldozer checks.
+
+S22 USB update retained the 90-star career and Portrait setting. In Portrait the bulldozer parked 3/3 and 4/4 pieces in one pass each. The excavator cleared First Swing in one reach and Loading Bay in two. All four replays earned three stars. The wallet moved from 8,012 to 8,268 coins and XP from 6,375 to 6,535. Left bulldozer enabled and excavator off.
+
+The dozer runs measured 19.64 and 20.06 ms p95. Sustained 60 FPS remains open. Next verify landscape fleet controls, interrupted input, recovery and balance. See docs/TESTING.md for evidence.
+
+## 0.18.0 fleet integration (historical)
 
 Garage selection unlocks for 180 earned XP. The crawler excavator reuses drive, camera, tracks, height rail and the existing swing budget. Its two-link arm sweeps a bucket through the actual physics world. Compatible contracts use the same stars, wallet, XP and receipts as the crane. Selection survives restart. The other 28 sites retain the crane. Navigation controls stay outside the scrolling list. Equipment and rank announcements can now follow a medal.
 
-All 15 desktop fixtures and the audio loop check passed. The latest signed Android build is ready for device validation. The previous ADB endpoint disconnected after 0.17.9 testing. Do not mark M4/M5 complete or claim a sustained 60 FPS. The owner prioritizes remaining gameplay over campaign-wide polish.
+All 15 desktop fixtures and the audio loop check passed. The latest signed Android build is ready for device validation. The previous ADB endpoint disconnected after 0.17.9 testing. Device verification was pending at this checkpoint. The owner prioritizes remaining gameplay over campaign-wide polish.

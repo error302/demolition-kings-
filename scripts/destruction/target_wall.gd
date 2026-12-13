@@ -39,6 +39,9 @@ var braced_until: Dictionary[StringName, StringName] = {}
 var protected_damage := false
 var recovered := false
 var clearance_ready := false
+var collecting := false
+var collected := 0
+var _parked_time := 0.0
 var loose_chunks: Array[RigidBody3D] = []
 var _clearance_zone := Rect2()
 var salvage_damaged := false
@@ -213,8 +216,10 @@ func pending_count() -> int:
 
 func _physics_process(delta: float) -> void:
 	_track_salvage(delta)
-	debris.step(delta, _blocks_clearance if _clearance_zone.has_area() else Callable())
-	if _clearance_zone.has_area() and not clearance_ready and detached_weight == total_weight \
+	debris.step(delta, _keep_for_collection if collecting else (_blocks_clearance if _clearance_zone.has_area() else Callable()))
+	if collecting:
+		_check_bay(delta)
+	elif _clearance_zone.has_area() and not clearance_ready and detached_weight == total_weight \
 			and debris.active_count() == 0 and not _loose_in_zone(true):
 		clearance_ready = true
 		progress_changed.emit(detached_count)
@@ -262,6 +267,8 @@ func _physics_process(delta: float) -> void:
 			var direction := -1.0 if (roundi(block.position.y * 10) + roundi(block.position.x * 10)) % 2 == 0 else 1.0
 			var lateral := clampf(block.position.x * 0.68, -1.35, 1.35)
 			var drift := Vector3(lateral, 0.0, direction * 1.82)
+			if collecting:
+				drift = Vector3.FORWARD * 0.35
 			_detach(block, drift * block.mass, Vector3.UP * 0.23, false)
 			released += 1
 	peak_releases = maxi(peak_releases, released)
@@ -272,6 +279,53 @@ func _queue_landing(point: Vector3, strength: float, surface: StringName) -> voi
 		_landing_point = point
 		_landing_strength = strength
 		_landing_surface = surface
+
+
+func push_barrier(target: Object, forward: Vector3, point: Vector3) -> void:
+	var body := target as DebrisPiece
+	if not collecting or not body or body.get_parent() != self or body.collision_layer != Graybox.TARGET:
+		return
+	if body.name not in Catalog.SPECS[layout].push_targets or _strikes.has(body.name):
+		return
+	# Only designated light barriers can yield to sustained blade pressure.
+	var strike := Strike.new()
+	strike.impulse = forward * body.mass * 1.45
+	strike.offset = (point - body.global_position).limit_length(0.4)
+	strike.direction = -forward
+	strike.point = point
+	strike.intensity = 3.0
+	_strikes[body.name] = strike
+
+
+func _keep_for_collection(_body: RigidBody3D) -> bool:
+	# Do not freeze rubble before the player can correct a misplaced piece.
+	return true
+
+
+func _check_bay(delta: float) -> void:
+	if clearance_ready or debris.escaped > 0 or detached_count == 0:
+		return
+	var parked := 0
+	var bay := Catalog.SPECS[layout].collection_bay
+	for block: DebrisPiece in _pieces.values():
+		if not is_instance_valid(block) or block.freeze:
+			continue
+		if block.linear_velocity.length_squared() > 9.0:
+			block.linear_velocity = block.linear_velocity.limit_length(3.0)
+		if block.angular_velocity.length_squared() > 16.0:
+			block.angular_velocity = block.angular_velocity.limit_length(4.0)
+		var p := block.global_position
+		if bay.has_point(Vector2(p.x, p.z)) and not _blocks_clearance(block) and p.y < 1.8 \
+				and Vector2(block.linear_velocity.x, block.linear_velocity.z).length_squared() < 0.025 \
+				and absf(block.linear_velocity.y) < 0.45 and block.angular_velocity.length_squared() < 0.12:
+			parked += 1
+	_parked_time = _parked_time + delta if parked == piece_count() else 0.0
+	clearance_ready = _parked_time >= 0.6
+	if clearance_ready:
+		debris.retire_collection()
+	if parked != collected or clearance_ready:
+		collected = parked
+		progress_changed.emit(detached_count)
 
 
 func _blocks_clearance(body: RigidBody3D) -> bool:
@@ -373,6 +427,8 @@ func _detach(block: RigidBody3D, impulse: Vector3, offset: Vector3, direct_hit: 
 	block.apply_impulse(impulse, offset)
 	# Released modules tip into their travel instead of sliding upright like a stack.
 	var roll := signf(impulse.z) * block.mass * (0.54 if direct_hit else 0.31)
+	if collecting:
+		roll *= 0.18
 	block.apply_torque_impulse(Vector3(roll, 0.0, roll * 0.22))
 	debris.track(block)
 	_graph.detach(block.name)

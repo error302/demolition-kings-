@@ -90,6 +90,15 @@ func play(point: Vector3, intensity: float, direct: bool, surface: StringName, d
 		_emphasize(point, strength, roundi(lerpf(14.0, 31.0, strength)))
 
 
+func scrape(point: Vector3) -> void:
+	if not _sounds:
+		return
+	_sounds.play_at("rubble", point, 0.28)
+	if _can_see(point):
+		_burst(_dust[_dust_cursor], point, Vector3.UP, Color("#cdb287"), 0.34, 0.8, 72.0)
+		_dust_cursor = (_dust_cursor + 1) % DUST_SLOTS
+
+
 func major_collapse(point: Vector3) -> void:
 	if not _sounds:
 		return

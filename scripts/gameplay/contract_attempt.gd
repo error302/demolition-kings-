@@ -7,7 +7,7 @@ const MIN_SETTLE := 2.0
 const MAX_SETTLE := 5.0
 
 enum State { READY, ACTIVE, RESOLVING, RESULTS, EXITING }
-enum Outcome { NONE, CLEARED, ABORTED, UNSETTLED, LIMIT, SALVAGE_DAMAGED }
+enum Outcome { NONE, CLEARED, ABORTED, UNSETTLED, LIMIT, SALVAGE_DAMAGED, LOST_DEBRIS }
 
 var state := State.READY
 var outcome := Outcome.NONE
@@ -76,6 +76,10 @@ func tick(delta: float, pending: int, dynamic_bodies: int, hits: Array = [], fac
 		stars = Rules.stars(site, swings, precision)
 		return _finish(Outcome.CLEARED)
 	return false
+
+
+func lose_debris() -> bool:
+	return _finish(Outcome.LOST_DEBRIS) if state == State.ACTIVE else false
 
 
 func fail_salvage() -> bool:
