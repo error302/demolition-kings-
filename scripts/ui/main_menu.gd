@@ -12,6 +12,8 @@ const Progress := preload("res://scripts/gameplay/career_progress.gd")
 const Preferences := preload("res://scripts/ui/reward_preferences.gd")
 const SoundLibrary := preload("res://scripts/gameplay/sound_library.gd")
 const DailyJob := preload("res://scripts/gameplay/daily_job.gd")
+const GameButton := preload("res://scripts/ui/components/game_button.gd")
+const CurrencyCounter := preload("res://scripts/ui/components/currency_counter.gd")
 const BRAND := preload("res://assets/branding/launcher-safe.png")
 
 const HUB := {
@@ -36,7 +38,10 @@ var _track := ProgressBar.new()
 var _stack: VBoxContainer
 var _logo: TextureRect
 var _rank: Label
-var _wallet: Label
+var _counters: PanelContainer
+var _coins_counter: Control
+var _xp_counter: Control
+var _hero_logo: TextureRect
 var _next_title: Label
 var _next_detail: Label
 var _switch: Button
@@ -131,24 +136,84 @@ func _build_ui() -> void:
 	_track.show_percentage = false
 	_track.custom_minimum_size.y = 10
 	identity.add_child(_track)
-	var totals := HBoxContainer.new()
-	identity.add_child(totals)
-	_xp = _profile_label(totals, HORIZONTAL_ALIGNMENT_LEFT)
-	_wallet = _profile_label(totals, HORIZONTAL_ALIGNMENT_RIGHT)
-	_wallet.add_theme_color_override("font_color", Color("#eab83f"))
+	_xp = _profile_label(identity, HORIZONTAL_ALIGNMENT_LEFT)
+	_counters = PanelContainer.new()
+	var counter_style := StyleBoxFlat.new()
+	counter_style.bg_color = Color("#202b38d9")
+	counter_style.border_color = Color("#ffd43b")
+	counter_style.set_border_width_all(2)
+	counter_style.set_corner_radius_all(16)
+	counter_style.content_margin_left = 18
+	counter_style.content_margin_right = 22
+	counter_style.content_margin_top = 12
+	counter_style.content_margin_bottom = 12
+	_counters.add_theme_stylebox_override("panel", counter_style)
+	_counters.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_overlay.add_child(_counters)
+	var counter_box := VBoxContainer.new()
+	counter_box.add_theme_constant_override("separation", 10)
+	counter_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_counters.add_child(counter_box)
+	_coins_counter = CurrencyCounter.new()
+	_coins_counter.reduced = _preferences.reduced
+	counter_box.add_child(_coins_counter)
+	_xp_counter = CurrencyCounter.new()
+	_xp_counter.reduced = _preferences.reduced
+	counter_box.add_child(_xp_counter)
+	_hero_logo = TextureRect.new()
+	_hero_logo.texture = BRAND
+	var hero_mask := ShaderMaterial.new()
+	hero_mask.shader = Shader.new()
+	hero_mask.shader.code = """shader_type canvas_item;
+	void fragment() {
+		vec2 p = UV - vec2(0.5);
+		vec4 tex = texture(TEXTURE, p * 0.73 + vec2(0.5));
+		COLOR = vec4(tex.rgb, tex.a * (1.0 - smoothstep(0.485, 0.495, length(p))));
+	}"""
+	_hero_logo.material = hero_mask
+	_hero_logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_hero_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_hero_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_hero_logo.custom_minimum_size = Vector2(280, 280)
+	_hero_logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_overlay.add_child(_hero_logo)
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 12
 	_stack.add_child(gap)
-	_dispatch = _label("", 29, Color("#eab83f"))
+	var featured := PanelContainer.new()
+	var featured_style := StyleBoxFlat.new()
+	featured_style.bg_color = Color("#202b38e6")
+	featured_style.border_color = Color("#ffd43b")
+	featured_style.set_border_width_all(2)
+	featured_style.set_corner_radius_all(18)
+	featured_style.shadow_color = Color("#00000059")
+	featured_style.shadow_size = 8
+	featured_style.shadow_offset = Vector2(0, 5)
+	featured_style.content_margin_left = 26
+	featured_style.content_margin_right = 26
+	featured_style.content_margin_top = 16
+	featured_style.content_margin_bottom = 16
+	featured.add_theme_stylebox_override("panel", featured_style)
+	_stack.add_child(featured)
+	var featured_box := VBoxContainer.new()
+	featured_box.add_theme_constant_override("separation", 4)
+	featured.add_child(featured_box)
+	_dispatch = _label("", 29, Color("#ffd43b"), featured_box)
 	_dispatch.theme_type_variation = &"Title"
-	_next_title = _label("", 68, Color("#f2efe6"))
+	_next_title = _label("", 68, Color("#fff5df"), featured_box)
 	_next_title.theme_type_variation = &"Display"
 	_next_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_next_detail = _label("", 31, Color("#cad8df"))
+	_next_detail = _label("", 31, Color("#cad8df"), featured_box)
 	_next_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_primary = _action(_stack, "Continue career", _open.bind("briefing"), true)
 	_daily_button = _action(_stack, "Daily job", _open_daily)
+	_daily_button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_daily_button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	_daily_button.add_theme_constant_override("icon_max_width", 190)
 	_free_button = _action(_stack, "Free demolition", _open_free)
+	_free_button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_free_button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	_free_button.add_theme_constant_override("icon_max_width", 72)
 	var destinations := GridContainer.new()
 	destinations.columns = 3
 	destinations.add_theme_constant_override("h_separation", 16)
@@ -181,12 +246,12 @@ func _switch_profile() -> void:
 		_busy = false
 
 
-func _label(title: String, size: int, tint: Color) -> Label:
+func _label(title: String, size: int, tint: Color, parent: Control = null) -> Label:
 	var label := Label.new()
 	label.text = title
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", tint)
-	_stack.add_child(label)
+	(parent if parent != null else _stack).add_child(label)
 	return label
 
 
@@ -202,7 +267,8 @@ func _profile_label(parent: Control, alignment: HorizontalAlignment) -> Label:
 
 
 func _action(parent: Control, title: String, action: Callable, primary := false) -> Button:
-	var button := Button.new()
+	var button := GameButton.new()
+	button.reduced = _preferences.reduced
 	button.text = title
 	var key := "play" if primary else title.get_slice(" ", 0).to_lower()
 	if parent != _overlay:
@@ -217,10 +283,10 @@ func _action(parent: Control, title: String, action: Callable, primary := false)
 	button.add_theme_font_size_override("font_size", 42 if primary else 32)
 	if primary:
 		button.theme_type_variation = &"PrimaryButton"
+	elif parent != _overlay:
+		button.theme_type_variation = &"GameButtonSecondary"
 	parent.add_child(button)
-	button.pressed.connect(func() -> void:
-		_sounds.play_ui("ui_confirm", -8.0)
-		action.call())
+	button.pressed.connect(action)
 	if primary:
 		button.grab_focus()
 	return button
@@ -229,8 +295,9 @@ func _action(parent: Control, title: String, action: Callable, primary := false)
 func _refresh() -> void:
 	var profile := _save.career()
 	_rank.text = ("Guest  /  " if Save.guest else "") + Progress.rank(int(profile.xp))
-	_wallet.text = "%s coins" % _thousands(_save.coins())
+	_coins_counter.set_coins(_save.coins())
 	var xp := int(profile.xp)
+	_xp_counter.set_xp(xp)
 	_xp.text = "%s XP" % _thousands(xp)
 	_track.max_value = Progress.RANK_XP.back()
 	for threshold: int in Progress.RANK_XP:
@@ -266,6 +333,7 @@ func _refresh() -> void:
 		var done := str(profile.get("daily", {}).get("last", "")) == effective
 		_daily_button.text = "Today's Job — %s · %s%s" % [daily_spec.title,
 			DailyJob.modifier_label(str(daily_pick.modifier)), "  ·  Done" if done else ""]
+		_daily_button.icon = load("res://assets/ui/thumbnails/%s.jpg" % daily_spec.id)
 
 
 func _thousands(value: int) -> String:
@@ -302,6 +370,9 @@ func _layout() -> void:
 			_safe = Rect2(start, end - start)
 	_switch.reset_size()
 	_switch.position = Vector2(_safe.end.x - _switch.size.x - 36, _safe.position.y + 32)
+	_counters.reset_size()
+	_counters.position = _safe.position + Vector2(36, 32)
+	_hero_logo.position = Vector2(_safe.get_center().x - 140, _safe.position.y + 12)
 	_world.compose(_portrait)
 	var width := minf(_safe.size.x - 96.0, 940.0 if portrait else 720.0)
 	_stack.size.x = width

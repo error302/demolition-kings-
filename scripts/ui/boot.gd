@@ -8,9 +8,18 @@ const MENU := "res://scenes/ui/main_menu.tscn"
 const MARK := preload("res://assets/branding/launcher-safe.png")
 const Preferences := preload("res://scripts/ui/reward_preferences.gd")
 const MINIMUM_HOLD_MS := 1500
+const TIPS := [
+	"Tip: strike the base — everything above depends on it.",
+	"Tip: drive first, then swing. Position wins contracts.",
+	"Tip: raise the ball with the rail to reach high supports.",
+	"Tip: two fingers over the site move the camera, never the machine.",
+	"Tip: clean hands earn the King's Mark — spare every marked prop.",
+]
 
 var _bar: ProgressBar
 var _status: Label
+var _tip: Label
+var _retry: Button
 var _mark: TextureRect
 var _studio: Label
 var _column: VBoxContainer
@@ -152,6 +161,22 @@ func _ready() -> void:
 	_status.add_theme_color_override("font_outline_color", Color("#a0e6f6"))
 	_status.add_theme_constant_override("outline_size", 5)
 	column.add_child(_status)
+	_tip = Label.new()
+	_tip.text = TIPS[int(Time.get_ticks_msec() / 1000) % TIPS.size()]
+	_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_tip.add_theme_font_size_override("font_size", 26)
+	_tip.add_theme_color_override("font_color", Color("#17507c"))
+	_tip.add_theme_color_override("font_outline_color", Color("#a0e6f6"))
+	_tip.add_theme_constant_override("outline_size", 4)
+	column.add_child(_tip)
+	_retry = Button.new()
+	_retry.text = "Retry"
+	_retry.custom_minimum_size = Vector2(260, 84)
+	_retry.add_theme_font_size_override("font_size", 30)
+	_retry.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_retry.hide()
+	_retry.pressed.connect(func() -> void: get_tree().reload_current_scene())
+	column.add_child(_retry)
 	_started = Time.get_ticks_msec()
 	ResourceLoader.load_threaded_request(MENU, "PackedScene")
 	column.modulate.a = 1.0 if _preferences.reduced else 0.0
@@ -175,6 +200,7 @@ func _process(_delta: float) -> void:
 				_status.text = "Ready"
 		ResourceLoader.THREAD_LOAD_FAILED, ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 			_status.text = "The menu could not be loaded"
+			_retry.show()
 			return
 	if _loaded and Time.get_ticks_msec() - _started >= MINIMUM_HOLD_MS:
 		_switched = true

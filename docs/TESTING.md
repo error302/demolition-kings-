@@ -49,7 +49,9 @@ adb shell am start -W -n com.nurheli.demolitionking.debug/com.godot.game.GodotAp
 
 Not run (thermal gate): replays, King's Mark/Daily/Free Demolition touch checks, yard/banner verification, audio mix, haptics, collapse profiling, thermal soak. Requires battery ≤ ~35 °C and thermal status ≤ 2.
 
-Full standard run after all 0.23.0 work: **STANDARD TESTS PASS** — 24 fixtures (run_standard_tests.ps1, Jobs 3) plus `check_loop_seams` (70 fingerprints, 0 changed). Slowest: campaign 383.29s, excavator 220.23s (19 routes), final contracts 96.79s (timings vary with parallel load).
+Phase 3 menu slice verified by menu_flow (54) + display (16) and an on-device install/launch/screenshot round (S22, 0.23.0 reinstalls; screenshots `build/s22-023/menu-redesign{,2}.png`). The owner's own Old Garden Wall replay between installs (revision 166) incidentally verified v3→v4 migration and mark earning on hardware.
+
+Full standard run after all 0.23.0 work: **STANDARD TESTS PASS** — 24 fixtures (run_standard_tests.ps1, Jobs 3) plus `check_loop_seams` (70 fingerprints, 0 changed). Slowest: campaign 291.73s, excavator 164.16s (19 routes), final contracts 77.93s (timings vary with parallel load).
 
 Commands: `& $godot --headless --path . --script res://tests/<fixture>.gd` per fixture. The standard runner (`tests/run_standard_tests.ps1`) now lists 24 fixtures; the full run below supersedes the per-fixture checks. No device run: audio mix, haptic feel and frame times on the S22 remain unverified for 0.23.0.
 
