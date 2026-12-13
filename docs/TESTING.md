@@ -29,7 +29,7 @@ King's Mark fairness: `contract_campaign_smoke` also asserts the Mark on every b
 
 Accessibility re-audit fixes verified by `m2_sites_smoke` (87 checks, protected marker), `display_smoke`, `menu_flow_smoke` and `framing_capture` (66/66 incl. Final Shift at 360×640, 720×400 and 640×360 after the tier-4 compensation above).
 
-WO-01/WO-02 (lighting unification, palette tokens) verified by first_swing/menu_flow/display fixtures, framing 66/66, and the full standard suite below; windowed captures in `build/wo01/`.
+WO-01/WO-02 (lighting unification, palette tokens) verified by first_swing/menu_flow/display fixtures, framing 66/66, and the full standard suite below; windowed captures in `build/wo01/`. WO-03 Stack Yard scenery (`stack_yard.glb`, 1,212 tris / 7 materials parsed from the GLB header): content validator PASS (1,445), campaign PASS 30/30 with Stack Yard 37/37 chain 36 (no physics added), windowed captures in `build/wo03/`.
 
 ## 0.23.0 S22 install checkpoint · 2026-12-13
 
