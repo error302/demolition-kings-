@@ -62,17 +62,16 @@ func _build_environment() -> void:
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = SKY
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("#cfe0ea")
-	environment.ambient_light_energy = 0.61
-	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	environment.ambient_light_color = Color(1, 0.94, 0.84)
+	environment.ambient_light_energy = 0.55
 	world.environment = environment
 	add_child(world)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-48, -34, 0)
-	sun.light_color = Color("#fff0d8")
-	sun.light_energy = 0.67
+	sun.rotation_degrees = Vector3(-54, -30, 0)
+	sun.light_color = Color(1, 0.9, 0.74)
+	sun.light_energy = 0.83
 	sun.shadow_enabled = not low
-	sun.directional_shadow_max_distance = 28.0
+	sun.directional_shadow_max_distance = 24.0
 	sun.shadow_bias = 0.04
 	add_child(sun)
 

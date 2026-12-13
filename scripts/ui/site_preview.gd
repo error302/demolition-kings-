@@ -36,15 +36,18 @@ func _ready() -> void:
 	environment.environment = Environment.new()
 	environment.environment.background_mode = Environment.BG_SKY
 	environment.environment.sky = SKY
-	environment.environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	environment.environment.background_color = Color("#344c56")
 	environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.environment.ambient_light_color = Color("#dce4e5")
-	environment.environment.ambient_light_energy = 0.65
+	environment.environment.ambient_light_color = Color(1, 0.94, 0.84)
+	environment.environment.ambient_light_energy = 0.55
 	_view.add_child(environment)
 	var light := DirectionalLight3D.new()
-	light.rotation_degrees = Vector3(-43, -34, 0)
-	light.light_energy = 0.96
+	light.rotation_degrees = Vector3(-54, -30, 0)
+	light.light_color = Color(1, 0.9, 0.74)
+	light.light_energy = 0.83
+	light.shadow_enabled = true
+	light.directional_shadow_max_distance = 24.0
+	light.shadow_bias = 0.04
 	_view.add_child(light)
 	_view.add_child(_camera)
 	_view.size_changed.connect(_refresh_after_resize)

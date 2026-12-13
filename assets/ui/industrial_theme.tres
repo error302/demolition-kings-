@@ -46,7 +46,7 @@ content_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxFlat" id="hover"]
 bg_color = Color(0.20392, 0.28235, 0.32157, 1)
-border_color = Color(1.0, 0.765, 0.055, 1)
+border_color = Color(0.917647, 0.721569, 0.247059, 1)
 border_width_bottom = 2
 corner_radius_top_left = 19
 corner_radius_top_right = 19
@@ -84,7 +84,7 @@ content_margin_top = 8.0
 content_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxFlat" id="accent"]
-bg_color = Color(1.0, 0.765, 0.055, 1)
+bg_color = Color(0.917647, 0.721569, 0.247059, 1)
 border_color = Color(0.89, 0.377, 0.07, 1)
 border_width_bottom = 7
 corner_radius_top_left = 19
@@ -169,13 +169,13 @@ default_font = ExtResource("1")
 default_font_size = 26
 Button/colors/font_color = Color(0.94902, 0.93725, 0.90196, 1)
 Button/colors/font_hover_color = Color(1.00000, 1.00000, 1.00000, 1)
-Button/colors/font_pressed_color = Color(1.0, 0.765, 0.055, 1)
+Button/colors/font_pressed_color = Color(0.917647, 0.721569, 0.247059, 1)
 Button/colors/font_disabled_color = Color(0.51765, 0.57647, 0.60392, 1)
 Button/fonts/font = ExtResource("2")
 Label/colors/font_color = Color(0.94902, 0.93725, 0.90196, 1)
 Title/base_type = &"Label"
 Title/fonts/font = ExtResource("3")
-Title/colors/font_color = Color(1.0, 0.765, 0.055, 1)
+Title/colors/font_color = Color(0.917647, 0.721569, 0.247059, 1)
 Title/font_sizes/font_size = 44
 Display/base_type = &"Label"
 Display/fonts/font = ExtResource("3")

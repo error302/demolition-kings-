@@ -119,7 +119,6 @@ func _ready() -> void:
 	wall.process_mode = Node.PROCESS_MODE_PAUSABLE
 	var spec := Catalog.SPECS[site]
 	$Environment.environment.background_mode = Environment.BG_SKY
-	$Sun.light_energy = 0.83
 	$Environment.environment.sky = SKY
 	$Site.add_child(STREET.instantiate())
 	Materials.valley($Site)
@@ -326,18 +325,9 @@ func _ready() -> void:
 
 
 func _apply_benchmark_look() -> void:
-	# Bright blue sky for this site only. Other sites keep the shared sky.
-	var sky := Sky.new()
-	var material := ProceduralSkyMaterial.new()
-	material.sky_top_color = Color("#54bdf5")
-	material.sky_horizon_color = Color("#cfeeff")
-	material.ground_bottom_color = Color("#f3cf95")
-	material.ground_horizon_color = Color("#fff5df")
-	material.sun_angle_max = 22.0
-	sky.sky_material = material
-	$Environment.environment.sky = sky
-	# Warm sandy yard under the crane, green strips at the edges, and bright
-	# flowers along the path to the practice wall. Visual meshes only.
+	# The shared sky already carries the benchmark palette, so this site only
+	# adds its yard dressing. Warm sandy yard under the crane, green strips at
+	# the edges, and bright flowers along the path. Visual meshes only.
 	var dress := Node3D.new()
 	$Site.add_child(dress)
 	var yard := Graybox.box(dress, Vector3(0, -0.009, 0.0), Vector3(11.6, 0.024, 13.6), BENCHMARK_TINTS.ground)
@@ -1141,6 +1131,6 @@ func _label(parent: Control, content: String, font_size: int) -> Label:
 	var label := Label.new()
 	label.text = content
 	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", Color("#151b22"))
+	label.add_theme_color_override("font_color", Color("#182129"))
 	parent.add_child(label)
 	return label

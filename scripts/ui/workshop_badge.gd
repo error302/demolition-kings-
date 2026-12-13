@@ -1,7 +1,7 @@
 extends Control
 
 const INK := Color("#102e50")
-const GOLD := Color("#ffc72a")
+const GOLD := Color("#eab83f")
 const STEEL := Color("#eaf7ff")
 const TINT := {"winch":"#1987bc", "return":"#e56328", "lift":"#5877d6", "overtime":"#9449ce", "coast":"#05a39c"}
 var item: String
