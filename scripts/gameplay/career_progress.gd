@@ -14,6 +14,7 @@ const MEDALS := [
 ]
 const RANKS := ["Apprentice", "Heavy Operator", "Site Foreman", "Master Demolisher", "Foundry Legend"]
 const RANK_XP := [0, 180, 360, 650, 1000]
+const EXCAVATOR_XP := 180
 const HOIST_XP := 180
 const PAINT_XP := 360
 
@@ -64,6 +65,8 @@ static func settle(profile: Dictionary, best: Dictionary, contract_id: String, s
 			profile.earned[medal.id] = Time.get_date_string_from_system(true)
 			unlocked.append(medal.id)
 	var equipment: Array[String] = []
+	if old_xp < EXCAVATOR_XP and profile.xp >= EXCAVATOR_XP:
+		equipment.append("Excavator")
 	if old_xp < HOIST_XP and profile.xp >= HOIST_XP:
 		equipment.append("Precision Hoist")
 	if old_xp < PAINT_XP and profile.xp >= PAINT_XP:

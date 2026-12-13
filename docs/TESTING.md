@@ -419,3 +419,28 @@ APK SHA-256 B975E11B86750ED1E53BE74C5FB8C43B83478A595DE4A9B0327F691D2F6240B7. SM
 Earlier King runs included an interrupted one-star clear and a two-star clear with full demolition while waiting for lane settlement. Neither counts as a mastery pass. Replay improved the stored rating and the cold launch retained 30 perfect jobs and 7,820 coins. After the three landscape replays the latest receipt was revision 154 with 8,012 coins and 6,375 XP. Portrait restored in-game. No Android system setting change. Neither sustained 60 FPS nor the subjective audio/haptics review is signed off.
 
 Local captures and logs live in build/fracture, including before.png and after.png for the Final Shift briefing, portrait-forge.png, king-retry.png, wide-forge.png, wide-king.png and stack-live.png. The desktop standard suite passed all 14 fixtures, 30/30 three-star routes and the audio check. M2 now asserts 85 checks. Final lighting and facade cleanup received an additional rendered desktop check. The short capture helper reported resource warnings at exit.
+
+## 0.18.0 · 2026-12-13
+
+Standard runner passed 15 Godot fixtures plus the audio loop check. Crane campaign 30/30 three-star routes. The new excavator_smoke passed 10 checks with independent test preference and career paths. It verifies the XP gate, unlock, disabled crane ball, overlapping input rejection, one-hit wall, two-support bridge, saved results and fallback to crane. Desktop captures confirmed the garage initially rendered a blank swatch on selection. Refreshing after layout and a side camera fixed it. Reran 66 briefing checks, 10 excavator checks and 42 menu checks after that fix. Fast fixed-FPS startup originally exhausted the test's simulated frame limit before the real splash hold. The fixture now uses a real 12-second deadline and passed at normal speed and fixed FPS. Some Godot exit warnings persist.
+
+Signed build 28, arm64-v8a, VIBRATE only, unchanged package and signer. Final SHA-256 543D35330F20601051E49E3901A25B5DCD4BECAED74AF519AB7EDA00C6603188. Device tests still apply only to code 27.
+
+### Provisional owner-brief review
+
+Internal evidence scale from 0 (absent) through 5 (functional with evident gaps) to 9 (commercial target verified on the device matrix) and 10 (target exceeded). These are development judgments. The phone observations use 0.17.9 and the new fleet views are desktop-only.
+
+| Area | Score | Evidence and limitation |
+| --- | --- | --- |
+| Machinery | 6 | Both tracked models render and articulate. Bucket lacks full linkage and dozer is absent. |
+| Gestures | 7 | Both S22 finale routes passed in both layouts. Pager friction observed and fix awaits phone. |
+| Physics | 7 | CCD regression and 37-body collapse passed. Late settlement can cost timed mastery. |
+| Puzzle design | 7 | 30 perfect desktop routes and protected and blocked-lane negative tests. Independent difficulty tests pending. |
+| Environment | 4 | Stack Yard phone image shows sparse distant ground and repetitive neighbors. |
+| Audio | 5 | Loop checks pass. Headphone and phone mix comparisons pending. |
+| HUD | 6 | Counters visible with phone safe areas. Small briefing and reward copy. |
+| Navigation | 6 | 42 menu checks and cold launch passed. Actual S22 list navigation exposed a hidden pager. |
+| Rewards | 5 | Phone results show earned tiers and correct payouts. Boxed presentation and small objective rows persist. |
+| Progression | 6 | Persisted 90 stars on S22, verified excavator unlock on desktop. Fleet incomplete. |
+| Optimization | 5 | Debris budget held, measured landscape p95 19.15–20.93 ms misses 16.67 ms. |
+| Commercial finish | 4 | First Swing is still a work in progress. No wider visual approval or release readiness. |

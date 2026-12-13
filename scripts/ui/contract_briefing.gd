@@ -28,7 +28,7 @@ var _tier := 0
 var _fitting := false
 
 
-func present(spec: Spec, earned: String, replay: bool) -> void:
+func present(spec: Spec, earned: String, replay: bool, excavator := false) -> void:
 	_preview = SitePreview.new()
 	add_child(_preview)
 	_preview.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -53,7 +53,8 @@ func present(spec: Spec, earned: String, replay: bool) -> void:
 	go_back.add_theme_font_size_override("font_size", 27)
 	top.add_child(go_back)
 	go_back.pressed.connect(func() -> void: back.emit())
-	_machine_label = _text(_header, spec.machine + "   ·   Drag to inspect", 24, Color("#f2efe6"))
+	var machine := "Excavator" if excavator else spec.machine
+	_machine_label = _text(_header, machine + "   ·   Drag to inspect", 24, Color("#f2efe6"))
 	add_child(_details)
 	_details.add_theme_constant_override("separation", 13)
 	_details.mouse_filter = MOUSE_FILTER_IGNORE
@@ -73,7 +74,12 @@ func present(spec: Spec, earned: String, replay: bool) -> void:
 		_objective_stars.append(star)
 		var tint := Color("#f5d88c") if index == 2 else Color("#f2efe6")
 		_objective_labels.append(_text(line, objectives[index], 27, tint))
-	_tutorial_label = _text(_details, spec.tutorial, 23, Color("#bdcbd3"))
+	var instruction := spec.tutorial
+	if excavator:
+		instruction = "Swipe to extend the bucket. Adjust height with the rail. Each reach uses one swing."
+		if spec.id == "loading_bay":
+			instruction += " Hit the right support, then drive left."
+	_tutorial_label = _text(_details, instruction, 23, Color("#bdcbd3"))
 	_earned_label = _text(_details, earned, 26, GOLD)
 	var start := Button.new()
 	_start_button = start

@@ -3,6 +3,9 @@ extends Node3D
 signal contact(target: Object, velocity: Vector3, normal: Vector3, point: Vector3)
 signal swing_released
 
+const ExcavatorArm := preload("res://scripts/machines/excavator_arm.gd")
+var arm: ExcavatorArm
+
 const MachineryAudio := preload("res://scripts/machines/machinery_audio.gd")
 const PendulumBall := preload("res://scripts/machines/pendulum_ball.gd")
 const CrawlerTracks := preload("res://scripts/machines/crawler_tracks.gd")
@@ -94,11 +97,27 @@ func _ready() -> void:
 	_update_cable()
 
 
+func equip_excavator() -> void:
+	if arm:
+		return
+	_ball.freeze = true
+	_ball.collision_mask = 0
+	_ball.collision_layer = 0
+	_ball.hide()
+	_cable.hide()
+	_turret.get_child(0).hide()
+	arm = ExcavatorArm.new()
+	_turret.add_child(arm)
+	arm.struck.connect(contact.emit)
+
+
 func _physics_process(delta: float) -> void:
 	var previous_length := _length
 	var previous_heading := _track_heading
 	var previous_travel := _travel
-	var pressed := not block_swing and Input.is_action_pressed("swing")
+	if arm and Input.is_action_just_pressed("swing"):
+		swipe_swing(1.0, 0.0)
+	var pressed := not arm and not block_swing and Input.is_action_pressed("swing")
 	if pressed and not _holding:
 		_charge_armed = true
 		_ball.brake = false
@@ -139,6 +158,8 @@ func _physics_process(delta: float) -> void:
 	track_speed += absf(angle_difference(previous_heading, _track_heading)) / (DRIVE_TURN_SPEED * delta) * 0.25
 	var reel_speed := absf(_length - previous_length) / (hoist_rate * delta)
 	_machinery.position = _travel
+	if arm and arm.busy():
+		reel_speed = 0.8
 	_machinery.motion(minf(track_speed, 1.0), minf(reel_speed, 1.0), delta)
 	_ball.anchor = _pivot()
 	_ball.cable_length = _length
@@ -146,7 +167,10 @@ func _physics_process(delta: float) -> void:
 	_turret.position = BASE + _travel
 	_chassis.position = Vector3(0.0, 0.0, BASE.z) + _travel
 	_chassis.rotation.y = _track_heading
-	_update_cable()
+	if arm:
+		arm.advance(delta, hoist_fraction())
+	else:
+		_update_cable()
 
 
 func physics_readout() -> String:
@@ -181,6 +205,12 @@ func swipe_swing(strength: float, sideways: float) -> void:
 		return
 	_ball.brake = false
 	var power := clampf(strength, 0.0, 1.0)
+	if arm:
+		if arm.start(power):
+			_swipe_yaw = clampf(_yaw + sideways, -0.55, 0.55)
+			_swipe_steering = true
+			swing_released.emit()
+		return
 	var forward_speed := _ball.linear_velocity.dot(_forward())
 	var impulse_speed := lerpf(1.0, 6.5, power)
 	if forward_speed < -0.75:
@@ -238,6 +268,8 @@ func _advance_tracks(drive: Vector2, delta: float) -> void:
 
 
 func clear_input() -> void:
+	if arm:
+		arm.cancel()
 	touch_slew = 0.0
 	touch_lift = 0.0
 	touch_drive = Vector2.ZERO

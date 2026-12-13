@@ -80,8 +80,13 @@ func present(spec: Spec) -> void:
 	_frame()
 
 
-func present_machine(gold: bool) -> void:
+func present_machine(gold: bool, excavator := false) -> void:
 	_garage = true
+	_yaw = -1.96
+	_elevation = 0.24
+	_site_target = Vector3(0, 1.75, 2.55) if excavator else Vector3(0, 2.30, 2.0)
+	_site_distance = 7.0 if excavator else 8.7
+	_refresh_garage.call_deferred()
 	_world.add_child(STREET.instantiate())
 	Graybox.box(_world, Vector3(0, -0.095, 0.0), Vector3(12.0, 0.18, 14.0), Color("#2b393c"))
 	var chassis := Crane.CHASSIS.instantiate()
@@ -89,6 +94,12 @@ func present_machine(gold: bool) -> void:
 	var tracks := Crane.CrawlerTracks.new()
 	tracks.position.z = Crane.BASE.z
 	_world.add_child(tracks)
+	if excavator:
+		_machine = Crane.ExcavatorArm.new()
+		_world.add_child(_machine)
+		_machine.position = Crane.BASE
+		set_finish(gold)
+		return
 	_machine = Crane.TURRET.instantiate()
 	_world.add_child(_machine)
 	_machine.position = Crane.BASE
@@ -102,6 +113,14 @@ func present_machine(gold: bool) -> void:
 	cable.radial_segments = 8
 	Graybox.solid(_world, cable, ball.position + Vector3.UP * 1.75, Color("#52595c"))
 	set_finish(gold)
+
+
+func _refresh_garage() -> void:
+	# A newly rebuilt garage can first draw at the placeholder viewport size.
+	await get_tree().process_frame
+	if is_inside_tree():
+		_refresh_after_resize()
+		_frame()
 
 
 func set_finish(gold: bool) -> void:
@@ -160,8 +179,8 @@ func _rotate(delta: Vector2) -> void:
 
 
 func _frame() -> void:
-	var focus := Vector3(0, 1.85, 2.0) if _garage else _site_target
+	var focus := _site_target
 	var ray := Vector3(sin(_yaw), 0, cos(_yaw)) * cos(_elevation) + Vector3.UP * sin(_elevation)
-	_camera.position = focus + ray * (9.6 if _garage else _site_distance)
+	_camera.position = focus + ray * _site_distance
 	_camera.look_at(focus)
 	_view.render_target_update_mode = SubViewport.UPDATE_ONCE

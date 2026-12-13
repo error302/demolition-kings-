@@ -33,6 +33,7 @@ var _tabs: HFlowContainer
 var _selected_tab := 0
 var _tab_buttons: Array[Button] = []
 var _close: Button
+var _pager: HBoxContainer
 var _scroll: ScrollContainer
 var _summary: Label
 var _contract_page := 0
@@ -77,6 +78,7 @@ func _ready() -> void:
 		_tab_buttons.append(tab)
 	column.add_child(_tabs)
 	_scroll = ScrollContainer.new()
+	_scroll.scroll_deadzone = 14
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.resized.connect(_layout_scroll)
@@ -126,7 +128,7 @@ func _layout_scroll() -> void:
 	if is_instance_valid(_home_preview):
 		_home_preview.custom_minimum_size.y = clampf(_panel_size.y * 0.56, 280.0, 1130.0)
 	elif _selected_tab == 0 and _catalog.visible and _save:
-		var available := clampi(floori((_panel_size.y - 408.0) / 147.0), 3, 12)
+		var available := clampi(floori((_panel_size.y - 512.0) / 158.0), 2, 11)
 		if available != _page_size:
 			_contract_page = floori(float(_contract_page * _page_size) / available)
 			_page_size = available
@@ -158,6 +160,10 @@ func open_view(view: String) -> void:
 
 
 func _reset_list() -> void:
+	if is_instance_valid(_pager):
+		_catalog.remove_child(_pager)
+		_pager.queue_free()
+		_pager = null
 	_home_preview = null
 	for child in _list.get_children():
 		_list.remove_child(child)
@@ -254,7 +260,8 @@ func _contracts(profile: Dictionary) -> void:
 		return
 	var pages := HBoxContainer.new()
 	pages.add_theme_constant_override("separation", 12)
-	_list.add_child(pages)
+	_pager = pages
+	_catalog.add_child(pages)
 	_page_button(pages, "Previous", _contract_page - 1, first > 0)
 	var range_label := _label(pages, "%d–%d of %d" % [first + 1, last, ordered.size()], 23)
 	range_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -293,7 +300,8 @@ func show_briefing(index: int) -> void:
 	add_child(_briefing_page)
 	var best := _save.best(spec.id)
 	var award := "Potential earnings   %d–%d coins" % [Rules.reward(1, best), Rules.reward(3, best)]
-	_briefing_page.present(spec, award, best > 0)
+	var use_arm := spec.allows_excavator and preferences.excavator and int(_save.career().xp) >= Progress.EXCAVATOR_XP
+	_briefing_page.present(spec, award, best > 0, use_arm)
 	_briefing_page.back.connect(display_contracts)
 	_briefing_page.confirmed.connect(func() -> void: site_chosen.emit(index))
 	briefing_changed.emit()
@@ -342,11 +350,19 @@ func _career(profile: Dictionary) -> void:
 
 func _garage(profile: Dictionary) -> void:
 	var xp := int(profile.xp)
-	_label(_list, "Crawler crane", 39, Color("#eab83f"))
+	var available := xp >= Progress.EXCAVATOR_XP
+	var selected := available and preferences.excavator
+	_label(_list, "Excavator" if selected else "Crawler crane", 39, Color("#eab83f"))
+	var picker := _option(_list, "Use excavator on compatible contracts", selected, func(value: bool) -> void:
+		preferences.excavator = value
+		_draw_tab.call_deferred(3))
+	picker.disabled = not available
+	_label(_list, "First Swing and Loading Bay  ·  Other jobs use the crane" if available else
+		"Earn %d XP to unlock the excavator" % Progress.EXCAVATOR_XP, 27)
 	var machine := SitePreview.new()
 	machine.custom_minimum_size.y = 365
 	_list.add_child(machine)
-	machine.present_machine(xp >= Progress.PAINT_XP and preferences.foundry_gold)
+	machine.present_machine(xp >= Progress.PAINT_XP and preferences.foundry_gold, selected)
 	var tools := _copy(_row())
 	var hoist := _option(tools, "Precision Hoist", xp >= Progress.HOIST_XP and preferences.precision_hoist,
 		func(value: bool) -> void: preferences.precision_hoist = value)
@@ -431,6 +447,7 @@ func _button(parent: Control, title: String, action: Callable, primary := false)
 func _row() -> HBoxContainer:
 	var plate := PanelContainer.new()
 	plate.add_theme_stylebox_override("panel", _surface("#213039", "#3e535b", 15))
+	plate.mouse_filter = Control.MOUSE_FILTER_PASS
 	_list.add_child(plate)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)

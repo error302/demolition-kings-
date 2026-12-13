@@ -44,10 +44,11 @@ func _initialize() -> void:
 	check(main == BOOT, "project starts at the studio splash")
 	var boot := (load(BOOT) as PackedScene).instantiate()
 	get_root().add_child(boot)
-	var frames := 0
-	while current_scene == null and frames < 600:
+	# Boot waits for real elapsed time as well as threaded resource loading.
+	# A fixed-FPS run can simulate hundreds of frames during the splash hold.
+	var deadline := Time.get_ticks_msec() + 12000
+	while current_scene == null and Time.get_ticks_msec() < deadline:
 		await process_frame
-		frames += 1
 	check(current_scene != null and boot._studio.text == "ERROR302 STUDIOS",
 		"Error302 Studios splash loads the next scene")
 	boot.queue_free()

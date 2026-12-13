@@ -475,6 +475,8 @@ func _fit_objectives() -> void:
 
 
 func _swipe_swing(strength: float, sideways: float) -> void:
+	if crane.arm and crane.arm.busy():
+		return
 	crane.swipe_swing(strength, sideways)
 	_play_gesture(lerpf(0.88, 1.23, strength))
 	_trace_gesture("swing", {"power": strength, "direction": sideways, "travel": str(crane.travel_offset()), "height": crane.hoist_fraction()})
@@ -695,6 +697,9 @@ func _begin_attempt() -> void:
 		_result.present("Career unavailable", _career.error, "Retry save")
 		return
 	var xp := int(_career.career().xp)
+	if Catalog.SPECS[site].allows_excavator and xp >= CareerProgress.EXCAVATOR_XP and _result.preferences.excavator:
+		crane.equip_excavator()
+		_update_readout(wall.detached_count)
 	crane.hoist_rate = 1.65 if xp >= CareerProgress.HOIST_XP and _result.preferences.precision_hoist else 1.2
 	if xp >= CareerProgress.PAINT_XP and _result.preferences.foundry_gold:
 		crane.apply_foundry_finish()
@@ -827,14 +832,21 @@ func _announce_unlocks() -> void:
 					detail += "  +%d in Trophy Room" % (medals.size() - 1)
 				_banner.announce("Achievement unlocked", detail, 10, CareerBoard.ART[medal.tier])
 				break
-				if not rank.is_empty():
-					create_tween().tween_callback(func() -> void:
-						if _result.visible:
-							_banner.announce("Rank promoted", rank, 11)).set_delay(3.5)
-	elif not rank.is_empty():
-		_banner.announce("Rank promoted", rank, 11)
-	elif not gear.is_empty():
-		_banner.announce("Equipment unlocked", String(gear[0]), 9)
+	if rank.is_empty() and gear.is_empty():
+		return
+	var title := "Rank promoted" if not rank.is_empty() else "Equipment unlocked"
+	var details := PackedStringArray()
+	if not rank.is_empty():
+		details.append(rank)
+	for item: String in gear:
+		details.append(item)
+	var announce := func() -> void:
+		if _result.visible:
+			_banner.announce(title, " · ".join(details), 11)
+	if medals.is_empty():
+		announce.call()
+	else:
+		create_tween().tween_callback(announce).set_delay(3.5)
 
 
 func _result_primary() -> void:
@@ -897,6 +909,8 @@ func _update_readout(_detached: int) -> void:
 	if wall.protected_damage or _restricted_breach:
 		objective += " · Site protection breached"
 	var hint := spec.hud_hint if not spec.hud_hint.is_empty() else spec.tutorial
+	if crane.arm and site == 0:
+		hint = "Swipe to extend the bucket. Use the height rail to aim low."
 	if not wall.braced_until.is_empty():
 		hint = "A braced support is locked. Release its pin before it can be knocked out."
 	_hint.text = "%s\n%s" % [objective, hint]

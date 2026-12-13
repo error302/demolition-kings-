@@ -10,6 +10,7 @@ script = ExtResource("1")
 scenery = ExtResource("2")
 id = "first_swing"
 title = "First Swing"
+allows_excavator = true
 district = "Residential"
 category = 0
 scene_path = "res://scenes/contracts/first_swing.tscn"

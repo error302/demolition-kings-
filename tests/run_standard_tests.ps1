@@ -62,6 +62,7 @@ $tests = @(
     'framing_capture',
     'contract_campaign_smoke',
     'first_swing_smoke',
+    'excavator_smoke',
     'm2_sites_smoke',
     'structure_graph_smoke',
     'm3_contract_smoke',
@@ -80,6 +81,7 @@ $expectedChecks = @{
     'framing_capture' = 66
     'contract_campaign_smoke' = 30
     'first_swing_smoke' = 13
+    'excavator_smoke' = 10
     'm2_sites_smoke' = 85
     'structure_graph_smoke' = 4
     'm3_contract_smoke' = 43

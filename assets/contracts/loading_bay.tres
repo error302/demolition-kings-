@@ -10,6 +10,7 @@ script = ExtResource("1")
 scenery = ExtResource("2")
 id = "loading_bay"
 title = "Loading Bay"
+allows_excavator = true
 district = "Commercial"
 category = 1
 scene_path = "res://scenes/contracts/loading_bay.tscn"

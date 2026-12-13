@@ -11,6 +11,7 @@ const CATEGORIES := ["Standard demolition", "Precision", "Limited swings", "Time
 @export_enum("Residential", "Commercial", "Industrial") var district := "Residential"
 @export var category: Category
 @export_file("*.tscn") var scene_path := ""
+@export var allows_excavator := false
 @export var machine := "Crawler crane"
 @export var primary := ""
 @export var efficiency := ""

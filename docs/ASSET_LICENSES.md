@@ -111,3 +111,7 @@ The 0.17.7 impact visuals use project-authored particle settings, primitive mesh
 ## Reclamation kit and surface damage
 
 Original project art generated with Blender 5.3 by source_art/build_reclamation.py. Editable source reclamation.blend and batched reclamation.glb. The fracture geometry, UI slider grip and switches are original project code and vector artwork. No additional third-party assets or attribution requirements.
+
+## Excavator
+
+Original project work in source_art/build_excavator.py and excavator.blend, exported as excavator_cab.glb and excavator_bucket.glb. The articulated links and cylinder use project-generated Godot meshes. The vehicle reuses the project's tracked chassis and licensed audio. No new third-party material.

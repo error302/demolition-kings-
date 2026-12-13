@@ -185,3 +185,11 @@ Install `build/demolition-king-0.17.8.apk` in place on the S22 when available. P
 The S22 now has 0.17.9, 90/90 stars and Portrait restored. Do not reset the career. See TESTING.md for the two-direction finale results. Use landscape-forge or portrait-split-store with 1190 ms drive for Final Shift, and landscape-crane or portrait-crane with 1200 ms drive and 240 ms settle for King. Real touch timing varies. Never inject input when the game loses focus.
 
 Fracture meshes replace visual geometry on qualified contacts, preserve box bounds and share chipped undersides within a collapse. Keep collisions and settlement separate. The new Blender reclamation kit is visual only. Revisit clearance wait feedback, high frame times and the landscape pager.
+
+## 2026-12-13 · 0.18.0 desktop and export checkpoint
+
+Install build/demolition-king-0.18.0.apk over 0.17.9 with adb install -r after confirming the S22. No uninstall or save edit. Existing phone career already qualifies. Open Garage, enable the excavator, verify the 3D model and restart. Replay First Swing with one full reach into the low row. On Loading Bay, reach the right support, let the arm retract, drive left for about 1.2 seconds, then reach the left support. Check cancellation, repeated swipes during return, height, camera, pause and both orientations. Confirm remaining jobs still use the crane. Restore Portrait. Check the fixed pager on a completed career.
+
+Machine compatibility is opt-in on ContractSpec. Both the briefing and attempt check the saved preference, XP and eligibility. The arm is mounted on the shared tracked vehicle, with the ball frozen, masked and hidden. Changing equipment applies to the next attempt. Bucket extension sweeps intact targets, queued pieces and site geometry. No free rubble scoop or bulldozer functionality yet. Next fleet work is the bulldozer and a meaningful cleanup objective, followed by device performance and progression gates. Preserve the successful 30 crane routes.
+
+Source art and the regeneration scripts are under source_art. Local rendered checks are in build/fracture including fleet-garage.png, fleet-crane.png, pager.png, arm-preview.png, first_swing-arm.png and loading_bay-arm.png.
