@@ -272,7 +272,7 @@ func _contracts(profile: Dictionary) -> void:
 		for star in range(3):
 			row.add_child(_texture(ON if star < _save.best(spec.id) else OFF, Vector2(53, 53)))
 		var inspect := Button.new()
-		inspect.text = "Briefing"
+		inspect.text = "Play free" if Save.sandbox else "Briefing"
 		inspect.custom_minimum_size = Vector2(168, 86)
 		inspect.add_theme_font_size_override("font_size", 25)
 		row.add_child(inspect)
@@ -310,6 +310,10 @@ func _page_button(row: HBoxContainer, label: String, target: int, enabled: bool)
 
 
 func show_briefing(index: int) -> void:
+	if Save.sandbox:
+		# Free Demolition starts the site immediately, stakes-free.
+		site_chosen.emit(index)
+		return
 	var spec := Catalog.SPECS[index]
 	_catalog.hide()
 	if is_briefing():

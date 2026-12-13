@@ -17,6 +17,9 @@ enum Status { FAILED, APPLIED, DUPLICATE, STALE }
 static var override_path := ""
 # Session only. A cold launch always opens the owner's career.
 static var guest := false
+# Session only. Free Demolition: attempts never begin/settle, so no career
+# state can move. Cleared when the main menu next becomes root.
+static var sandbox := false
 
 static func profile_path(base: String) -> String:
 	return base + "-guest" if guest else base

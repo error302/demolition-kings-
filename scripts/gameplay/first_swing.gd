@@ -361,7 +361,7 @@ func _apply_benchmark_look() -> void:
 func _record_swing() -> void:
 	_attempt.record_swing()
 	var limit := Catalog.SPECS[site].swing_limit
-	if limit > 0 and _attempt.swings == limit:
+	if limit > 0 and _attempt.swings == limit and not ContractSave.sandbox:
 		crane.block_swing = true
 	_fade_coach()
 	_update_readout(wall.detached_count)
@@ -398,6 +398,11 @@ func _process(delta: float) -> void:
 	_camera_gestures.place($Camera, _camera_focus, _camera_offset, delta)
 	if OS.is_debug_build():
 		_metrics.sample(Catalog.SPECS[site].title.to_upper(), wall)
+	if ContractSave.sandbox:
+		# Free play never finishes: no limits, no resolution, no settlement.
+		if not _attempt.paused:
+			_attempt.elapsed += delta
+		return
 	if wall.collecting and wall.debris.escaped and _attempt.lose_debris():
 		_show_result()
 		return
@@ -589,6 +594,8 @@ func _restart() -> void:
 
 
 func _next_site() -> void:
+	if ContractSave.sandbox:
+		return
 	if _can_leave():
 		_open_board()
 		_board.show_briefing(Catalog.next(site))
@@ -718,10 +725,10 @@ func _set_paused(value: bool) -> void:
 	_pause_scrim.visible = can_abandon
 	_pause_sheet.visible = can_abandon
 	_reset.visible = can_abandon
-	_next.visible = can_abandon
+	_next.visible = can_abandon and not ContractSave.sandbox
 	_end.visible = can_abandon
 	_pause_notice.visible = can_abandon
-	_pause_notice.text = "Leaving ends this attempt."
+	_pause_notice.text = "Free play — nothing is saved." if ContractSave.sandbox else "Leaving ends this attempt."
 	if is_instance_valid(_settings):
 		_settings.visible = can_abandon
 		var active := not value and _attempt.state == ContractAttempt.State.ACTIVE
@@ -746,7 +753,11 @@ func _clear_controls() -> void:
 
 
 func _begin_attempt() -> void:
-	var started := _career.open() and _attempt.start(_career.begin(Catalog.SPECS[site].id), site)
+	var started := false
+	if ContractSave.sandbox:
+		started = _career.open() and _attempt.start(1, site)
+	else:
+		started = _career.open() and _attempt.start(_career.begin(Catalog.SPECS[site].id), site)
 	_update_wallet()
 	_update_readout(wall.detached_count)
 	_set_controls_visible(started)
@@ -757,7 +768,7 @@ func _begin_attempt() -> void:
 		return
 	var xp := int(_career.career().xp)
 	var spec := Catalog.SPECS[site]
-	if spec.collection_bay.has_area() and xp >= CareerProgress.DOZER_XP and _result.preferences.bulldozer:
+	if spec.collection_bay.has_area() and not ContractSave.sandbox and xp >= CareerProgress.DOZER_XP and _result.preferences.bulldozer:
 		wall.collecting = true
 		crane.equip_bulldozer(deg_to_rad(spec.dozer_heading_degrees))
 		_camera_offset = Vector3(4.1, 9.2, 8.1)
@@ -773,7 +784,7 @@ func _begin_attempt() -> void:
 		_last_display = ""
 		_layout_hud()
 		_update_readout(0)
-	elif spec.allows_excavator and xp >= CareerProgress.EXCAVATOR_XP and _result.preferences.excavator:
+	elif spec.allows_excavator and not ContractSave.sandbox and xp >= CareerProgress.EXCAVATOR_XP and _result.preferences.excavator:
 		crane.equip_excavator()
 		_update_readout(wall.detached_count)
 	crane.hoist_rate = 1.65 if xp >= CareerProgress.HOIST_XP and _result.preferences.precision_hoist else 1.2
@@ -793,7 +804,11 @@ func _begin_attempt() -> void:
 		crane.apply_foundry_finish()
 	_result.hide()
 	_result_scrim.hide()
-	if (_mobile or _mouse_play) and (wall.collecting or _career.best(spec.id) == 0):
+	if ContractSave.sandbox:
+		_reset.text = "Reset site"
+		_end.text = "Exit free play"
+	if ((_mobile or _mouse_play) and (wall.collecting or _career.best(spec.id) == 0)
+			and not ContractSave.sandbox):
 		_coach.modulate.a = 1.0
 		_coach.show()
 		if spec.id == "first_swing" and is_instance_valid(_touch) and not wall.collecting:
@@ -836,11 +851,22 @@ func _set_controls_visible(value: bool) -> void:
 
 
 func _end_attempt() -> void:
+	if ContractSave.sandbox:
+		_exit_sandbox()
+		return
 	if _attempt.abort():
 		_show_result()
 
 
+func _exit_sandbox() -> void:
+	ContractSave.sandbox = false
+	get_tree().paused = false
+	get_tree().change_scene_to_file(MENU)
+
+
 func _show_result() -> void:
+	if ContractSave.sandbox:
+		return
 	if OS.is_debug_build():
 		_metrics.finish(Catalog.SPECS[site].title.to_upper(), wall)
 	_clear_controls()
@@ -989,6 +1015,18 @@ func _on_brace_blocked(id: StringName) -> void:
 
 func _update_readout(_detached: int) -> void:
 	_readout.text = Catalog.SPECS[site].title
+	if ContractSave.sandbox:
+		var sandbox_percent := ContractRules.percent(wall.detached_weight, wall.total_weight)
+		if _progress_motion:
+			_progress_motion.kill()
+		if _result.preferences.reduced:
+			_progress_bar.value = sandbox_percent
+		else:
+			_progress_motion = create_tween()
+			_progress_motion.tween_property(_progress_bar, "value", float(sandbox_percent), 0.24).set_trans(Tween.TRANS_CUBIC)
+		_limits.text = "FREE PLAY\nSwings %d" % _attempt.swings
+		_hint.text = "%d%% demolished\nFree play — no clock, no limits, nothing saved. Reset from Pause." % sandbox_percent
+		return
 	if _attempt.update_progress(wall.detached_weight, wall.total_weight, wall.recovered, wall.clearance_ready):
 		_clear_controls()
 		crane.set_physics_process(false)

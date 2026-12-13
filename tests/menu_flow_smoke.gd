@@ -15,7 +15,7 @@ const HUBS := [
 	["res://scenes/contracts/hub_settings.tscn", 4, false],
 	["res://scenes/contracts/dispatch_briefing.tscn", 2, true],
 ]
-const EXPECTED := ["Start career", "Daily job", "Contracts", "Garage", "Store", "Career", "Trophy room", "Settings", "Play as guest"]
+const EXPECTED := ["Start career", "Daily job", "Free demolition", "Contracts", "Garage", "Store", "Career", "Trophy room", "Settings", "Play as guest"]
 const Save := preload("res://scripts/gameplay/contract_save.gd")
 const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
 
@@ -63,7 +63,7 @@ func _initialize() -> void:
 	for button in _buttons(menu):
 		labels.append(button)
 	check(labels == EXPECTED, "menu offers exactly the implemented destinations %s" % [labels])
-	check(not labels.any(func(text: String) -> bool: return text.to_lower().contains("free")), "no free demolition button")
+	check(labels.any(func(text: String) -> bool: return text.to_lower().contains("free")), "free demolition button is implemented")
 	check(not labels.any(func(text: String) -> bool: return text.to_lower().contains("advert")), "no advertisement entry")
 	var save = menu.get("_save")
 	check(save != null and bool(save.open()), "menu opens the offline career save")

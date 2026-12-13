@@ -42,6 +42,7 @@ var _next_detail: Label
 var _switch: Button
 var _primary: Button
 var _daily_button: Button
+var _free_button: Button
 var _fade: ColorRect
 var _opened := false
 var _busy := false
@@ -52,6 +53,7 @@ var _sounds: SoundLibrary
 
 
 func _ready() -> void:
+	Save.sandbox = false
 	_preferences.load_settings()
 	_save.open()
 	_preferences.apply_graphics(get_viewport())
@@ -146,6 +148,7 @@ func _build_ui() -> void:
 	_next_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_primary = _action(_stack, "Continue career", _open.bind("briefing"), true)
 	_daily_button = _action(_stack, "Daily job", _open_daily)
+	_free_button = _action(_stack, "Free demolition", _open_free)
 	var destinations := GridContainer.new()
 	destinations.columns = 3
 	destinations.add_theme_constant_override("h_separation", 16)
@@ -319,6 +322,14 @@ func _fit_stack() -> void:
 		_stack.position = Vector2(_safe.position.x + 70, _safe.get_center().y - height * 0.5)
 		_shade.position = Vector2.ZERO
 		_shade.size = Vector2(_stack.position.x + _stack.size.x + 330, _last_size.y)
+
+
+func _open_free() -> void:
+	if _busy:
+		return
+	Save.sandbox = true
+	DailyJob.pending_site = -1
+	_open("contracts")
 
 
 func _open_daily() -> void:
