@@ -5,6 +5,12 @@ const ORIENTATIONS := [DisplayServer.SCREEN_SENSOR, DisplayServer.SCREEN_PORTRAI
 
 const PATH := "user://reward_settings.cfg"
 static var override_path := ""
+enum Quality { AUTO, LOW, MEDIUM }
+const FPS := [0, 30, 60]
+var quality := Quality.AUTO
+var frame_limit := 0
+var large_hud := false
+var low := false
 var reduced := false
 var vibration := false
 var audio := true
@@ -25,6 +31,9 @@ var precision_hoist := true
 func load_settings() -> void:
 	var config := ConfigFile.new()
 	config.load(override_path if not override_path.is_empty() else PATH)
+	quality = clampi(int(config.get_value("display", "quality", 0)), 0, 2) as Quality
+	frame_limit = clampi(int(config.get_value("display", "frame_limit", 0)), 0, FPS.size()-1)
+	large_hud = config.get_value("display", "large_hud", false) == true
 	reduced = config.get_value("feedback", "reduced_motion", false) == true
 	vibration = config.get_value("feedback", "vibration", false) == true
 	audio = config.get_value("feedback", "audio", true) == true
@@ -46,6 +55,9 @@ func load_settings() -> void:
 
 func save_settings() -> void:
 	var config := ConfigFile.new()
+	config.set_value("display", "quality", quality)
+	config.set_value("display", "frame_limit", frame_limit)
+	config.set_value("display", "large_hud", large_hud)
 	config.set_value("feedback", "reduced_motion", reduced)
 	config.set_value("feedback", "vibration", vibration)
 	config.set_value("feedback", "audio", audio)
@@ -63,6 +75,17 @@ func save_settings() -> void:
 	config.set_value("equipment", "precision_hoist", precision_hoist)
 	config.save(override_path if not override_path.is_empty() else PATH)
 	_apply_audio()
+
+
+static func use_low(mode: int, ram_bytes: int) -> bool:
+	return mode == Quality.LOW or (mode == Quality.AUTO and ram_bytes > 0 and ram_bytes <= 4096 * 1024 * 1024)
+
+
+func apply_graphics(viewport: Viewport) -> void:
+	low = use_low(quality, int(OS.get_memory_info().get("physical", 0)))
+	if DisplayServer.get_name() != "headless":
+		viewport.scaling_3d_scale = 0.75 if low else 1.0
+		Engine.max_fps = FPS[frame_limit] if frame_limit else (30 if low else 60)
 
 
 func _apply_audio() -> void:

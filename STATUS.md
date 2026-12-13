@@ -1,6 +1,6 @@
 # Demolition King current status
 
-Updated 2026-12-13 against Godot 4.7.2. Signed 0.20.0 (30) debug APK ready. Last verified Galaxy S22 build 0.19.0.
+Updated 2026-12-13 against Godot 4.7.2. Signed 0.21.0 (31) installed and launched on Galaxy S22.
 
 | ID | State | Evidence / gate |
 |---|---|---|
@@ -10,8 +10,8 @@ Updated 2026-12-13 against Godot 4.7.2. Signed 0.20.0 (30) debug APK ready. Last
 | M3 | PASS | The offline APK passed swipe-to-result, replay, next contract, abort, cold relaunch and ten consecutive retries on the S22. One first clear earned 220 coins, a distinct replay earned 64, and duplicate taps and restarts left the saved 284-coin balance unchanged. |
 | M4 | IN PROGRESS | Direct swipes, two-finger camera ownership, animated tracks, event-driven audio, the landscape-first HUD and cinematic awards are integrated. The S22 Industrial routes passed in Portrait. The wider device matrix and hands-on audio mix review remain open. |
 | M5 | PASS | Both opt-in machines cleared two sites each on S22 in Portrait with three stars. See the fleet checkpoint below. |
-| M6 | IN PROGRESS | All 30 jobs verified with free machinery on desktop. Both finales previously cleared on S22. Offline store, upgrades, power-up, skin and district map integrated. S22 store and pacing checks and player balance review pending. |
-| M7 | NOT STARTED | Optimization, accessibility and device matrix. |
+| M6 | IN PROGRESS | All 30 jobs verified with free machinery on desktop. Both finales previously cleared on S22. Offline store, upgrades, power-up, skin and district map integrated. S22 store review needs a wallet decision below. Pacing and player balance checks remain open. |
+| M7 | IN PROGRESS | Graphics presets, frame limits, accessible HUD and focus-loss regression integrated. Physical collapse profiling, thermal run, device matrix and localization remain open. |
 | M8 | NOT STARTED | Optional rewarded ads and consent. |
 | M9 | NOT STARTED | Release AAB, store assets and testing tracks. |
 | M10 | NOT STARTED | Approved staged release. |
@@ -130,7 +130,13 @@ All 14 standard Godot fixtures and the audio loop check passed locally, includin
 
 Installed code 27 in place after 0.17.8. The 0.15.0 career survived both updates. Verified 90/90 saved stars, cold launch, Stack Yard and two-swing three-star clears on both finales in Portrait and Landscape. Restored Portrait. Peak frame times remain above target. Finish the fleet before the broad visual pass.
 
-## 0.20.0 earned upgrades and Sun Valley
+## 0.21.0 display and lifecycle checkpoint
+
+S22 update verified in Portrait. Automatic and Low were exercised in settings and the menu. Restored Automatic, preset frame cap and normal HUD. All 18 desktop fixtures and the audio loop test passed. Desktop Low and Medium runs each cleared 37/37 Stack Yard pieces with three stars and no more than 24 active bodies. No sustained FPS claim.
+
+**Wallet decision pending.** The 0.20.0 phone test was authorized for the 250-coin Tier 1 only. Two separate purchases appeared during the test. Current revision 164 has Tier 2 and 7,418 coins. Revision 163 has Tier 1 and 8,018 coins. Both retain 6,535 XP and the same bests and receipt. No rollback or refund has been applied. Read docs/HANDOVER.md before device runs. The 0.21.0 store isolates completed purchases on a receipt and rejects callbacks without a matching active quote.
+
+## 0.20.0 earned upgrades and Sun Valley (historical)
 
 The new Store accepts earned coins only. Every item is permanent. The Garage can disable handling bonuses, Extra shift and Coastal Works. The original free fleet remains available. The first winch tier costs 250 coins. Clearing every job once for one star earns 4,800 coins against 4,500 for all eight purchases. This is a simulated balance check. Playtesting still matters.
 

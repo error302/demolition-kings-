@@ -53,13 +53,23 @@ func _ready() -> void:
 	add_child(_sounds)
 
 
+func configure(low: bool) -> void:
+	if not _collapse:
+		return
+	for puff in _dust:
+		puff.amount = 5 if low else 10
+	for shard in _fragments:
+		shard.amount = 3 if low else 7
+	_collapse.amount = 8 if low else 16
+
+
 func play(point: Vector3, intensity: float, direct: bool, surface: StringName, direction: Vector3) -> void:
 	if not _sounds:
 		return
 	var strength := clampf(intensity / 12.0, 0.0, 1.0)
 	var spread_direction := (direction + Vector3.UP * 0.25).normalized()
 	if _can_see(point):
-		if MATERIAL_DUST.has(surface):
+		if MATERIAL_DUST.has(surface) and (direct or not preferences.low):
 			var puff := _dust[_dust_cursor]
 			_dust_cursor = (_dust_cursor + 1) % DUST_SLOTS
 			var size := lerpf(0.42, 1.28, strength) * (1.0 if direct else 0.76)

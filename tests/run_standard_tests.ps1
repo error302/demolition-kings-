@@ -65,6 +65,7 @@ $tests = @(
     'excavator_smoke',
     'bulldozer_smoke',
     'economy_smoke',
+    'display_smoke',
     'm2_sites_smoke',
     'structure_graph_smoke',
     'm3_contract_smoke',
@@ -85,7 +86,8 @@ $expectedChecks = @{
     'first_swing_smoke' = 13
     'excavator_smoke' = 10
     'bulldozer_smoke' = 22
-    'economy_smoke' = 139
+    'economy_smoke' = 140
+    'display_smoke' = 16
     'm2_sites_smoke' = 85
     'structure_graph_smoke' = 4
     'm3_contract_smoke' = 43

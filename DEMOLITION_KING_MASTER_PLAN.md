@@ -276,6 +276,8 @@ Tabbed earned cosmetics and optional premium purchases once implemented. Preview
 
 ### 4.9 Settings / support / accessibility
 
+The initial M7 automatic preset selects Low for reported physical memory up to 4 GiB, otherwise Medium. Manual Low and Medium override detection. Low requests 75% 3D render scale, reduced impact particles, no directional shadows and a 30 FPS cap. Medium requests native scale, full effects and a 60 FPS cap. Players can independently select either cap. Preserve full-resolution UI, input mapping, physics ticks, debris cap and scoring. Offer a larger objective readout and stronger control outlines. Validate presets on hardware before declaring supported tiers. After a successful purchase, separate the receipt from all price buttons and require a new quote before another purchase.
+
 Graphics presets (Low, Medium, High only if profiled), frame cap, music/SFX, haptics, camera shake/reduced motion, sensitivity, left-handed controls, language, privacy options (where required), support, legal/asset notices and build version. Reset progress requires explicit confirmation and must not erase paid ownership restoration. Include retry/recover path for damaged local save. Offline status visible only when optional online feature is used; do not show alarm banners for routine offline play. Settings persist independently of incomplete runs.
 
 ---

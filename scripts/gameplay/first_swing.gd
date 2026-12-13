@@ -256,6 +256,7 @@ func _ready() -> void:
 	_board.return_to_home = brief_on_open
 	overlay.add_child(_board)
 	_board.closed.connect(_close_board)
+	_board.settings_changed.connect(_apply_display)
 	_board.site_chosen.connect(_open_site)
 	_board.briefing_changed.connect(func() -> void:
 		_last_display = ""
@@ -271,6 +272,7 @@ func _ready() -> void:
 	_effects.camera = $Camera
 	_effects.preferences = _result.preferences
 	add_child(_effects)
+	_apply_display()
 	_ambience = SoundLibrary.new()
 	add_child(_ambience)
 	_ambience.play_loop("ambience", "lib_loop_ambience_loop.wav", &"Environment", -24.0)
@@ -416,6 +418,23 @@ func _mount_gestures(overlay: Control) -> void:
 		_camera_gestures.sensitivity = camera)
 
 
+func _apply_display() -> void:
+	var prefs := _result.preferences
+	prefs.apply_graphics(get_viewport())
+	$Sun.shadow_enabled = not prefs.low
+	_effects.configure(prefs.low)
+	_hint.add_theme_font_size_override("font_size", 34 if prefs.large_hud else 27)
+	_hint.add_theme_color_override("font_color", Color.WHITE if prefs.large_hud else Color("#d8dbd5"))
+	_readout.add_theme_font_size_override("font_size", 46 if prefs.large_hud else 40)
+	_limits.add_theme_font_size_override("font_size", 35 if prefs.large_hud else 31)
+	_progress_bar.custom_minimum_size.y = 16 if prefs.large_hud else 9
+	if is_instance_valid(_touch):
+		_touch.strong = prefs.large_hud
+		_touch.queue_redraw()
+	_last_display = ""
+	_layout_hud()
+
+
 func _layout_hud() -> void:
 	var physical := Vector2(DisplayServer.window_get_size())
 	var portrait := physical.x > 0 and physical.y > physical.x
@@ -530,7 +549,7 @@ func _trace_gesture(kind: String, extra: Dictionary = {}) -> void:
 
 func _start_metrics(_point: Vector3, _intensity: float, direct: bool) -> void:
 	if direct:
-		_metrics.start()
+		_metrics.start(_result.preferences.low)
 
 
 func _unhandled_input(event: InputEvent) -> void:

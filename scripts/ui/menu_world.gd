@@ -13,6 +13,7 @@ const BAY := preload("res://assets/models/environment/reclamation.glb")
 const STREET := preload("res://assets/models/environment/worksite_street.glb")
 const BACKDROP := preload("res://assets/models/environment/final_shift.glb")
 
+var low := false
 var coastal := false
 var reduced := false
 var _camera: Camera3D
@@ -31,7 +32,8 @@ func _ready() -> void:
 	_build_crane()
 	if coastal:
 		Materials.coastal(_turret)
-	_build_dust()
+	if not low and not reduced:
+		_build_dust()
 	_build_camera()
 
 
@@ -50,7 +52,7 @@ func _build_environment() -> void:
 	sun.rotation_degrees = Vector3(-48, -34, 0)
 	sun.light_color = Color("#fff0d8")
 	sun.light_energy = 0.67
-	sun.shadow_enabled = true
+	sun.shadow_enabled = not low
 	sun.directional_shadow_max_distance = 28.0
 	sun.shadow_bias = 0.04
 	add_child(sun)
@@ -60,7 +62,7 @@ func _build_ground() -> void:
 	var ground := StaticBody3D.new()
 	ground.collision_layer = 0
 	ground.collision_mask = 0
-	ground.position = Vector3(0, -0.22, 0)
+	ground.position = Vector3(0, -0.18, 0)
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = Vector3(14.0, 0.4, 16.0)

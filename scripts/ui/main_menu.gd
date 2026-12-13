@@ -51,7 +51,9 @@ var _sounds: SoundLibrary
 func _ready() -> void:
 	_preferences.load_settings()
 	_save.open()
+	_preferences.apply_graphics(get_viewport())
 	_world = World.new()
+	_world.low = _preferences.low
 	_world.coastal = _preferences.coastal and _save.tier("coast") > 0
 	_world.reduced = _preferences.reduced
 	add_child(_world)

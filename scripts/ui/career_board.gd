@@ -18,6 +18,8 @@ const Save := preload("res://scripts/gameplay/contract_save.gd")
 const Preferences := preload("res://scripts/ui/reward_preferences.gd")
 var _headline: Label
 var _missing := false
+var _offer_id := ""
+var _offer_tier := -1
 const ON := preload("res://assets/awards/star-earned.png")
 const OFF := preload("res://assets/awards/star-locked.png")
 const ART := {
@@ -170,6 +172,8 @@ func open_view(view: String) -> void:
 
 
 func _reset_list() -> void:
+	_offer_id = ""
+	_offer_tier = -1
 	if is_instance_valid(_pager):
 		_catalog.remove_child(_pager)
 		_pager.queue_free()
@@ -446,12 +450,17 @@ func _review(id: String, tier: int) -> void:
 	_label(_list, effect, 31)
 	if price > 0 and price <= _save.coins() and int(_save.career().xp) >= int(item.xp):
 		_label(_list, "Permanent purchase   ·   Balance after purchase   %d coins" % (_save.coins()-price), 27)
+		_offer_id = id
+		_offer_tier = tier
 		var buy := _button(_list, "Confirm   ·   %d coins" % price, _buy.bind(id, tier), true)
 		buy.grab_focus()
 	_button(_list, "Back to store", _draw_tab.bind(5))
 
 
 func _buy(id: String, tier: int) -> void:
+	if _offer_id != id or _offer_tier != tier:
+		return
+	_offer_id = ""
 	var success := _save.purchase(id, tier)
 	var message := _save.error
 	if success:
@@ -462,7 +471,20 @@ func _buy(id: String, tier: int) -> void:
 	_reset_list()
 	var profile := _save.career()
 	_summary.text = "%s   /   %d XP   /   %d coins" % [Progress.rank(int(profile.xp)), int(profile.xp), _save.coins()]
-	_store(profile, message)
+	if not success:
+		_store(profile, message)
+		return
+	# Keep follow-up taps away from purchasable items until the player leaves the receipt.
+	var badge := preload("res://scripts/ui/workshop_badge.gd").new(id)
+	_list.add_child(badge)
+	_label(_list, "Upgrade saved", 48, Color("#71ffc2")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_label(_list, message, 32).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_label(_list, "Spent %d coins   ·   Available on your next contract" % Shop.price(id, tier), 26).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_button(_list, "Manage equipment", _draw_tab.bind(3), true)
+	_button(_list, "Back to store", _draw_tab.bind(5)).grab_focus()
+	if not preferences.reduced:
+		badge.modulate.a = 0.2
+		create_tween().tween_property(badge, "modulate:a", 1.0, 0.25)
 
 
 func _garage(profile: Dictionary) -> void:
@@ -515,7 +537,32 @@ func _garage(profile: Dictionary) -> void:
 	_label(finish, "Polished gold body finish  ·  %d XP" % Progress.PAINT_XP, 22, Color("#bac9ca"))
 
 
+func _choice(title: String, items: Array[String], selected: int, change: Callable) -> void:
+	var row := _row()
+	_label(row, title, 29).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var pick := OptionButton.new()
+	pick.custom_minimum_size = Vector2(300, 78)
+	pick.add_theme_font_size_override("font_size", 28)
+	row.add_child(pick)
+	for item in items:
+		pick.add_item(item)
+	pick.get_popup().add_theme_font_size_override("font_size", 28)
+	pick.select(selected)
+	pick.item_selected.connect(func(index: int) -> void:
+		change.call(index)
+		preferences.save_settings()
+		settings_changed.emit())
+
+
 func _settings() -> void:
+	_choice("Graphics", ["Automatic", "Low", "Medium"], preferences.quality,
+		func(index: int) -> void: preferences.quality = index as Preferences.Quality)
+	_choice("Frame limit", ["By graphics", "30 FPS", "60 FPS"], preferences.frame_limit,
+		func(index: int) -> void: preferences.frame_limit = index)
+	_label(_list, "Automatic uses Low on devices up to 4 GB. Low targets 30 FPS with lighter effects and no sun shadows. Medium targets 60 FPS.", 24, Color("#c0e9ff"))
+	_option(_list, "Larger objectives and stronger controls", preferences.large_hud,
+		func(value: bool) -> void: preferences.large_hud = value)
+
 	var options := VBoxContainer.new()
 	_list.add_child(options)
 	_label(options, "Feedback", 31, Color("#eab83f"))
@@ -553,6 +600,7 @@ func _settings() -> void:
 		picker.get_popup().add_theme_font_size_override("font_size", 25)
 		picker.select(preferences.orientation)
 		picker.item_selected.connect(preferences.set_orientation)
+	_label(_list, "Demolition King   ·   %s   ·   Error302 Studios" % ProjectSettings.get_setting("application/config/version"), 23)
 
 
 func _option(row: BoxContainer, title: String, enabled: bool, apply: Callable) -> CheckButton:

@@ -17,6 +17,7 @@ const INK := Color("#182129df")
 
 var sensitivity := 1.0
 var drive_area := Rect2()
+var strong := false
 var bulldozer := false
 var swing_area := Rect2()
 var hoist_area := Rect2()
@@ -192,12 +193,12 @@ func _draw() -> void:
 			stick_origin = _origins[index]
 			stick_tip = stick_origin + (_points[index] - stick_origin).limit_length(RADIUS)
 	draw_circle(stick_origin, RADIUS, INK, true, -1.0, true)
-	draw_circle(stick_origin, RADIUS, Color("#eab83f88"), false, 2.0, true)
+	draw_circle(stick_origin, RADIUS, Color.WHITE if strong else Color("#eab83f88"), false, 5.0 if strong else 2.0, true)
 	draw_circle(stick_origin, RADIUS * 0.72, Color("#c4b69460"), false, 1.0, true)
 	for step in range(4):
 		var tick := Vector2.RIGHT.rotated(PI * 0.5 * step)
 		draw_line(stick_origin + tick * 61.0, stick_origin + tick * 72.0, GOLD, 2.0, true)
-	draw_circle(stick_tip, 29.0, GOLD, true, -1.0, true)
+	draw_circle(stick_tip, 38.0 if strong else 29.0, GOLD, true, -1.0, true)
 	for index in _owners:
 		if _owners[index] == Action.SWING:
 			var origin := _origins[index]
@@ -213,7 +214,7 @@ func _draw() -> void:
 	var lift_center := hoist_area.get_center() - Vector2(0, 12)
 	draw_style_box(_rail, Rect2(lift_center - Vector2(24, 75), Vector2(48, 150)))
 	draw_line(lift_center - Vector2(0, 53), lift_center + Vector2(0, 53), GOLD.darkened(0.45), 3.0, true)
-	draw_circle(lift_center + Vector2(0, lerpf(53.0, -53.0, _height)), 15.0, GOLD, true, -1.0, true)
+	draw_circle(lift_center + Vector2(0, lerpf(53.0, -53.0, _height)), 21.0 if strong else 15.0, GOLD, true, -1.0, true)
 	var hook := lift_center + Vector2(0, 96)
 	if bulldozer:
 		draw_polyline(PackedVector2Array([hook + Vector2(-16, -10), hook + Vector2(-12, 0), hook + Vector2(12, 0), hook + Vector2(16, -10)]), GOLD, 4.0, true)

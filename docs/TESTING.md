@@ -1,5 +1,11 @@
 # Testing
 
+## 0.21.0 display and purchase isolation · 2026-12-13
+
+All 18 standard desktop fixtures passed, plus audio loop seams. tests/display_smoke.gd checks automatic selection, saved display options, unrelated settings retention, shadows, objective text size, drive cancellation on focus loss and a real Stack Yard swing at both quality settings. Headless ran 16 checks. The rendered 540x1080 desktop run passed 20 including scaling, particle amount and frame limits. Both routes earned three stars and detached 37/37 with peak 24, no escapes and no queued pieces left. Peak visible draws were 76 (Low) and 170 (Medium). A concurrent Android export distorted desktop timing, so do not use those timings for hardware acceptance. Store smoke now has 140 checks, including isolation of the next tier from the receipt.
+
+S22 USB install over 0.19.0 to 0.20.0 then 0.21.0. The 0.20.0 store session resulted in an unexpected extra tier. Details and recovery instructions in HANDOVER.md. On 0.21.0 confirmed app version, cold launch, menu, settings, larger controls switch and Low menu rendering, then restored display defaults and existing Portrait. Settings-screen PSS snapshot 365,926 kB. This is not peak gameplay memory. Captures under build/m7 include baseline, quote, paid, m7home, m7settings, m7low and m7restored. Device contract and soak runs pending.
+
 ## 0.20.0 economy · 2026-12-13
 
 Godot 4.7.2 standard desktop run passed 17 fixtures and audio seams, including 30/30 three-star baseline routes, 1,445 content checks, and 54 startup/navigation checks. Additional purchase UI tests exposed a deferred refresh on a detached preview. Guarded tree access and verified 139 economy checks including migration, cancellation, duplicate quote, duplicate receipt after spending, insufficient funds, rejected write, full inventory, handling rates, timed bonus and return to baseline. Godot still reports some ObjectDB instances on exit.
