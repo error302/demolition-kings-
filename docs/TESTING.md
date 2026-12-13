@@ -31,6 +31,24 @@ Accessibility re-audit fixes verified by `m2_sites_smoke` (87 checks, protected 
 
 WO-01/WO-02 (lighting unification, palette tokens) verified by first_swing/menu_flow/display fixtures, framing 66/66, and the full standard suite below; windowed captures in `build/wo01/`.
 
+## 0.23.0 S22 install checkpoint · 2026-12-13
+
+Device: Galaxy S22 SM-S901U, Android 15, USB (R5CT62RY8LJ). Battery warm (41–45 °C) with thermal status 3, so only an install-and-launch checkpoint ran:
+
+```powershell
+$env:APPDATA="$PWD\.godot\audit-roaming"; $env:LOCALAPPDATA="$PWD\.godot\audit-local"
+& $godot --headless --path . --export-debug "Android Debug" build/demolition-king-0.23.0.apk
+adb install -r build/demolition-king-0.23.0.apk
+adb shell am start -W -n com.nurheli.demolitionking.debug/com.godot.game.GodotAppLauncher
+```
+
+- APK SHA-256 `6EAA58B196348625331807878A07C530FBEA9AB2B91F1EFE38018286BE8B62A5`, 36.1 MB; dumpsys confirms versionCode 33, versionName 0.23.0, targetSdk 36, minSdk 24.
+- Cold launch Status ok, TotalTime 746 ms; screenshot `build/s22-023/menu-launch.png`.
+- Career via `run-as` (both slots): revision 164 (7,418 coins, winch Tier 2, spent 850) / 163, xp 6,535, 30 records, 30 bests, issued 98 — identical to the 0.21.0 records. No attempt or reward added. Schema v3 on disk; v4 fields appear at the next settlement.
+- The global Godot profile lacks templates/JDK; exports must use the project-local sandbox above.
+
+Not run (thermal gate): replays, King's Mark/Daily/Free Demolition touch checks, yard/banner verification, audio mix, haptics, collapse profiling, thermal soak. Requires battery ≤ ~35 °C and thermal status ≤ 2.
+
 Full standard run after all 0.23.0 work: **STANDARD TESTS PASS** — 24 fixtures (run_standard_tests.ps1, Jobs 3) plus `check_loop_seams` (70 fingerprints, 0 changed). Slowest: campaign 383.29s, excavator 220.23s (19 routes), final contracts 96.79s (timings vary with parallel load).
 
 Commands: `& $godot --headless --path . --script res://tests/<fixture>.gd` per fixture. The standard runner (`tests/run_standard_tests.ps1`) now lists 24 fixtures; the full run below supersedes the per-fixture checks. No device run: audio mix, haptic feel and frame times on the S22 remain unverified for 0.23.0.
