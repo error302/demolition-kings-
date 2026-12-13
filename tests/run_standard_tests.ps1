@@ -64,6 +64,7 @@ $tests = @(
     'first_swing_smoke',
     'excavator_smoke',
     'bulldozer_smoke',
+    'economy_smoke',
     'm2_sites_smoke',
     'structure_graph_smoke',
     'm3_contract_smoke',
@@ -84,6 +85,7 @@ $expectedChecks = @{
     'first_swing_smoke' = 13
     'excavator_smoke' = 10
     'bulldozer_smoke' = 22
+    'economy_smoke' = 139
     'm2_sites_smoke' = 85
     'structure_graph_smoke' = 4
     'm3_contract_smoke' = 43
@@ -91,7 +93,7 @@ $expectedChecks = @{
     'pendulum_comparison' = 10
     'pendulum_ccd_smoke' = 120
     'contract_field_failures_smoke' = 3
-    'menu_flow_smoke' = 42
+    'menu_flow_smoke' = 54
     'final_contracts_smoke' = 34
     'portrait_contract_controls_smoke' = 6
 }

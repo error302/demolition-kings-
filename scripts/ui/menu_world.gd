@@ -13,6 +13,7 @@ const BAY := preload("res://assets/models/environment/reclamation.glb")
 const STREET := preload("res://assets/models/environment/worksite_street.glb")
 const BACKDROP := preload("res://assets/models/environment/final_shift.glb")
 
+var coastal := false
 var reduced := false
 var _camera: Camera3D
 var _turret: Node3D
@@ -28,6 +29,8 @@ func _ready() -> void:
 	_build_ground()
 	_build_site()
 	_build_crane()
+	if coastal:
+		Materials.coastal(_turret)
 	_build_dust()
 	_build_camera()
 
@@ -39,14 +42,14 @@ func _build_environment() -> void:
 	environment.sky = SKY
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color("#cfe0ea")
-	environment.ambient_light_energy = 0.62
+	environment.ambient_light_energy = 0.61
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	world.environment = environment
 	add_child(world)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -34, 0)
 	sun.light_color = Color("#fff0d8")
-	sun.light_energy = 0.86
+	sun.light_energy = 0.67
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 28.0
 	sun.shadow_bias = 0.04
@@ -65,9 +68,10 @@ func _build_ground() -> void:
 	ground.add_child(shape)
 	add_child(ground)
 	var visual := Graybox.box(ground, Vector3.ZERO, box.size, Color.WHITE)
-	visual.material_override = Materials.ground(Color("#5b6468"))
+	visual.material_override = Materials.ground(Color("#c09262"))
 	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(STREET.instantiate())
+	Materials.valley(self)
 	add_child(BAY.instantiate())
 	var backdrop := BACKDROP.instantiate()
 	backdrop.position.z = -0.25

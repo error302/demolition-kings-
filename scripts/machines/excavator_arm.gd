@@ -22,6 +22,7 @@ var _joint: MeshInstance3D
 var _sweep := ShapeCast3D.new()
 var _reach := REST
 var _extension := 0.0
+var return_rate := 1.0
 var _speed := 0.0
 var _returning := false
 
@@ -107,7 +108,7 @@ func advance(delta: float, height: float) -> void:
 		_pose(height)
 		return
 	if _returning:
-		_reach = move_toward(_reach, REST, delta * 3.85)
+		_reach = move_toward(_reach, REST, delta * 3.85 * return_rate)
 		if _reach == REST:
 			_extension = 0.0
 			_returning = false

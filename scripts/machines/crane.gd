@@ -199,7 +199,7 @@ func _drive_dozer(delta: float) -> void:
 	var drive := (keys + touch_drive).limit_length()
 	var old_height := dozer.height
 	var lift := Input.get_axis("lower_ball", "raise_ball")
-	dozer.target_height = clampf(dozer.target_height + lift * delta, 0.0, 1.0)
+	dozer.target_height = clampf(dozer.target_height + lift * delta * dozer.lift_rate, 0.0, 1.0)
 	dozer.advance(drive, delta)
 	var turn := dozer.rotation.y - _chassis.rotation.y
 	var distance := -(dozer.position - _chassis.position).dot(dozer.basis.z)
@@ -208,7 +208,7 @@ func _drive_dozer(delta: float) -> void:
 	_travel = dozer.position - Vector3(0, 0, BASE.z)
 	_machinery.position = _travel
 	_machinery.motion(minf(1, absf(distance) / (delta * Bulldozer.SPEED) + absf(turn) / delta),
-		absf(old_height - dozer.height) / (1.25 * delta), delta)
+		absf(old_height - dozer.height) / (1.25 * dozer.lift_rate * delta), delta)
 
 
 func physics_readout() -> String:

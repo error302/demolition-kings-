@@ -119,3 +119,7 @@ Original project work in source_art/build_excavator.py and excavator.blend, expo
 ## Bulldozer
 
 Original Blender 5.3 project artwork from source_art/build_bulldozer.py and source_art/bulldozer.blend. The dozer_body.glb and dozer_blade.glb meshes reuse the project crawler chassis and tracks in Godot. The hydraulic links are generated at runtime. No new third-party assets.
+
+## Sun Valley and workshop
+
+Original scenery in source_art/build_sun_valley.py and source_art/sun_valley.blend exported as sun_valley.glb. Original procedural sky, Coastal Works wave shader, drawn workshop badges and district road artwork. No new third-party assets.

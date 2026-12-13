@@ -10,6 +10,7 @@ const CollapseMetrics := preload("res://scripts/gameplay/collapse_metrics.gd")
 const ContractAttempt := preload("res://scripts/gameplay/contract_attempt.gd")
 const Spec := preload("res://scripts/gameplay/contract_spec.gd")
 const ContractRules := preload("res://scripts/gameplay/contract_rules.gd")
+const Shop := preload("res://scripts/gameplay/workshop.gd")
 const ContractSave := preload("res://scripts/gameplay/contract_save.gd")
 const ContractResult := preload("res://scripts/ui/contract_result.gd")
 const CareerBoard := preload("res://scripts/ui/career_board.gd")
@@ -112,6 +113,7 @@ func _ready() -> void:
 	$Sun.light_energy = 0.83
 	$Environment.environment.sky = SKY
 	$Site.add_child(STREET.instantiate())
+	Materials.valley($Site)
 	$Site.add_child(BAY.instantiate())
 	if spec.scenery:
 		_scenery = spec.scenery.instantiate()
@@ -364,7 +366,7 @@ func _process(delta: float) -> void:
 	if wall.protected_damage and not _reported_protection:
 		_reported_protection = true
 		_update_readout(wall.detached_count)
-	var seconds_left := ceili(maxf(0.0, spec.time_limit - _attempt.elapsed))
+	var seconds_left := ceili(maxf(0.0, spec.time_limit + _attempt.extra_seconds - _attempt.elapsed))
 	if spec.time_limit > 0.0 and seconds_left != _last_clock_second:
 		_last_clock_second = seconds_left
 		_update_readout(wall.detached_count)
@@ -727,7 +729,19 @@ func _begin_attempt() -> void:
 		crane.equip_excavator()
 		_update_readout(wall.detached_count)
 	crane.hoist_rate = 1.65 if xp >= CareerProgress.HOIST_XP and _result.preferences.precision_hoist else 1.2
-	if xp >= CareerProgress.PAINT_XP and _result.preferences.foundry_gold:
+	if _result.preferences.tuned:
+		if crane.arm:
+			crane.arm.return_rate = Shop.rate("return", _career.tier("return"))
+		elif crane.dozer:
+			crane.dozer.lift_rate = Shop.rate("lift", _career.tier("lift"))
+		else:
+			crane.hoist_rate *= Shop.rate("winch", _career.tier("winch"))
+	if spec.time_limit > 0 and _result.preferences.overtime and _career.tier("overtime") > 0:
+		_attempt.extra_seconds = Shop.ITEMS.overtime.step
+		_update_readout(wall.detached_count)
+	if _result.preferences.coastal and _career.tier("coast") > 0:
+		Materials.coastal(crane)
+	elif xp >= CareerProgress.PAINT_XP and _result.preferences.foundry_gold:
 		crane.apply_foundry_finish()
 	_result.hide()
 	_result_scrim.hide()
@@ -817,7 +831,7 @@ func _show_result() -> void:
 			details = "%s  ·  %d pieces parked  ·  %s" % [spec.title, wall.collected, _swing_count(_attempt.swings)]
 		if Catalog.next(site) == Catalog.ORDER[0]:
 			details = "Campaign complete  ·  " + details
-		var objectives: Array[String] = [spec.primary, spec.efficiency, spec.mastery_label]
+		var objectives: Array[String] = [Shop.objective(spec.primary, spec.time_limit, _attempt.extra_seconds), spec.efficiency, spec.mastery_label]
 		_result.set_evaluation(spec.dozer_objectives() if wall.collecting else objectives,
 			[true, _attempt.efficiency_met, _attempt.precision], bool(receipt.improved), wall.collecting)
 		if status == ContractSave.Status.APPLIED:
@@ -927,7 +941,7 @@ func _update_readout(_detached: int) -> void:
 	if spec.swing_limit > 0:
 		counters.append("%s left" % _swing_count(maxi(0, spec.swing_limit - _attempt.swings)))
 	if spec.time_limit > 0.0:
-		counters.append("%ds left" % ceili(maxf(0.0, spec.time_limit - _attempt.elapsed)))
+		counters.append(("%ds left  ·  +5s" if _attempt.extra_seconds else "%ds left") % ceili(maxf(0.0, spec.time_limit + _attempt.extra_seconds - _attempt.elapsed)))
 	counters.append("%s %d   /   Par %d" % ["Passes" if wall.collecting else "Swings", _attempt.swings, spec.par])
 	if spec.mastery == Spec.Mastery.CHAIN:
 		counters.append("Best chain %d / %d" % [wall.peak_cascade, spec.chain_goal])

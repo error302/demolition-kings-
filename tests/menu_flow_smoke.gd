@@ -9,11 +9,13 @@ const MENU := "res://scenes/ui/main_menu.tscn"
 const HUBS := [
 	["res://scenes/contracts/hub_contracts.tscn", 0, false],
 	["res://scenes/contracts/hub_trophies.tscn", 1, false],
+	["res://scenes/contracts/hub_store.tscn", 5, false],
+	["res://scenes/contracts/hub_career.tscn", 2, false],
 	["res://scenes/contracts/hub_garage.tscn", 3, false],
 	["res://scenes/contracts/hub_settings.tscn", 4, false],
 	["res://scenes/contracts/dispatch_briefing.tscn", 2, true],
 ]
-const EXPECTED := ["Start career", "Contracts", "Machinery garage", "Trophy room", "Settings"]
+const EXPECTED := ["Start career", "Contracts", "Garage", "Store", "Career", "Trophy room", "Settings"]
 const Save := preload("res://scripts/gameplay/contract_save.gd")
 const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
 

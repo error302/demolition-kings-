@@ -19,6 +19,7 @@ var stars := 0
 var paused := false
 var precision := false
 var efficiency_met := false
+var extra_seconds := 0
 var elapsed := 0.0
 var _limit_settle := 0.0
 var _settle_seconds := 0.0
@@ -57,7 +58,7 @@ func tick(delta: float, pending: int, dynamic_bodies: int, hits: Array = [], fac
 	var spec := Catalog.SPECS[site]
 	if state == State.ACTIVE:
 		elapsed += delta
-		if spec.time_limit > 0.0 and elapsed >= spec.time_limit:
+		if spec.time_limit > 0.0 and elapsed >= spec.time_limit + extra_seconds:
 			return _finish(Outcome.LIMIT)
 		if spec.swing_limit > 0 and swings >= spec.swing_limit:
 			_limit_settle += delta

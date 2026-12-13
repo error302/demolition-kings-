@@ -4,7 +4,8 @@ const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
 const Rules := preload("res://scripts/gameplay/contract_rules.gd")
 const Progress := preload("res://scripts/gameplay/career_progress.gd")
 const PATH := "user://career"
-const VERSION := 2
+const VERSION := 3
+const Shop := preload("res://scripts/gameplay/workshop.gd")
 const MAX_NUMBER := 2_000_000_000
 const MAX_BYTES := 16_384
 
@@ -31,7 +32,7 @@ func open() -> bool:
 	_loaded = false
 	_slot = -1
 	_data = {"version": VERSION, "revision": 0, "issued": 0, "issued_contract": "",
-		"coins": 0, "best": {}, "receipt": {}, "career": Progress.initial({})}
+		"inventory": {}, "spent": 0, "coins": 0, "best": {}, "receipt": {}, "career": Progress.initial({})}
 	var unreadable := false
 	for index in range(2):
 		var file := _slot_path(index)
@@ -46,8 +47,11 @@ func open() -> bool:
 			continue
 		if int(item.revision) > int(_data.revision):
 			if int(item.version) == 1:
-				item.version = VERSION
 				item.career = Progress.initial(item.best)
+			if int(item.version) < VERSION:
+				item.version = VERSION
+				item.inventory = {}
+				item.spent = 0
 			_data = item
 			_slot = index
 	if unreadable:
@@ -78,6 +82,28 @@ func career() -> Dictionary:
 	return _data.get("career", Progress.initial({})).duplicate(true)
 
 
+func tier(id: String) -> int:
+	return int(_data.get("inventory", {}).get(id, 0))
+
+
+func purchase(id: String, expected_tier: int) -> bool:
+	if not _loaded or not open():
+		return false
+	var price := Shop.price(id, expected_tier)
+	if price <= 0 or tier(id) != expected_tier:
+		error = "Offer changed. Check your workshop."
+		return false
+	if coins() < price or int(_data.career.xp) < int(Shop.ITEMS[id].xp):
+		error = "Earn more coins or XP to unlock this upgrade."
+		return false
+	var next := _data.duplicate(true)
+	next.inventory[id] = expected_tier + 1
+	next.coins = coins() - price
+	# Reconcile against the last immutable reward receipt until the next settlement.
+	next.spent = int(next.spent) + price
+	return _commit(next)
+
+
 func begin(contract_id: String) -> int:
 	if not _loaded or not Catalog.has_id(contract_id) or not open():
 		return 0
@@ -103,6 +129,7 @@ func settle(attempt_id: int, contract_id: String, stars: int, facts: Dictionary 
 	var new_best := maxi(old_best, stars)
 	var award := Rules.reward(stars, old_best)
 	next.coins = coins() + award
+	next.spent = 0
 	if new_best > 0:
 		next.best[contract_id] = new_best
 	next.receipt = {"attempt": attempt_id, "contract": contract_id, "stars": stars,
@@ -186,7 +213,7 @@ func _valid(item: Dictionary) -> bool:
 	for key: String in item.best:
 		if not Catalog.has_id(key) or not _integer(item.best[key], 1, 3):
 			return false
-	if int(item.version) == VERSION:
+	if int(item.version) >= 2:
 		if not item.get("career") is Dictionary:
 			return false
 		var stats: Dictionary = item.career
@@ -203,15 +230,30 @@ func _valid(item: Dictionary) -> bool:
 		for medal: Dictionary in Progress.MEDALS:
 			if stats.earned.has(medal.id) and not stats.earned[medal.id] is String:
 				return false
+	var balance := int(item.coins)
+	if int(item.version) == VERSION:
+		if not item.get("inventory") is Dictionary or not _integer(item.get("spent"), 0, MAX_NUMBER):
+			return false
+		var total := 0
+		for id: String in item.inventory:
+			if not Shop.ITEMS.has(id) or not _integer(item.inventory[id], 1, Shop.ITEMS[id].prices.size()):
+				return false
+			if int(item.career.xp) < int(Shop.ITEMS[id].xp):
+				return false
+			for index in int(item.inventory[id]):
+				total += Shop.price(id, index)
+		if int(item.spent) > total:
+			return false
+		balance += int(item.spent)
 	var receipt: Dictionary = item.receipt
 	if receipt.is_empty():
-		return int(item.coins) == 0 and item.best.is_empty()
+		return balance == 0 and item.best.is_empty() and item.get("inventory", {}).is_empty()
 	var contract_id: Variant = receipt.get("contract")
 	return Catalog.has_id(contract_id) and _integer(receipt.get("attempt"), 1, int(item.issued)) \
 		and _integer(receipt.get("stars"), 0, 3) and _integer(receipt.get("earned"), 0, Rules.reward(3, 0)) \
 		and _integer(receipt.get("best"), int(receipt.stars), 3) \
 		and int(receipt.best) == int(item.best.get(contract_id, 0)) \
-		and receipt.get("improved") is bool and _integer(receipt.get("balance"), int(item.coins), int(item.coins))
+		and receipt.get("improved") is bool and _integer(receipt.get("balance"), balance, balance)
 
 
 func _integer(value: Variant, minimum: int, maximum: int) -> bool:

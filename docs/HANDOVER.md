@@ -2,6 +2,16 @@
 
 The project is connected to the owner’s GitHub repository at `origin`. The canonical design lives in the master plan.
 
+## 2026-12-13 · 0.20.0 economy and environment
+
+The current signed debug build is build/demolition-king-0.20.0.apk (code 30, SHA-256 0E382E8713FFD9C5CC644C122E81F10D84B2496390CA0F0C33DEFE30399EEF60). The S22 was absent from ADB on 5037 and 5039. Last wireless endpoint timed out. Install with adb install -r when it returns. Do not uninstall or downgrade after the version 3 save is written.
+
+Verify the 0.19.0 baseline of 90 stars, 6,535 XP, 8,268 coins, Portrait, dozer enabled and excavator off. The owner explicitly approved buying only the first Quick winch tier for 250 in-game coins. Verify tier and wallet first. If already purchased, do not buy again. Otherwise open Store, review, cancel, review again, confirm once and expect 8,018 coins before any further rewards. Cold restart and check tier 1, XP, stars and settings. Test hoist, district navigation, blade and collapse frame pacing in the new valley. Restore Portrait. No live purchase has been made in this checkpoint.
+
+scripts/gameplay/workshop.gd defines prices and effects. Save.purchase reopens the latest generation, validates the quoted tier, XP and wallet, then commits inventory and debit together. Versions 1 and 2 migrate on read and write on the next transaction. The spent field accounts for purchases since the immutable last reward receipt. Settlement resets it. Do not infer current coins from a duplicate receipt. The Garage applies preferences to the next attempt. Extra shift changes only the primary deadline. Mastery, physical impulses and scoring remain unchanged.
+
+The shared environment is built with Blender 5.3 via source_art/build_sun_valley.py. Reimport with the matching Godot 4.7.2 before exporting. See TESTING.md for simulations and visual evidence. Next work includes distinct district landmarks, usability testing on both orientations and profiling. Preserve all crane and alternate fleet routes.
+
 ## 2026-12-13 · 0.19.0 installed fleet checkpoint
 
 Supersedes the 0.18.0 installation instructions. Godot 4.7.2 exported build/demolition-king-0.19.0.apk (code 29, SHA-256 13E3B52A33FA4937EC10A95DCFE16CA444091BB97E34B770A6555459AAF9B8F3). Verified the signature, installed over the old debug app with install -r and confirmed versionName. USB appeared alternately on ADB ports 5037 and 5039. Check devices -l first. Never uninstall to update.

@@ -9,6 +9,27 @@ const CONCRETE_ROUGHNESS := preload("res://assets/textures/concrete/concrete_rou
 const CONCRETE_NORMAL := preload("res://assets/textures/concrete/concrete_normal.jpg")
 
 
+const VALLEY := preload("res://assets/models/environment/sun_valley.glb")
+const COAST := preload("res://assets/ui/coastal.gdshader")
+
+
+static func valley(parent: Node3D) -> void:
+	var district := VALLEY.instantiate()
+	parent.add_child(district)
+	for mesh: MeshInstance3D in district.find_children("*", "MeshInstance3D", true, false):
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+static func coastal(model: Node3D) -> void:
+	var paint := ShaderMaterial.new()
+	paint.shader = COAST
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		for index in range(mesh.mesh.get_surface_count()):
+			var original := mesh.mesh.surface_get_material(index)
+			if original and original.resource_name == "Painted construction yellow":
+				mesh.set_surface_override_material(index, paint)
+
+
 static func ground(tint: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_texture = CONCRETE_COLOR

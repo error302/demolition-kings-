@@ -1,6 +1,6 @@
 # Demolition King current status
 
-Updated 2026-12-13 against Godot 4.7.2. Signed debug APK 0.19.0 (29) installed on Galaxy S22.
+Updated 2026-12-13 against Godot 4.7.2. Signed 0.20.0 (30) debug APK ready. Last verified Galaxy S22 build 0.19.0.
 
 | ID | State | Evidence / gate |
 |---|---|---|
@@ -10,7 +10,7 @@ Updated 2026-12-13 against Godot 4.7.2. Signed debug APK 0.19.0 (29) installed o
 | M3 | PASS | The offline APK passed swipe-to-result, replay, next contract, abort, cold relaunch and ten consecutive retries on the S22. One first clear earned 220 coins, a distinct replay earned 64, and duplicate taps and restarts left the saved 284-coin balance unchanged. |
 | M4 | IN PROGRESS | Direct swipes, two-finger camera ownership, animated tracks, event-driven audio, the landscape-first HUD and cinematic awards are integrated. The S22 Industrial routes passed in Portrait. The wider device matrix and hands-on audio mix review remain open. |
 | M5 | PASS | Both opt-in machines cleared two sites each on S22 in Portrait with three stars. See the fleet checkpoint below. |
-| M6 | PARTIAL | XP, five medal tiers, contract bests and selectable earned equipment work across all 30 sites. The desktop campaign earns three stars on every contract from a fresh offline career. Both finales passed on S22 in Portrait and Landscape. Fleet unlocks work. Economy balancing and longer career testing remain open. |
+| M6 | IN PROGRESS | All 30 jobs verified with free machinery on desktop. Both finales previously cleared on S22. Offline store, upgrades, power-up, skin and district map integrated. S22 store and pacing checks and player balance review pending. |
 | M7 | NOT STARTED | Optimization, accessibility and device matrix. |
 | M8 | NOT STARTED | Optional rewarded ads and consent. |
 | M9 | NOT STARTED | Release AAB, store assets and testing tracks. |
@@ -129,6 +129,14 @@ All 14 standard Godot fixtures and the audio loop check passed locally, includin
 ## 0.17.9 S22 destruction pass
 
 Installed code 27 in place after 0.17.8. The 0.15.0 career survived both updates. Verified 90/90 saved stars, cold launch, Stack Yard and two-swing three-star clears on both finales in Portrait and Landscape. Restored Portrait. Peak frame times remain above target. Finish the fleet before the broad visual pass.
+
+## 0.20.0 earned upgrades and Sun Valley
+
+The new Store accepts earned coins only. Every item is permanent. The Garage can disable handling bonuses, Extra shift and Coastal Works. The original free fleet remains available. The first winch tier costs 250 coins. Clearing every job once for one star earns 4,800 coins against 4,500 for all eight purchases. This is a simulated balance check. Playtesting still matters.
+
+The Career screen now links all 30 jobs through three district roads with actual stars. The menu, loading screen and theme use brighter colors. A shared Blender landscape adds hills, pitched-roof houses, a water tower, gardens and roads without collision bodies. Current desktop captures live under build/m6. This is a shared environment pass. Individual facades and district art still need polish.
+
+17 desktop fixtures and audio seams passed during development. The expanded store test passed 139 checks after correcting a preview callback during rapid navigation. The 0.20.0 APK is signed. The S22 disconnected before installation. See docs/HANDOVER.md for device steps.
 
 ## 0.19.0 fleet checkpoint
 

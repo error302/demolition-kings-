@@ -53,6 +53,7 @@ func _ready() -> void:
 
 func present(spec: Spec, bulldozer := false) -> void:
 	_world.add_child(STREET.instantiate())
+	Materials.valley(_world)
 	_world.add_child(BAY.instantiate())
 	var ground := Graybox.box(_world, Vector3(0, -0.125, 0), Vector3(12, 0.25, 14), spec.ground)
 	ground.material_override = Materials.ground(spec.ground)
@@ -95,6 +96,7 @@ func present_machine(gold: bool, excavator := false, bulldozer := false) -> void
 	_site_distance = 7.0 if excavator else 8.7
 	_refresh_garage.call_deferred()
 	_world.add_child(STREET.instantiate())
+	Materials.valley(_world)
 	Graybox.box(_world, Vector3(0, -0.095, 0.0), Vector3(12.0, 0.18, 14.0), Color("#2b393c"))
 	var chassis := Crane.CHASSIS.instantiate()
 	_world.add_child(chassis)
@@ -135,13 +137,15 @@ func present_machine(gold: bool, excavator := false, bulldozer := false) -> void
 
 func _refresh_garage() -> void:
 	# A newly rebuilt garage can first draw at the placeholder viewport size.
+	if not is_inside_tree():
+		return
 	await get_tree().process_frame
 	if is_inside_tree():
 		_refresh_after_resize()
 		_frame()
 
 
-func set_finish(gold: bool) -> void:
+func set_finish(gold: bool, coastal := false) -> void:
 	_gold = gold
 	for mesh: MeshInstance3D in _machine.find_children("*", "MeshInstance3D", true, false):
 		for index in range(mesh.mesh.get_surface_count()):
@@ -154,6 +158,8 @@ func set_finish(gold: bool) -> void:
 					finish.metallic = 0.60
 					finish.roughness = 0.26
 				mesh.set_surface_override_material(index, finish)
+	if coastal:
+		Materials.coastal(_machine)
 	_frame()
 
 

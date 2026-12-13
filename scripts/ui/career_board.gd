@@ -8,6 +8,7 @@ signal site_chosen(index: int)
 signal settings_changed
 signal briefing_changed
 
+const Shop := preload("res://scripts/gameplay/workshop.gd")
 const Progress := preload("res://scripts/gameplay/career_progress.gd")
 const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
 const Briefing := preload("res://scripts/ui/contract_briefing.gd")
@@ -28,7 +29,7 @@ const ART := {
 var preferences: Preferences
 var _save: Save
 var _list: VBoxContainer
-const TABS := ["Contracts", "Trophy Room", "Career", "Garage", "Settings"]
+const TABS := ["Contracts", "Trophy Room", "Career", "Garage", "Settings", "Store"]
 var _tabs: HFlowContainer
 var _selected_tab := 0
 var _tab_buttons: Array[Button] = []
@@ -44,16 +45,17 @@ var _briefing_page: Briefing
 var _safe: Rect2
 var _portrait := false
 var _catalog_style: StyleBoxFlat
+var _store_preview: SitePreview
 var _home_preview: SitePreview
 var _panel_size := Vector2(1400, 930)
 var return_to_home := false
 var close_label := "Back to site"
 var exit_to_menu := false
-const VIEWS := {"contracts": 0, "trophies": 1, "career": 2, "garage": 3, "settings": 4}
+const VIEWS := {"contracts": 0, "trophies": 1, "career": 2, "garage": 3, "settings": 4, "store": 5}
 
 
 func _ready() -> void:
-	_catalog_style = _surface("#182129", "#ad863c", 30)
+	_catalog_style = _surface("#103451", "#ad863c", 30)
 	add_theme_stylebox_override("panel", _catalog_style)
 	var column := VBoxContainer.new()
 	_catalog = column
@@ -138,6 +140,14 @@ func _layout_scroll() -> void:
 func layout_catalog(bounds: Vector2) -> void:
 	_panel_size = bounds
 	_layout_scroll.call_deferred()
+	_fit_store_preview()
+
+
+func _fit_store_preview() -> void:
+	if not is_instance_valid(_store_preview):
+		return
+	_store_preview.visible = _panel_size.y > 1560
+	_store_preview.custom_minimum_size.y = clampf(_panel_size.y - 1400, 325, 640)
 
 
 func is_briefing() -> bool:
@@ -165,6 +175,7 @@ func _reset_list() -> void:
 		_pager.queue_free()
 		_pager = null
 	_home_preview = null
+	_store_preview = null
 	for child in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
@@ -195,6 +206,7 @@ func _draw_tab(tab: int) -> void:
 		2: _career(profile)
 		3: _garage(profile)
 		4: _settings()
+		5: _store(profile)
 		_: _contracts(profile)
 	_layout_scroll.call_deferred()
 
@@ -303,7 +315,11 @@ func show_briefing(index: int) -> void:
 	var award := "Potential earnings   %d–%d coins" % [Rules.reward(1, best), Rules.reward(3, best)]
 	var use_arm := spec.allows_excavator and preferences.excavator and int(_save.career().xp) >= Progress.EXCAVATOR_XP
 	var use_dozer := spec.collection_bay.has_area() and preferences.bulldozer and int(_save.career().xp) >= Progress.DOZER_XP
-	_briefing_page.present(spec, award, best > 0, use_arm, use_dozer)
+	var extra := 0
+	if preferences.overtime and spec.time_limit > 0 and _save.tier("overtime") > 0:
+		extra = Shop.ITEMS.overtime.step
+		award += "   ·   +5s shift"
+	_briefing_page.present(spec, award, best > 0, use_arm, use_dozer, extra)
 	_briefing_page.back.connect(display_contracts)
 	_briefing_page.confirmed.connect(func() -> void: site_chosen.emit(index))
 	briefing_changed.emit()
@@ -327,6 +343,21 @@ func _trophies(profile: Dictionary) -> void:
 
 
 func _career(profile: Dictionary) -> void:
+	_label(_list, "District road", 39, Color("#ffd052"))
+	for district in ["Residential", "Commercial", "Industrial"]:
+		var sites := Catalog.ORDER.filter(func(i: int) -> bool: return Catalog.SPECS[i].district == district)
+		var stars := 0
+		for index: int in sites:
+			stars += _save.best(Catalog.SPECS[index].id)
+		var line := HBoxContainer.new()
+		_list.add_child(line)
+		var district_label := _label(line, "%s   ·   %d / %d stars" % [district, stars, sites.size()*3], 31)
+		district_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_button(line, "View jobs", _open_district.bind(district))
+		var road := preload("res://scripts/ui/district_road.gd").new()
+		_list.add_child(road)
+		road.build(sites, _save, show_briefing)
+
 	var xp := int(profile.xp)
 	var title := _copy(_row())
 	_label(title, "Operator rank", 34, Color("#ffd47c"))
@@ -337,6 +368,8 @@ func _career(profile: Dictionary) -> void:
 			break
 	_label(title, "%s · %d / %d XP" % [Progress.rank(xp), xp, next] if next > 0 else
 		"%s · %d XP" % [Progress.rank(xp), xp], 25)
+	if next > 0:
+		_label(title, "%d XP to %s" % [next - xp, Progress.rank(next)], 26, Color("#78f8ba"))
 	var rank := ProgressBar.new()
 	rank.max_value = float(next if next > 0 else maxi(xp, 1))
 	rank.value = xp
@@ -348,6 +381,88 @@ func _career(profile: Dictionary) -> void:
 	_label(stats, "%d clears   ·   %d perfect contracts   ·   %d coins" % [
 		int(profile.clears), int(profile.perfect_sites), _save.coins()], 24)
 	_button(_list, "Open garage", _draw_tab.bind(3))
+
+
+func _store(profile: Dictionary, message := "") -> void:
+	var status := _label(_list, message if message else "Spend earned coins  ·  Keep every upgrade", 31, Color("#71ffc2"))
+	if not message.is_empty() and not preferences.reduced:
+		status.modulate.a = 0.35
+		create_tween().tween_property(status, "modulate:a", 1.0, 0.22)
+	_store_preview = SitePreview.new()
+	_list.add_child(_store_preview)
+	_store_preview.present_machine(false)
+	_store_preview.set_finish(false, true)
+	_fit_store_preview()
+	for id: String in Shop.ITEMS:
+		var item: Dictionary = Shop.ITEMS[id]
+		var tier := _save.tier(id)
+		var price := Shop.price(id, tier)
+		var row := _row()
+		row.add_child(preload("res://scripts/ui/workshop_badge.gd").new(id))
+		var copy := _copy(row)
+		_label(copy, item.title, 36, Color("#ffda65")).theme_type_variation = &"Display"
+		var effect := "%s   ·   Tier %d   ·   %s +%d%%" % [item.machine, tier, item.stat, tier * int(item.step)]
+		if tier == 0:
+			effect = "%s   ·   %s" % [item.machine, item.stat]
+		if id == "overtime":
+			effect = "Timed jobs   ·   +5 seconds every run. Mastery time stays the same."
+		elif id == "coast":
+			effect = "Teal enamel with a sand wave stripe. Cosmetic only."
+		elif price > 0:
+			effect += ("   →   +%d%%" if tier else " +%d%%") % [(tier+1)*int(item.step)]
+		_label(copy, effect, 26)
+		var available := int(profile.xp) >= int(item.xp)
+		if not available:
+			_label(copy, "Unlock at %d XP" % item.xp, 24, Color("#97ddff"))
+		elif price > _save.coins():
+			_label(copy, "Earn %d more coins" % (price - _save.coins()), 24, Color("#ffca81"))
+		var review := _button(row, "Owned" if price < 0 else "%d coins" % price, _review.bind(id, tier), price > 0)
+		review.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		review.custom_minimum_size = Vector2(194, 96)
+		review.disabled = price < 0 or not available or price > _save.coins()
+		if id == "coast":
+			_button(copy, "Preview finish", _review.bind(id, tier))
+	_button(_list, "Manage equipment", _draw_tab.bind(3))
+
+
+func _review(id: String, tier: int) -> void:
+	_reset_list()
+	var item: Dictionary = Shop.ITEMS[id]
+	var price := Shop.price(id, tier)
+	_label(_list, item.title, 48, Color("#ffda65")).theme_type_variation = &"Display"
+	var preview := SitePreview.new()
+	preview.custom_minimum_size.y = 610 if _panel_size.y > 1560 else 355
+	_list.add_child(preview)
+	preview.present_machine(false, id == "return", id == "lift")
+	if id == "coast":
+		preview.set_finish(false, true)
+	var effect := "%s   ·   %s   +%d%% to +%d%%" % [item.machine, item.stat, tier * int(item.step), (tier+1)*int(item.step)]
+	if tier == 0:
+		effect = "%s   ·   Tier 1   ·   %s +%d%%" % [item.machine, item.stat, item.step]
+	if id == "coast":
+		effect = "Coastal Works   ·   Select your finish in the Garage."
+	elif id == "overtime":
+		effect = "Five extra seconds on every timed job. Mastery deadlines stay the same."
+	_label(_list, effect, 31)
+	if price > 0 and price <= _save.coins() and int(_save.career().xp) >= int(item.xp):
+		_label(_list, "Permanent purchase   ·   Balance after purchase   %d coins" % (_save.coins()-price), 27)
+		var buy := _button(_list, "Confirm   ·   %d coins" % price, _buy.bind(id, tier), true)
+		buy.grab_focus()
+	_button(_list, "Back to store", _draw_tab.bind(5))
+
+
+func _buy(id: String, tier: int) -> void:
+	var success := _save.purchase(id, tier)
+	var message := _save.error
+	if success:
+		message = "%s unlocked   ·   %d coins left" % [Shop.ITEMS[id].title, _save.coins()]
+		if id == "coast":
+			preferences.coastal = true
+			preferences.save_settings()
+	_reset_list()
+	var profile := _save.career()
+	_summary.text = "%s   /   %d XP   /   %d coins" % [Progress.rank(int(profile.xp)), int(profile.xp), _save.coins()]
+	_store(profile, message)
 
 
 func _garage(profile: Dictionary) -> void:
@@ -372,6 +487,20 @@ func _garage(profile: Dictionary) -> void:
 	machine.custom_minimum_size.y = 365
 	_list.add_child(machine)
 	machine.present_machine(xp >= Progress.PAINT_XP and preferences.foundry_gold, selected, dozing)
+	var coastal := preferences.coastal and _save.tier("coast") > 0
+	if coastal:
+		machine.set_finish(false, true)
+	_button(_list, "Store   ·   Upgrade equipment", _draw_tab.bind(5), true)
+	if _save.tier("winch") + _save.tier("lift") + _save.tier("return") > 0:
+		_option(_list, "Use purchased handling upgrades", preferences.tuned,
+			func(value: bool) -> void: preferences.tuned = value)
+	if _save.tier("overtime") > 0:
+		_option(_list, "Extra shift   ·   +5s on timed jobs", preferences.overtime,
+			func(value: bool) -> void: preferences.overtime = value)
+	if _save.tier("coast") > 0:
+		_option(_list, "Coastal Works finish", coastal, func(value: bool) -> void:
+			preferences.coastal = value
+			_draw_tab.call_deferred(3))
 	var tools := _copy(_row())
 	var hoist := _option(tools, "Precision Hoist", xp >= Progress.HOIST_XP and preferences.precision_hoist,
 		func(value: bool) -> void: preferences.precision_hoist = value)
@@ -382,7 +511,7 @@ func _garage(profile: Dictionary) -> void:
 		func(value: bool) -> void:
 			preferences.foundry_gold = value
 			machine.set_finish(value))
-	paint.disabled = xp < Progress.PAINT_XP
+	paint.disabled = coastal or xp < Progress.PAINT_XP
 	_label(finish, "Polished gold body finish  ·  %d XP" % Progress.PAINT_XP, 22, Color("#bac9ca"))
 
 
@@ -455,7 +584,7 @@ func _button(parent: Control, title: String, action: Callable, primary := false)
 
 func _row() -> HBoxContainer:
 	var plate := PanelContainer.new()
-	plate.add_theme_stylebox_override("panel", _surface("#213039", "#3e535b", 15))
+	plate.add_theme_stylebox_override("panel", _surface("#174666", "#28879a", 15))
 	plate.mouse_filter = Control.MOUSE_FILTER_PASS
 	_list.add_child(plate)
 	var row := HBoxContainer.new()
@@ -497,7 +626,7 @@ func _surface(bg: String, edge: String, padding: int) -> StyleBoxFlat:
 	style.bg_color = Color(bg)
 	style.border_color = Color(edge)
 	style.border_width_top = 2
-	style.set_corner_radius_all(6)
+	style.set_corner_radius_all(18)
 	style.content_margin_left = padding
 	style.content_margin_right = padding
 	style.content_margin_top = padding

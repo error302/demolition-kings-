@@ -1,5 +1,17 @@
 # Testing
 
+## 0.20.0 economy · 2026-12-13
+
+Godot 4.7.2 standard desktop run passed 17 fixtures and audio seams, including 30/30 three-star baseline routes, 1,445 content checks, and 54 startup/navigation checks. Additional purchase UI tests exposed a deferred refresh on a detached preview. Guarded tree access and verified 139 economy checks including migration, cancellation, duplicate quote, duplicate receipt after spending, insufficient funds, rejected write, full inventory, handling rates, timed bonus and return to baseline. Godot still reports some ObjectDB instances on exit.
+
+| Simulated stars on every first clear | Coins earned | All items | Left | XP |
+|---|---|---|---|---|
+| 1 | 4,800 | 4,500 | 300 | 4,800 |
+| 2 | 5,400 | 4,500 | 900 | 5,400 |
+| 3 | 6,600 | 4,500 | 2,100 | 6,000 |
+
+Simulations settle 30 different job IDs using an isolated career. They test earning and spending, not human difficulty. The separate campaign fixture plays through real physics. After the final splash change the 54 menu checks passed again. Desktop Godot captures in build/m6 include splash.png, widesplash.png, fresh.png, menu.png, site.png, shop.png, shopTall.png, career.png and paint.png. The previous 0.19.0 captures are in build/dozer. Physical Android checks for this version are pending.
+
 ## 0.19.0 fleet · 2026-12-13
 
 Godot 4.7.2 standard runner with four workers passed all 16 fixtures plus check_loop_seams. The campaign returned 30/30 three-star results. Content validation passed 1,445 checks. The isolated bulldozer fixture passed 22 checks including locked fallback, one unlock crossing 650 XP, raised blade, reverse, pivot, partial progress, all pieces retired, saved results, duplicate settlement after reload and opting out. Some desktop processes still report ObjectDB warnings at exit.

@@ -28,7 +28,7 @@ var _tier := 0
 var _fitting := false
 
 
-func present(spec: Spec, earned: String, replay: bool, excavator := false, bulldozer := false) -> void:
+func present(spec: Spec, earned: String, replay: bool, excavator := false, bulldozer := false, extra := 0) -> void:
 	_preview = SitePreview.new()
 	add_child(_preview)
 	_preview.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -58,7 +58,7 @@ func present(spec: Spec, earned: String, replay: bool, excavator := false, bulld
 	add_child(_details)
 	_details.add_theme_constant_override("separation", 13)
 	_details.mouse_filter = MOUSE_FILTER_IGNORE
-	var objectives: Array[String] = [spec.primary, spec.efficiency, spec.mastery_label]
+	var objectives: Array[String] = [preload("res://scripts/gameplay/workshop.gd").objective(spec.primary, spec.time_limit, extra), spec.efficiency, spec.mastery_label]
 	if bulldozer:
 		objectives = spec.dozer_objectives()
 	for index in range(objectives.size()):

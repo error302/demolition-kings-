@@ -15,6 +15,7 @@ const SPEED := 1.36
 const TURN_RATE := 0.78
 const LIFT := 0.82
 
+var lift_rate := 1.0
 var preview := false
 var height := 0.0
 var target_height := 0.0
@@ -96,7 +97,7 @@ func advance(input: Vector2, delta: float) -> void:
 	var heading := Basis(Vector3.UP, yaw)
 	var travel := -heading.z * throttle * SPEED * delta
 	var next := (position + travel).clamp(Vector3(-3.5,0,-1.48), Vector3(3.5,0,4.65))
-	var lift := move_toward(height, target_height, 1.25 * delta)
+	var lift := move_toward(height, target_height, 1.25 * lift_rate * delta)
 	var pose := Transform3D(heading, next)
 	_hull.transform = pose.translated_local(Vector3(0, 0.88, 0))
 	_edge.transform = pose.translated_local(Vector3(0, 0.56 + lift * LIFT, -REACH-0.04))

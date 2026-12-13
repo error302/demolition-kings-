@@ -15,6 +15,8 @@ const BRAND := preload("res://assets/branding/demolition-king-logo.png")
 
 const HUB := {
 	"contracts": "res://scenes/contracts/hub_contracts.tscn",
+	"career": "res://scenes/contracts/hub_career.tscn",
+	"store": "res://scenes/contracts/hub_store.tscn",
 	"garage": "res://scenes/contracts/hub_garage.tscn",
 	"trophies": "res://scenes/contracts/hub_trophies.tscn",
 	"settings": "res://scenes/contracts/hub_settings.tscn",
@@ -48,10 +50,11 @@ var _sounds: SoundLibrary
 
 func _ready() -> void:
 	_preferences.load_settings()
+	_save.open()
 	_world = World.new()
+	_world.coastal = _preferences.coastal and _save.tier("coast") > 0
 	_world.reduced = _preferences.reduced
 	add_child(_world)
-	_save.open()
 	_sounds = SoundLibrary.new()
 	add_child(_sounds)
 	_sounds.play_loop("music", "lib_loop_music_menu.wav", &"Music", -16.0)
@@ -75,7 +78,7 @@ func _build_ui() -> void:
 	_overlay.modulate.a = 1.0
 	_wash.gradient = Gradient.new()
 	_wash.gradient.offsets = PackedFloat32Array([0.0, 0.58, 0.76, 1.0])
-	_wash.gradient.colors = PackedColorArray([Color("#0b131b"), Color("#0c171ffb"), Color("#10202be0"), Color("#10202b00")])
+	_wash.gradient.colors = PackedColorArray([Color("#082d59"), Color("#0a4162fa"), Color("#123d5bcc"), Color("#123d5b00")])
 	_shade.texture = _wash
 	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.add_child(_shade)
@@ -129,12 +132,14 @@ func _build_ui() -> void:
 	_next_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_primary = _action(_stack, "Continue career", _open.bind("briefing"), true)
 	var destinations := GridContainer.new()
-	destinations.columns = 2
+	destinations.columns = 3
 	destinations.add_theme_constant_override("h_separation", 16)
 	destinations.add_theme_constant_override("v_separation", 9)
 	_stack.add_child(destinations)
 	_action(destinations, "Contracts", _open.bind("contracts"))
-	_action(destinations, "Machinery garage", _open.bind("garage"))
+	_action(destinations, "Garage", _open.bind("garage"))
+	_action(destinations, "Store", _open.bind("store"))
+	_action(destinations, "Career", _open.bind("career"))
 	_action(destinations, "Trophy room", _open.bind("trophies"))
 	_action(destinations, "Settings", _open.bind("settings"))
 	_fade = ColorRect.new()

@@ -458,6 +458,12 @@ The first playable career progression uses Apprentice, Heavy Operator, Site Fore
 
 Tune a no-ad, ordinary-skill path: tutorial to excavator to bulldozer to finale. Simulate rewards and expenditures, then test with real players. The player must be able to complete all 30 jobs with free unlocks and baseline equipment. A normal player should have a meaningful upgrade choice after first few jobs, not before first interaction. Use bounded integer amounts, never negative balance, validated price and item ID from data, atomic transactions. Inventory and balances are local at launch, not a secure competitive economy; don't sell high-value consumable currency without validated entitlement and abuse handling.
 
+#### M6 playable economy · 0.20.0
+
+Keep all required routes free. Store purchases use earned coins, one explicit confirmation and persistent tiers. Quick winch costs 250 then 600 for +10% then +20% hoist speed. Rapid return costs 350 then 700 for +15% then +30% excavator retraction. Hydraulic lift costs 400 then 800 for +15% then +30% blade response. Percentages are total bonuses. Extra shift costs 500 for a permanent optional five seconds on timed primary deadlines only. Coastal Works costs 900 and changes paint only. Retain free XP unlocks and baseline settings. Balance target is a first purchase after two jobs and access to every item from first clears alone. Recheck these targets when adding items.
+
+The Career district roads show the real star record and open inspectable contract briefings. Keep the shared Sun Valley scenery bright and visually distinct from interactive targets. Layer district-specific landmarks over the shared terrain as mobile budgets allow. Use the yard and equipment previews to show what the player can earn.
+
 ### 7.3 Cosmetic art collections
 
 Develop original machine finishes with visual coherence, not just recoloring:
