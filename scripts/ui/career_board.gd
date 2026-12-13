@@ -19,6 +19,9 @@ const Save := preload("res://scripts/gameplay/contract_save.gd")
 const Preferences := preload("res://scripts/ui/reward_preferences.gd")
 var _headline: Label
 var _missing := false
+var _garage_view := 0
+var _trophy_tier := ""
+var _trophy_detail := ""
 var _offer_id := ""
 var _offer_tier := -1
 var _test_player: AudioStreamPlayer
@@ -30,6 +33,9 @@ const ART := {
 	"Gold": preload("res://assets/awards/medal-gold.png"),
 	"Platinum": preload("res://assets/awards/medal-platinum.png"),
 	"Legendary": preload("res://assets/awards/medal-legendary.png")}
+const TIER_RANK := {"Bronze": 0, "Silver": 1, "Gold": 2, "Platinum": 3, "Legendary": 4}
+const TIER_TINT := {"Bronze": Color("#d29a5b"), "Silver": Color("#cfdae2"),
+	"Gold": Color("#ffd43b"), "Platinum": Color("#9fe8e1"), "Legendary": Color("#ff9f6b")}
 var preferences: Preferences
 var _save: Save
 var _list: VBoxContainer
@@ -202,6 +208,8 @@ func _draw_tab(tab: int) -> void:
 	_close.show()
 	_close.text = close_label if exit_to_menu else ("Home" if return_to_home else "Back to site")
 	_selected_tab = tab
+	if tab != 1:
+		_trophy_detail = ""
 	_headline.text = TABS[tab].to_upper()
 	for index in range(_tab_buttons.size()):
 		_tab_buttons[index].theme_type_variation = &"PrimaryButton" if index == tab else &"Button"
@@ -481,24 +489,195 @@ func show_briefing(index: int) -> void:
 
 
 func _trophies(profile: Dictionary) -> void:
+	if not _trophy_detail.is_empty():
+		_trophy_page(profile)
+		return
+	var earned_count := 0
+	var featured: Dictionary = {}
 	for medal: Dictionary in Progress.MEDALS:
-		var earned: String = profile.earned.get(medal.id, "")
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 18)
-		_list.add_child(row)
-		var emblem := _texture(ART[medal.tier], Vector2(88, 88))
-		emblem.modulate = Color.WHITE if not earned.is_empty() else Color("#929699")
-		row.add_child(emblem)
-		var copy := _copy(row)
-		_label(copy, medal.name, 29, Color("#f2d08a"))
-		_label(copy, "%s · %s" % [medal.tier, medal.detail], 23, Color("#c0cbd1"))
-		var current := mini(int(profile[medal.metric]), int(medal.goal))
-		_label(row, ("%d / %d   Locked" % [current, medal.goal]) if earned.is_empty() else "Earned " + earned, 23)
-		_list.add_child(HSeparator.new())
+		if profile.earned.has(medal.id):
+			earned_count += 1
+			if featured.is_empty() or TIER_RANK[medal.tier] >= TIER_RANK[featured.tier]:
+				featured = medal
+	if featured.is_empty():
+		featured = Progress.MEDALS[0]
+	var plate := PanelContainer.new()
+	plate.add_theme_stylebox_override("panel", _surface("#174666", "#28879a", 18))
+	_list.add_child(plate)
+	var summary := HBoxContainer.new()
+	summary.add_theme_constant_override("separation", 16)
+	plate.add_child(summary)
+	var emblem := _texture(ART[featured.tier], Vector2(104, 104))
+	emblem.modulate = Color.WHITE if profile.earned.has(featured.id) else Color("#929699")
+	summary.add_child(emblem)
+	var copy := _copy(summary)
+	_label(copy, featured.name, 34, TIER_TINT[featured.tier]).theme_type_variation = &"Display"
+	_label(copy, "%s   ·   %s" % [featured.tier, featured.detail], 22, Color("#c0cbd1"))
+	var bar := ProgressBar.new()
+	bar.max_value = maxi(int(featured.goal), 1)
+	bar.value = mini(int(profile[featured.metric]), int(featured.goal))
+	bar.show_percentage = false
+	bar.custom_minimum_size.y = 14
+	copy.add_child(bar)
+	_label(copy, "%d of %d trophies earned" % [earned_count, Progress.MEDALS.size()], 22, Color("#f2d08a"))
+	var filters := HFlowContainer.new()
+	filters.add_theme_constant_override("h_separation", 8)
+	filters.add_theme_constant_override("v_separation", 8)
+	_list.add_child(filters)
+	for tier in ["", "Bronze", "Silver", "Gold", "Platinum", "Legendary"]:
+		var chip := _button(filters, "All trophies" if tier.is_empty() else tier,
+			_open_trophy_tier.bind(tier), tier == _trophy_tier)
+		chip.custom_minimum_size.y = 76
+		chip.add_theme_font_size_override("font_size", 22)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	_list.add_child(grid)
+	var shown := 0
+	for medal: Dictionary in Progress.MEDALS:
+		if not _trophy_tier.is_empty() and medal.tier != _trophy_tier:
+			continue
+		shown += 1
+		_trophy_card(grid, medal, profile)
+	if shown == 0:
+		_label(_list, "No trophies in this tier yet.", 26, Color("#97a8b5"))
+
+
+func _open_trophy_tier(tier: String) -> void:
+	_trophy_tier = tier
+	_draw_tab(1)
+
+
+func _open_trophy(id: String) -> void:
+	_trophy_detail = id
+	_draw_tab(1)
+
+
+func _close_trophy() -> void:
+	_trophy_detail = ""
+	_draw_tab(1)
+
+
+func _trophy_card(parent: Control, medal: Dictionary, profile: Dictionary) -> void:
+	var earned: String = profile.earned.get(medal.id, "")
+	var card := Button.new()
+	card.theme_type_variation = &"GameButtonSecondary"
+	card.custom_minimum_size = Vector2(0, 196)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.clip_contents = true
+	parent.add_child(card)
+	var box := VBoxContainer.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.offset_left = 12
+	box.offset_right = -12
+	box.offset_top = 10
+	box.offset_bottom = -10
+	card.add_child(box)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 10)
+	box.add_child(top)
+	var emblem := _texture(ART[medal.tier], Vector2(58, 58))
+	emblem.modulate = Color.WHITE if not earned.is_empty() else Color("#929699")
+	top.add_child(emblem)
+	var copy := VBoxContainer.new()
+	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(copy)
+	_label(copy, medal.name, 24, TIER_TINT[medal.tier]).theme_type_variation = &"Display"
+	_label(copy, medal.tier, 18, TIER_TINT[medal.tier]).theme_type_variation = &"Stats"
+	var current := mini(int(profile[medal.metric]), int(medal.goal))
+	var bar := ProgressBar.new()
+	bar.max_value = maxi(int(medal.goal), 1)
+	bar.value = current
+	bar.show_percentage = false
+	bar.custom_minimum_size.y = 10
+	box.add_child(bar)
+	_label(box, ("Earned " + earned) if not earned.is_empty() else "%d / %d" % [current, medal.goal], 18,
+		Color("#8fd8b0") if not earned.is_empty() else Color("#c0cbd1"))
+	# Let taps anywhere on the card reach the button itself.
+	for child in box.find_children("*", "Control", true, false):
+		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.pressed.connect(_open_trophy.bind(medal.id))
+
+
+func _trophy_page(profile: Dictionary) -> void:
+	var medal: Dictionary = {}
+	for item: Dictionary in Progress.MEDALS:
+		if item.id == _trophy_detail:
+			medal = item
+	if medal.is_empty():
+		_trophy_detail = ""
+		return
+	var earned: String = profile.earned.get(medal.id, "")
+	var tint: Color = TIER_TINT[medal.tier]
+	var plate := PanelContainer.new()
+	plate.add_theme_stylebox_override("panel", _surface("#174666", "#" + tint.to_html(false), 22))
+	_list.add_child(plate)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 12)
+	plate.add_child(column)
+	var emblem := _texture(ART[medal.tier], Vector2(132, 132))
+	emblem.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	emblem.modulate = Color.WHITE if not earned.is_empty() else Color("#929699")
+	column.add_child(emblem)
+	var title := _label(column, medal.name, 46, tint)
+	title.theme_type_variation = &"Display"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var tier := _label(column, "%s trophy" % medal.tier, 24, tint)
+	tier.theme_type_variation = &"Stats"
+	tier.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var detail := _label(column, medal.detail, 26)
+	detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var current := mini(int(profile[medal.metric]), int(medal.goal))
+	var bar := ProgressBar.new()
+	bar.max_value = maxi(int(medal.goal), 1)
+	bar.value = current
+	bar.show_percentage = false
+	bar.custom_minimum_size.y = 18
+	column.add_child(bar)
+	var state := _label(column, ("%d / %d   ·   Earned %s" % [current, medal.goal, earned])
+		if not earned.is_empty() else "%d / %d   ·   Locked" % [current, medal.goal], 24,
+		Color("#8fd8b0") if not earned.is_empty() else Color("#c0cbd1"))
+	state.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_button(_list, "Back to trophy room", _close_trophy, true)
 
 
 func _career(profile: Dictionary) -> void:
-	_label(_list, "District road", 39, Color("#ffd052"))
+	var xp := int(profile.xp)
+	var next := 0
+	for threshold: int in Progress.RANK_XP:
+		if threshold > xp:
+			next = threshold
+			break
+	# Rank header card.
+	var plate := PanelContainer.new()
+	plate.add_theme_stylebox_override("panel", _surface("#174666", "#28879a", 18))
+	_list.add_child(plate)
+	var head := VBoxContainer.new()
+	head.add_theme_constant_override("separation", 8)
+	plate.add_child(head)
+	_label(head, Progress.rank(xp), 46, Color("#ffd43b")).theme_type_variation = &"Display"
+	_label(head, "%d XP%s" % [xp, "   ·   %d to %s" % [next - xp, Progress.rank(next)] if next > 0
+		else "   ·   top rank"], 24, Color("#c0cbd1"))
+	var rank := ProgressBar.new()
+	rank.max_value = float(next if next > 0 else maxi(xp, 1))
+	rank.value = xp
+	rank.show_percentage = false
+	rank.custom_minimum_size.y = 16
+	head.add_child(rank)
+
+	_section("Career record")
+	var tiles := GridContainer.new()
+	tiles.columns = 2
+	tiles.add_theme_constant_override("h_separation", 10)
+	tiles.add_theme_constant_override("v_separation", 10)
+	_list.add_child(tiles)
+	for item in [["Contracts", int(profile.clears)], ["Perfect", int(profile.perfect_sites)],
+			["King's Marks", int(profile.get("marks", 0))], ["Full clears", int(profile.get("full_clears", 0))],
+			["Perfect hits", int(profile.get("perfect_hits", 0))], ["Coins", _save.coins()]]:
+		_stat_tile(tiles, item[0], int(item[1]))
+
+	_section("District progression")
 	for district in ["Residential", "Commercial", "Industrial"]:
 		var sites := Catalog.ORDER.filter(func(i: int) -> bool: return Catalog.SPECS[i].district == district)
 		var stars := 0
@@ -513,30 +692,51 @@ func _career(profile: Dictionary) -> void:
 		_list.add_child(road)
 		road.build(sites, _save, show_briefing)
 
-	var xp := int(profile.xp)
-	var title := _copy(_row())
-	_label(title, "Operator rank", 34, Color("#ffd47c"))
-	var next := 0
-	for threshold: int in Progress.RANK_XP:
-		if threshold > xp:
-			next = threshold
+	var effective := DailyJob.effective_date(profile)
+	var pick := DailyJob.pick(effective, DailyJob.eligible_sites(_save.best_all()))
+	if not pick.is_empty():
+		_section("Today's Job")
+		var daily := _copy(_row())
+		_label(daily, Catalog.SPECS[int(pick.site)].title, 32, Color("#ffd43b")).theme_type_variation = &"Display"
+		_label(daily, "%s   ·   +%d coins" % [DailyJob.modifier_label(str(pick.modifier)), DailyJob.BONUS], 24, Color("#65c993"))
+		if str(profile.get("daily", {}).get("last", "")) == effective:
+			_label(daily, "Completed today", 22, Color("#8fd8b0"))
+		else:
+			_button(daily, "Open briefing", show_briefing.bind(int(pick.site)), true)
+
+	_section("Milestones")
+	var remaining := 0
+	for medal: Dictionary in Progress.MEDALS:
+		if profile.earned.has(medal.id):
+			continue
+		var row := _copy(_row())
+		_label(row, medal.name, 28, TIER_TINT[medal.tier]).theme_type_variation = &"Display"
+		var current := mini(int(profile[medal.metric]), int(medal.goal))
+		_label(row, "%s   ·   %d / %d" % [medal.detail, current, medal.goal], 21, Color("#c0cbd1"))
+		var bar := ProgressBar.new()
+		bar.max_value = maxi(int(medal.goal), 1)
+		bar.value = current
+		bar.show_percentage = false
+		bar.custom_minimum_size.y = 10
+		row.add_child(bar)
+		remaining += 1
+		if remaining == 3:
 			break
-	_label(title, "%s · %d / %d XP" % [Progress.rank(xp), xp, next] if next > 0 else
-		"%s · %d XP" % [Progress.rank(xp), xp], 25)
-	if next > 0:
-		_label(title, "%d XP to %s" % [next - xp, Progress.rank(next)], 26, Color("#78f8ba"))
-	var rank := ProgressBar.new()
-	rank.max_value = float(next if next > 0 else maxi(xp, 1))
-	rank.value = xp
-	rank.show_percentage = false
-	rank.custom_minimum_size.y = 14
-	title.add_child(rank)
-	var stats := _copy(_row())
-	_label(stats, "Career record", 30, Color("#eab83f"))
-	_label(stats, "%d clears   ·   %d perfect contracts   ·   %d King's Marks   ·   %d full clears   ·   %d perfect hits   ·   %d coins" % [
-		int(profile.clears), int(profile.perfect_sites), int(profile.get("marks", 0)),
-		int(profile.get("full_clears", 0)), int(profile.get("perfect_hits", 0)), _save.coins()], 24)
+	if remaining == 0:
+		_label(_list, "Every milestone earned. The cabinet is full.", 26, Color("#8fd8b0"))
 	_button(_list, "Open garage", _draw_tab.bind(3))
+
+
+func _stat_tile(parent: Control, title: String, value: int) -> void:
+	var plate := PanelContainer.new()
+	plate.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	plate.add_theme_stylebox_override("panel", _surface("#1a2a36", "#40566b", 12))
+	parent.add_child(plate)
+	var copy := VBoxContainer.new()
+	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	plate.add_child(copy)
+	_label(copy, str(value), 38, Color("#ffd43b")).theme_type_variation = &"Stats"
+	_label(copy, title, 21, Color("#a9b8c3"))
 
 
 func _store(profile: Dictionary, message := "") -> void:
@@ -644,49 +844,104 @@ func _garage(profile: Dictionary) -> void:
 	var available := xp >= Progress.EXCAVATOR_XP
 	var selected := available and preferences.excavator
 	var dozing := xp >= Progress.DOZER_XP and preferences.bulldozer
-	_label(_list, "Bulldozer" if dozing else ("Excavator" if selected else "Crawler crane"), 39, Color("#eab83f"))
+	var coastal := preferences.coastal and _save.tier("coast") > 0
+	var machine := SitePreview.new()
+	machine.custom_minimum_size.y = 365
+	_list.add_child(machine)
+	machine.present_machine(xp >= Progress.PAINT_XP and preferences.foundry_gold, selected, dozing)
+	if coastal:
+		machine.set_finish(false, true)
+	_label(_list, "Bulldozer" if dozing else ("Excavator" if selected else "Crawler crane"), 39, Color("#ffd43b")).theme_type_variation = &"Display"
+	var views := HBoxContainer.new()
+	views.add_theme_constant_override("separation", 10)
+	_list.add_child(views)
+	var names := ["Machinery", "Skins", "Upgrades"]
+	for index in range(names.size()):
+		_button(views, names[index], _open_garage.bind(index), index == _garage_view)
+	match _garage_view:
+		0: _garage_machines(xp, available, selected, dozing)
+		1: _garage_finishes(xp, coastal, machine)
+		2: _garage_upgrades()
+
+
+func _open_garage(view: int) -> void:
+	_garage_view = view
+	_draw_tab(3)
+
+
+func _garage_machines(xp: int, available: bool, selected: bool, dozing: bool) -> void:
+	var cards := GridContainer.new()
+	cards.columns = 3
+	cards.add_theme_constant_override("h_separation", 8)
+	_list.add_child(cards)
+	var arm_sites := Catalog.SPECS.filter(func(s) -> bool: return s.allows_excavator).size()
+	var dozer_sites := Catalog.SPECS.filter(func(s) -> bool: return s.collection_bay.has_area()).size()
+	_machine_card(cards, "Crane", "%d sites" % Catalog.SPECS.size(), "Ready", Color("#ffd43b"))
+	_machine_card(cards, "Excavator", "%d sites" % arm_sites,
+		"Ready" if available else "%d XP" % Progress.EXCAVATOR_XP,
+		Color("#ffd43b") if available else Color("#8a97a1"))
+	_machine_card(cards, "Bulldozer", "%d sites" % dozer_sites,
+		"Ready" if xp >= Progress.DOZER_XP else "%d XP" % Progress.DOZER_XP,
+		Color("#ffd43b") if xp >= Progress.DOZER_XP else Color("#8a97a1"))
 	var picker := _option(_list, "Use excavator on compatible contracts", selected, func(value: bool) -> void:
 		preferences.excavator = value
 		_draw_tab.call_deferred(3))
 	picker.disabled = not available
 	_label(_list, "First Swing and Loading Bay" if available else
-		"Earn %d XP to unlock the excavator" % Progress.EXCAVATOR_XP, 27)
+		"Earn %d XP to unlock the excavator" % Progress.EXCAVATOR_XP, 24, Color("#97a8b5"))
 	var blade := _option(_list, "Use bulldozer for debris clearing", dozing, func(value: bool) -> void:
 		preferences.bulldozer = value
 		_draw_tab.call_deferred(3))
 	blade.disabled = xp < Progress.DOZER_XP
 	_label(_list, "Clear the Drive and Clear Access" if not blade.disabled else
-		"Earn %d XP to unlock the bulldozer" % Progress.DOZER_XP, 27)
-	var machine := SitePreview.new()
-	machine.custom_minimum_size.y = 365
-	_list.add_child(machine)
-	machine.present_machine(xp >= Progress.PAINT_XP and preferences.foundry_gold, selected, dozing)
-	var coastal := preferences.coastal and _save.tier("coast") > 0
-	if coastal:
-		machine.set_finish(false, true)
-	_button(_list, "Store   ·   Upgrade equipment", _draw_tab.bind(5), true)
-	if _save.tier("winch") + _save.tier("lift") + _save.tier("return") > 0:
-		_option(_list, "Use purchased handling upgrades", preferences.tuned,
-			func(value: bool) -> void: preferences.tuned = value)
-	if _save.tier("overtime") > 0:
-		_option(_list, "Extra shift   ·   +5s on timed jobs", preferences.overtime,
-			func(value: bool) -> void: preferences.overtime = value)
-	if _save.tier("coast") > 0:
-		_option(_list, "Coastal Works finish", coastal, func(value: bool) -> void:
-			preferences.coastal = value
-			_draw_tab.call_deferred(3))
+		"Earn %d XP to unlock the bulldozer" % Progress.DOZER_XP, 24, Color("#97a8b5"))
 	var tools := _copy(_row())
 	var hoist := _option(tools, "Precision Hoist", xp >= Progress.HOIST_XP and preferences.precision_hoist,
 		func(value: bool) -> void: preferences.precision_hoist = value)
 	hoist.disabled = xp < Progress.HOIST_XP
 	_label(tools, "Faster cable adjustment  ·  %d XP" % Progress.HOIST_XP, 22, Color("#bac9ca"))
+
+
+func _machine_card(parent: Control, title: String, detail: String, state: String, tint: Color) -> void:
+	var plate := PanelContainer.new()
+	plate.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	plate.add_theme_stylebox_override("panel", _surface("#1a2a36", "#40566b", 10))
+	parent.add_child(plate)
+	var copy := VBoxContainer.new()
+	plate.add_child(copy)
+	_label(copy, title, 22, Color("#fff5df")).theme_type_variation = &"Display"
+	_label(copy, detail, 18, Color("#a9b8c3")).theme_type_variation = &"Stats"
+	_label(copy, state, 16, tint)
+
+
+func _garage_finishes(xp: int, coastal: bool, machine: SitePreview) -> void:
 	var finish := _copy(_row())
 	var paint := _option(finish, "Foundry Gold", xp >= Progress.PAINT_XP and preferences.foundry_gold,
 		func(value: bool) -> void:
 			preferences.foundry_gold = value
-			machine.set_finish(value))
+			machine.set_finish(value, coastal))
 	paint.disabled = coastal or xp < Progress.PAINT_XP
 	_label(finish, "Polished gold body finish  ·  %d XP" % Progress.PAINT_XP, 22, Color("#bac9ca"))
+	if _save.tier("coast") > 0:
+		_option(_list, "Coastal Works finish", coastal, func(value: bool) -> void:
+			preferences.coastal = value
+			_draw_tab.call_deferred(3))
+	else:
+		_label(_list, "Coastal Works finish unlocks in the Store.", 24, Color("#97a8b5"))
+
+
+func _garage_upgrades() -> void:
+	if _save.tier("winch") + _save.tier("lift") + _save.tier("return") > 0:
+		_option(_list, "Use purchased handling upgrades", preferences.tuned,
+			func(value: bool) -> void: preferences.tuned = value)
+	else:
+		_label(_list, "Handling upgrades are available in the Store.", 24, Color("#97a8b5"))
+	if _save.tier("overtime") > 0:
+		_option(_list, "Extra shift   ·   +5s on timed jobs", preferences.overtime,
+			func(value: bool) -> void: preferences.overtime = value)
+	else:
+		_label(_list, "Extra shift is available in the Store.", 24, Color("#97a8b5"))
+	_button(_list, "Store   ·   Upgrade equipment", _draw_tab.bind(5), true)
 
 
 func _choice(title: String, items: Array[String], selected: int, change: Callable) -> void:
