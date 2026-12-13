@@ -151,6 +151,16 @@ func _ready() -> void:
 	_objectives = PanelContainer.new()
 	_objectives.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.add_child(_objectives)
+	var hud_style := StyleBoxFlat.new()
+	hud_style.bg_color = Color("#17232ce0")
+	hud_style.border_color = Color("#40566b")
+	hud_style.set_border_width_all(1)
+	hud_style.set_corner_radius_all(12)
+	hud_style.content_margin_left = 14
+	hud_style.content_margin_right = 14
+	hud_style.content_margin_top = 10
+	hud_style.content_margin_bottom = 10
+	_objectives.add_theme_stylebox_override("panel", hud_style)
 	_objectives.minimum_size_changed.connect(_fit_objectives, CONNECT_DEFERRED)
 	_header = VBoxContainer.new()
 	_header.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -180,11 +190,12 @@ func _ready() -> void:
 	_pause_notice.hide()
 	_pause = Button.new()
 	_pause.text = "Pause"
+	_pause.theme_type_variation = &"GameButtonSecondary"
 	_pause.add_theme_font_size_override("font_size", 29)
 	overlay.add_child(_pause)
 	_pause.pressed.connect(func() -> void: _set_paused(not get_tree().paused))
 	_limits = _label(overlay, "", 31)
-	_limits.theme_type_variation = &"Display"
+	_limits.theme_type_variation = &"Stats"
 	_limits.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_limits.add_theme_color_override("font_color", Color("#f2efe6"))
 	_limits.add_theme_color_override("font_outline_color", Color("#182129"))
@@ -210,7 +221,18 @@ func _ready() -> void:
 	_pause_actions.add_theme_constant_override("separation", 10)
 	_pause_sheet.add_child(_pause_actions)
 	var pause_title := _label(_pause_actions, "Contract paused", 37)
-	pause_title.add_theme_color_override("font_color", Color("#eab83f"))
+	pause_title.theme_type_variation = &"Display"
+	pause_title.add_theme_color_override("font_color", Color("#ffd43b"))
+	if site >= 0 and site < Catalog.SPECS.size():
+		var site_line := _label(_pause_actions, Catalog.SPECS[site].title, 23)
+		site_line.add_theme_color_override("font_color", Color("#c0cbd1"))
+	var resume := Button.new()
+	resume.text = "Resume"
+	resume.theme_type_variation = &"PrimaryButton"
+	resume.add_theme_font_size_override("font_size", 29)
+	resume.custom_minimum_size.y = 96
+	_pause_actions.add_child(resume)
+	resume.pressed.connect(func() -> void: _set_paused(false))
 	_reset = Button.new()
 	_reset.text = "Retry"
 	_reset.add_theme_font_size_override("font_size", 29)
@@ -234,6 +256,7 @@ func _ready() -> void:
 	_end.pressed.connect(_end_attempt)
 	_career_button = Button.new()
 	_career_button.text = "Career"
+	_career_button.theme_type_variation = &"GameButtonSecondary"
 	_career_button.add_theme_font_size_override("font_size", 29)
 	overlay.add_child(_career_button)
 	_career_button.pressed.connect(_open_board)
@@ -1080,6 +1103,18 @@ func _update_readout(_detached: int) -> void:
 	if spec.time_limit > 0.0:
 		counters.append(("%ds left  ·  +5s" if _attempt.extra_seconds else "%ds left") % ceili(maxf(0.0, spec.time_limit + _attempt.extra_seconds - _attempt.elapsed)))
 	counters.append("%s %d   /   Par %d" % ["Passes" if wall.collecting else "Swings", _attempt.swings, spec.par])
+	# Protection status on one compact line: the HUD limits block has a
+	# fixed footprint, so extra facts share a row instead of stacking.
+	var safety := PackedStringArray()
+	if not spec.protected_objects.is_empty():
+		safety.append("◆%d %s" % [spec.protected_objects.size(),
+			"BROKEN" if wall.protected_damage else "safe"])
+	if not spec.salvage_piece.is_empty():
+		safety.append("Crate %s" % ("recovered" if wall.recovered else ("DAMAGED" if wall.salvage_damaged else "waiting")))
+	if spec.clearance_zone.has_area():
+		safety.append("Approach %s" % ("clear" if wall.clearance_ready else "blocked"))
+	if not safety.is_empty():
+		counters.append("   ·   ".join(safety))
 	if spec.mastery == Spec.Mastery.CHAIN:
 		counters.append("Best chain %d / %d" % [wall.peak_cascade, spec.chain_goal])
 	elif spec.mastery == Spec.Mastery.TIME:

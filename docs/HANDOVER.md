@@ -13,6 +13,8 @@ Phase 5 hub pages (same 0.23.0 build): Garage is now a showroom with Machinery/S
 
 
 
+Phase 6–7 HUD, Pause and General (same 0.23.0 build): the in-game objective panel gets a compact charcoal plate style; the limits block uses the Rajdhani `Stats` variation and adds one shared status line with real facts only (◆N safe/BROKEN protected, crate waiting/recovered/DAMAGED, approach clear/blocked) alongside swings, time, chain and mastery. The pause sheet keeps its sandbox labels (`Retry`→`Reset site`, `End attempt`→`Exit free play`) and gains the contract title, a primary Resume action and the brief-gold heading; the HUD Pause/Career buttons use `GameButtonSecondary`. Store gained Workshop/Equipment section rules and the brief gold. Settings gained a General section with the studio/version line, a local-only data statement (career and settings on this device, no account or network) and a Reset settings action that restores display/audio/feedback/control preferences without touching career progress. Free Demolition's dedicated selection cards remain deferred (the sandbox already launches any site from the contracts board), and Language stays deferred until localization exists. Verified by `display_smoke` (16), `menu_flow_smoke` (54) and the full standard suite.
+
 ## 2026-12-13 · 0.23.0 excavator fleet and impact feel
 
 Desktop source is 0.23.0 (33). The S22 remains on 0.21.0 (31) and device testing stays paused by the owner; this build is desktop-verified only. Do not uninstall or downgrade the phone career when it returns.

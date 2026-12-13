@@ -14,11 +14,11 @@ must never be hardcoded.
 | Garage | Showroom preview, Machinery/Skins/Upgrades sub-tabs, machine cards with real site counts and lock states, all real equipment toggles | Showroom platform, Machinery/Skins/Upgrades tabs, honest derived stats, machine cards with real lock states (§10) | 5 |
 | Trophy Room | Featured trophy plate with progress, tier filters, 2-column medal cards with progress, per-medal detail view | Featured trophy, completion %, tier filters, 2-col medal cards with progress + detail view; rarity from tier (§11) | 5 |
 | Career | Rank header card, stat tiles, district roads, Today's Job panel, milestone panel | Rank header card, stat tiles, illustrated district progression, Today's Job + milestones panels (§12) | 5 |
-| Store | Earned-coins workshop list, badges, review + receipt screens | Keep transaction model; cosmetic categories only when skins exist; no billing UI until platform-approved (§13) | 7 |
-| Free Demolition | Contracts board with direct-play rows, sandbox flag | Dedicated selection cards (site/machine/finish previews) once skins exist (§14) | 7 |
-| Settings | Sectioned page: Display, Audio (real Music/SFX bus volumes + test sound), Feedback, Controls (sensitivity, left hand, orientation) | Sectioned cards: Audio volumes + test sounds, Controls, Graphics segments, General incl. Language (after M7 Phase 1), Privacy/About/Reset (§15) | 4 (core), 7 (language/privacy) |
-| HUD | Objective panel, progress bar, limits, coach, touch zones with labels | Same identity as menus; compact objective + % + limits + protection status; no career chrome (§16) | 6 |
-| Pause | Sheet: Retry/Next/End + sensitivity + shake/reduced toggles | Same sheet restyled; sandbox labels retained (§16) | 6 |
+| Store | Earned-coins workshop list with section rules, preview, badges, review + receipt screens | Keep transaction model; cosmetic categories only when skins exist; no billing UI until platform-approved (§13) | 7 |
+| Free Demolition | Contracts board with direct-play rows, sandbox flag | Dedicated selection cards (site/machine/finish previews) once skins exist (§14) | 7 (deferred) |
+| Settings | Sectioned Display/Audio/Feedback/Controls plus General (version, local-data note, Reset settings) | Sectioned cards: Audio volumes + test sounds, Controls, Graphics segments, General incl. Language (after M7 Phase 1), Privacy/About/Reset (§15) | 4 core + 7 done; language deferred |
+| HUD | Objective plate, progress bar, limits with protection/crate/approach status, coach, labelled touch zones | Same identity as menus; compact objective + % + limits + protection status; no career chrome (§16) | 6 |
+| Pause | Sheet with Resume, sandbox-aware Retry/Next/End, sensitivity, shake/reduced toggles | Same sheet restyled; sandbox labels retained (§16) | 6 |
 | Results | Showcase camera, stars/co count-up, 3–4 evaluation rows, medals queue | Full celebration sequence per brief §17 (exists in spine; restyle + third-star emphasis) | 6 |
 | Banners | Priority banner + punch + stings | Medal entrance + rank-up sequence per §18 (queue exists via priorities) | 6 |
 

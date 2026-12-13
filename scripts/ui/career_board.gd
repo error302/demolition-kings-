@@ -740,6 +740,7 @@ func _stat_tile(parent: Control, title: String, value: int) -> void:
 
 
 func _store(profile: Dictionary, message := "") -> void:
+	_section("Workshop")
 	var status := _label(_list, message if message else "Spend earned coins  ·  Keep every upgrade", 31, Color("#71ffc2"))
 	if not message.is_empty() and not preferences.reduced:
 		status.modulate.a = 0.35
@@ -749,6 +750,7 @@ func _store(profile: Dictionary, message := "") -> void:
 	_store_preview.present_machine(false)
 	_store_preview.set_finish(false, true)
 	_fit_store_preview()
+	_section("Equipment")
 	for id: String in Shop.ITEMS:
 		var item: Dictionary = Shop.ITEMS[id]
 		var tier := _save.tier(id)
@@ -756,7 +758,7 @@ func _store(profile: Dictionary, message := "") -> void:
 		var row := _row()
 		row.add_child(preload("res://scripts/ui/workshop_badge.gd").new(id))
 		var copy := _copy(row)
-		_label(copy, item.title, 36, Color("#ffda65")).theme_type_variation = &"Display"
+		_label(copy, item.title, 36, Color("#ffd43b")).theme_type_variation = &"Display"
 		var effect := "%s   ·   Tier %d   ·   %s +%d%%" % [item.machine, tier, item.stat, tier * int(item.step)]
 		if tier == 0:
 			effect = "%s   ·   %s" % [item.machine, item.stat]
@@ -1012,7 +1014,31 @@ func _settings() -> void:
 		picker.get_popup().add_theme_font_size_override("font_size", 25)
 		picker.select(preferences.orientation)
 		picker.item_selected.connect(preferences.set_orientation)
-	_label(_list, "Demolition King   ·   %s   ·   Error302 Studios" % ProjectSettings.get_setting("application/config/version"), 23, Color("#7f8f9b"))
+	_section("General")
+	var about := _copy(_row())
+	_label(about, "Demolition King", 30, Color("#ffd43b")).theme_type_variation = &"Display"
+	_label(about, "Error302 Studios   ·   %s" % ProjectSettings.get_setting("application/config/version"), 22, Color("#c0cbd1"))
+	_label(about, "Your career and settings stay on this device. No account, no personal data, no network required.", 21, Color("#a9b8c3"))
+	_button(_list, "Reset settings", _reset_settings)
+	_label(_list, "Restores display, audio, feedback and control settings. Career progress is untouched.", 21, Color("#8a97a1"))
+
+
+func _reset_settings() -> void:
+	preferences.quality = Preferences.Quality.AUTO
+	preferences.frame_limit = 0
+	preferences.large_hud = false
+	preferences.reduced = false
+	preferences.set_vibration_level(0)
+	preferences.audio = true
+	preferences.music = true
+	preferences.sound_effects = true
+	preferences.music_volume = 1.0
+	preferences.sfx_volume = 1.0
+	preferences.camera_shake = true
+	preferences.left_handed = false
+	preferences.save_settings()
+	settings_changed.emit()
+	_draw_tab(4)
 
 
 ## Gold section rule shared by the hub pages.

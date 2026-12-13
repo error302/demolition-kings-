@@ -1,8 +1,8 @@
 # Testing
 
-## 0.23.0 UI Phases 4–5 · 2026-12-14
+## 0.23.0 UI Phases 4–7 · 2026-12-14
 
-Contracts and Settings redesign verified by `menu_flow_smoke` (54 checks) and `display_smoke` (16 checks). Briefing polish verified by `framing_capture --all-sites` (66 checks, 30/30 sites, all layout tiers) and `menu_flow_smoke` (54). Garage showroom, Trophy Room and Career pages verified by `menu_flow_smoke` (54; every hub builds and closes). Full runner after the Phase 5 pages: **STANDARD TESTS PASS** — 24 fixtures (`run_standard_tests.ps1`, Jobs 3) plus `check_loop_seams`. Slowest: campaign 300.62s, excavator 167.52s, final contracts 82.42s. No device run for this slice; the new layouts were not re-captured on hardware.
+Contracts and Settings redesign verified by `menu_flow_smoke` (54 checks) and `display_smoke` (16 checks). Briefing polish verified by `framing_capture --all-sites` (66 checks, 30/30 sites, all layout tiers) and `menu_flow_smoke` (54). Garage showroom, Trophy Room and Career pages verified by `menu_flow_smoke` (54; every hub builds and closes). HUD/pause changes re-verified by `display_smoke` (16, including the real Stack Yard swing and settlement) and `menu_flow_smoke` (54); Store and Settings General changes by `menu_flow_smoke` and `economy_smoke`. Final full runner on the finished code: **STANDARD TESTS PASS** — 24 fixtures (`run_standard_tests.ps1`, Jobs 3) plus `check_loop_seams`. Slowest: campaign 291.74s, excavator 164.13s, final contracts 77.89s. No device run for this slice; the new layouts were not re-captured on hardware.
 
 ## 0.23.0 excavator fleet and juice tiers · 2026-12-13
 
