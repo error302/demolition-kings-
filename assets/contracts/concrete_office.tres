@@ -10,6 +10,7 @@ id = "concrete_office"
 district = "Commercial"
 scene_path = "res://scenes/contracts/concrete_office.tscn"
 title = "Concrete Office"
+allows_excavator = true
 category = 0
 primary = "Take down the concrete office and its suspended mezzanine."
 efficiency = "Finish in three swings or fewer."

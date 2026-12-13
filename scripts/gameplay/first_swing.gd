@@ -65,6 +65,9 @@ var _board_was_paused := false
 var _chain_tier := 0
 var _combo := 0
 var _latest_hit := 0
+var _perfect_swing := -1
+var _massive_at := 0
+var _brace_shown: Dictionary = {}
 var _unannounced: Dictionary = {}
 var _diagnostics: Label
 var _wallet: Label
@@ -641,18 +644,26 @@ func _score_feedback(id: StringName, direct: bool) -> void:
 		var now := Time.get_ticks_msec()
 		_combo = _combo + 1 if now - _latest_hit <= 2200 else 1
 		_latest_hit = now
-		if _combo >= 3:
-			_banner.announce("Combo ×%d" % _combo, "Consecutive direct strikes", 2)
-		elif ContractRules.precise(site, wall.direct_hits) or (site == 1 and id in [&"LeftSupport", &"RightSupport"]):
-			_banner.announce("Perfect hit", "Critical support struck", 1)
+		if _combo in [3, 5, 8, 12, 17, 25]:
+			_banner.announce("COMBO ×%d" % _combo, "Consecutive direct strikes", 3)
+		elif _attempt.swings != _perfect_swing and (ContractRules.precise(site, wall.direct_hits) \
+				or (site == 1 and id in [&"LeftSupport", &"RightSupport"])):
+			_perfect_swing = _attempt.swings
+			_banner.announce("PERFECT HIT!", "Critical support struck", 1)
+		if wall.last_intensity / 12.0 >= 0.85 and wall.peak_cascade < 4 and now - _massive_at >= 3000:
+			_massive_at = now
+			_banner.announce("MASSIVE IMPACT!", "Full-force strike", 2)
 	if wall.peak_cascade >= 4 and _chain_tier < 1:
 		_chain_tier = 1
-		_banner.announce("Chain reaction", "Connected sections giving way", 3)
+		_banner.announce("CHAIN REACTION!", "Connected sections giving way", 4)
 	if wall.peak_cascade >= 10 and _chain_tier < 2:
 		_chain_tier = 2
 		var released := wall.get_node(NodePath(id)) as Node3D
-		_effects.major_collapse(released.global_position)
-		_banner.announce("Major collapse", "Ten connected sections released", 4)
+		var surface := &"stone"
+		if released and released.get("surface") != null:
+			surface = StringName(released.get("surface"))
+		_effects.major_collapse(released.global_position, surface)
+		_banner.announce("MAJOR COLLAPSE!", "Ten connected sections released", 5)
 
 
 func _input(event: InputEvent) -> void:
@@ -842,7 +853,9 @@ func _show_result() -> void:
 
 	var previous_rank := CareerProgress.rank(int(_career.career().xp))
 	var payment := _career.settle(_attempt.id, Catalog.SPECS[site].id, _attempt.stars,
-		{"progress": _attempt.progress, "swings": _attempt.swings, "cascade": wall.peak_cascade})
+		{"progress": _attempt.progress, "swings": _attempt.swings, "cascade": wall.peak_cascade,
+		"clean": not wall.protected_damage and not _restricted_breach and not wall.salvage_damaged,
+		"precise": ContractRules.precise(site, wall.direct_hits)})
 	var status := int(payment.status)
 	if status == ContractSave.Status.STALE:
 		_result_saved = true
@@ -868,9 +881,17 @@ func _show_result() -> void:
 			details = "%s  ·  %d pieces parked  ·  %s" % [spec.title, wall.collected, _swing_count(_attempt.swings)]
 		if Catalog.next(site) == Catalog.ORDER[0]:
 			details = "Campaign complete  ·  " + details
+		elif wall.detached_weight == wall.total_weight and wall.peak_cascade >= 10:
+			details = "TOTAL COLLAPSE · " + details
+		elif _attempt.precision and not wall.protected_damage:
+			details = "CLEAN DEMOLITION · " + details
 		var objectives: Array[String] = [Shop.objective(spec.primary, spec.time_limit, _attempt.extra_seconds), spec.efficiency, spec.mastery_label]
-		_result.set_evaluation(spec.dozer_objectives() if wall.collecting else objectives,
-			[true, _attempt.efficiency_met, _attempt.precision], bool(receipt.improved), wall.collecting)
+		var rows: Array[String] = spec.dozer_objectives() if wall.collecting else objectives
+		rows.append("Full clear · clean · inside par" if spec.mark_percent >= 100
+			else "%d%% · clean · inside par" % spec.mark_percent)
+		_result.set_evaluation(rows,
+			[true, _attempt.efficiency_met, _attempt.precision, bool(receipt.get("mark", false))],
+			bool(receipt.improved), wall.collecting)
 		if status == ContractSave.Status.APPLIED:
 			_unannounced = receipt.duplicate()
 			var new_rank := CareerProgress.rank(int(_career.career().xp))
@@ -952,8 +973,11 @@ func _result_secondary() -> void:
 		_next_site()
 
 
-func _on_brace_blocked(_id: StringName) -> void:
-	_banner.announce("Support braced", "Release its pin before this section can fall", 2)
+func _on_brace_blocked(id: StringName) -> void:
+	if _brace_shown.has(id):
+		return
+	_brace_shown[id] = true
+	_banner.announce("SUPPORT BRACED", "Release its pin before this section can fall", 1)
 
 
 func _update_readout(_detached: int) -> void:

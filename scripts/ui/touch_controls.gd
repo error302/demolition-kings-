@@ -37,10 +37,16 @@ var _rail := _hoist_rail()
 
 var _guiding := false
 var _phase := 0.0
+var _reduced := false
+var _after_origin := Vector2.ZERO
+var _after_tip := Vector2.ZERO
+var _after_born := -1000
+var _after_power := 0.0
 
 
 func guide(enabled: bool, reduced := false) -> void:
 	_guiding = enabled
+	_reduced = reduced
 	_phase = 0.30 if reduced else 0.0
 	set_process(enabled and not reduced)
 	queue_redraw()
@@ -48,6 +54,10 @@ func guide(enabled: bool, reduced := false) -> void:
 
 func _process(delta: float) -> void:
 	_phase = fmod(_phase + delta * 0.65, 1.0)
+	if _after_born >= 0 and Time.get_ticks_msec() - _after_born > (120 if _reduced else 180):
+		_after_born = -1000
+		if not _guiding:
+			set_process(false)
 	queue_redraw()
 
 
@@ -146,7 +156,12 @@ func touch(index: int, point: Vector2, pressed: bool, cancelled: bool, blocked: 
 			driven.emit(Vector2.ZERO)
 		Action.SWING:
 			if not cancelled and delta.length() >= SWING_DEADZONE:
-				swung.emit(_power(delta), clampf(delta.x / 420.0, -0.20, 0.20))
+				_after_origin = _origins[index]
+				_after_tip = point
+				_after_born = now
+				_after_power = _power(delta)
+				set_process(true)
+				swung.emit(_after_power, clampf(delta.x / 420.0, -0.20, 0.20))
 		Action.CAMERA:
 			_cameras.erase(index)
 			if _cameras.is_empty():
@@ -205,6 +220,7 @@ func clear_touches() -> void:
 	_cameras.clear()
 	_camera_moved = false
 	_last_tap_time = -1000
+	_after_born = -1000
 	queue_redraw()
 
 
@@ -240,6 +256,13 @@ func _draw() -> void:
 		var tick := Vector2.RIGHT.rotated(PI * 0.5 * step)
 		draw_line(stick_origin + tick * 61.0, stick_origin + tick * 72.0, GOLD, 2.0, true)
 	draw_circle(stick_tip, 38.0 if strong else 29.0, GOLD, true, -1.0, true)
+	var font := get_theme_default_font()
+	var label_color := Color("#f2efe6", 0.6)
+	draw_string(font, stick_origin + Vector2(-34, RADIUS + 30), "DRIVE",
+		HORIZONTAL_ALIGNMENT_CENTER, 68.0, 21, label_color)
+	if not bulldozer:
+		draw_string(font, swing_area.position + Vector2(14, 34), "SWING",
+			HORIZONTAL_ALIGNMENT_LEFT, -1.0, 21, Color("#f2efe6", 0.45))
 	for index in _owners:
 		if _owners[index] == Action.SWING:
 			var origin := _origins[index]
@@ -252,10 +275,24 @@ func _draw() -> void:
 			if not direction.is_zero_approx():
 				draw_polyline(PackedVector2Array([tip - direction.rotated(0.55) * 22.0, tip,
 					tip - direction.rotated(-0.55) * 22.0]), GOLD, 4.0, true)
+	if _after_born >= 0:
+		var age := Time.get_ticks_msec() - _after_born
+		var life := 120 if _reduced else 180
+		var fade := 0.45 if _reduced else clampf(1.0 - float(age) / float(life), 0.0, 1.0)
+		var after_color := GOLD.lerp(Color("#e97625"), _after_power)
+		after_color.a = fade
+		var after_direction := (_after_tip - _after_origin).normalized()
+		draw_line(_after_origin, _after_tip, after_color, 5.0, true)
+		draw_arc(_after_origin, 25.0, -PI * 0.5, -PI * 0.5 + TAU * _after_power, 32, after_color, 4.0, true)
+		if not after_direction.is_zero_approx():
+			draw_polyline(PackedVector2Array([_after_tip - after_direction.rotated(0.55) * 22.0, _after_tip,
+				_after_tip - after_direction.rotated(-0.55) * 22.0]), after_color, 4.0, true)
 	var lift_center := hoist_area.get_center() - Vector2(0, 12)
 	draw_style_box(_rail, Rect2(lift_center - Vector2(24, 75), Vector2(48, 150)))
 	draw_line(lift_center - Vector2(0, 53), lift_center + Vector2(0, 53), GOLD.darkened(0.45), 3.0, true)
 	draw_circle(lift_center + Vector2(0, lerpf(53.0, -53.0, _height)), 21.0 if strong else 15.0, GOLD, true, -1.0, true)
+	draw_string(font, lift_center + Vector2(-40, 128), "HEIGHT",
+		HORIZONTAL_ALIGNMENT_CENTER, 80.0, 21, label_color)
 	var hook := lift_center + Vector2(0, 96)
 	if bulldozer:
 		draw_polyline(PackedVector2Array([hook + Vector2(-16, -10), hook + Vector2(-12, 0), hook + Vector2(12, 0), hook + Vector2(16, -10)]), GOLD, 4.0, true)

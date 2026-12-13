@@ -24,6 +24,7 @@ const CATEGORIES := ["Standard demolition", "Precision", "Limited swings", "Time
 @export var tutorial := ""
 @export var hud_hint := ""
 @export var target_percent := 100
+@export_range(1, 100) var mark_percent := 100
 @export var par := 2
 @export var mastery_par := 1
 @export var swing_limit := 0

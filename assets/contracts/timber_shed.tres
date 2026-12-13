@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "timber_shed"
 title = "Timber Shed"
+allows_excavator = true
 district = "Residential"
 category = 2
 scene_path = "res://scenes/contracts/timber_shed.tscn"

@@ -76,7 +76,9 @@ $tests = @(
     'menu_flow_smoke',
     'bonus_smoke',
     'final_contracts_smoke',
-    'portrait_contract_controls_smoke'
+    'portrait_contract_controls_smoke',
+    'juice_tiers_smoke',
+    'mark_smoke'
 )
 
 # Exact check count each test must print in its TEST PASS line.
@@ -85,13 +87,13 @@ $expectedChecks = @{
     'framing_capture' = 66
     'contract_campaign_smoke' = 30
     'first_swing_smoke' = 13
-    'excavator_smoke' = 10
+    'excavator_smoke' = 69
     'bulldozer_smoke' = 22
     'economy_smoke' = 140
     'display_smoke' = 16
     'm2_sites_smoke' = 85
     'structure_graph_smoke' = 4
-    'm3_contract_smoke' = 43
+    'm3_contract_smoke' = 45
     'landscape_gesture_smoke' = 16
     'pendulum_comparison' = 10
     'pendulum_ccd_smoke' = 120
@@ -100,6 +102,8 @@ $expectedChecks = @{
     'bonus_smoke' = 24
     'final_contracts_smoke' = 34
     'portrait_contract_controls_smoke' = 6
+    'juice_tiers_smoke' = 15
+    'mark_smoke' = 30
 }
 
 # Extra command line args per test.

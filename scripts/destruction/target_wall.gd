@@ -59,10 +59,9 @@ var _pending: Array[StringName] = []
 var _structure_dirty := false
 var _cascade_delay := 0.0
 var _landing_cooldown := 0.0
-var _landing_strength := 0.0
-var _landing_point := Vector3.ZERO
-var _landing_surface := &"stone"
+var _landings: Dictionary[StringName, Dictionary] = {}
 var _fallen_meshes: Dictionary[Vector3, ArrayMesh] = {}
+var _scar_cache: Dictionary[String, ArrayMesh] = {}
 var _damage: Dictionary[StringName, float] = {}
 var _braces: Dictionary[StringName, Node3D] = {}
 
@@ -224,10 +223,19 @@ func _physics_process(delta: float) -> void:
 		clearance_ready = true
 		progress_changed.emit(detached_count)
 	_landing_cooldown = maxf(0.0, _landing_cooldown - delta)
-	if _landing_cooldown <= 0.0 and _landing_strength > 0.0:
-		material_impact.emit(_landing_point, _landing_strength * 1.8, false, _landing_surface, Vector3.UP)
+	if _landing_cooldown <= 0.0 and not _landings.is_empty():
+		# Emit the strongest pending landing; the rest keep their material
+		# voice for later windows instead of being overwritten.
+		var best_surface: StringName = _landings.keys()[0]
+		var best_strength := -1.0
+		for surface in _landings:
+			if float(_landings[surface].strength) > best_strength:
+				best_strength = float(_landings[surface].strength)
+				best_surface = surface
+		var entry: Dictionary = _landings[best_surface]
+		_landings.erase(best_surface)
+		material_impact.emit(entry.point, best_strength * 1.8, false, best_surface, Vector3.UP)
 		_landing_cooldown = 0.085
-		_landing_strength = 0.0
 	_cascade_delay = maxf(0.0, _cascade_delay - delta)
 	var released := 0
 	for id in _strikes.keys():
@@ -275,10 +283,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _queue_landing(point: Vector3, strength: float, surface: StringName) -> void:
-	if strength > _landing_strength:
-		_landing_point = point
-		_landing_strength = strength
-		_landing_surface = surface
+	var current: Dictionary = _landings.get(surface, {})
+	if strength > float(current.get("strength", 0.0)):
+		_landings[surface] = {"point": point, "strength": strength}
 
 
 func push_barrier(target: Object, forward: Vector3, point: Vector3) -> void:
@@ -408,7 +415,17 @@ func _scar(block: DebrisPiece, point: Vector3, direction: Vector3, amount: float
 	var trim := block.get_node_or_null(^"FacadeSkin") as Node3D
 	if trim and local_normal.z > 0.0 and local_normal.abs().max_axis_index() == Vector3.AXIS_Z:
 		trim.hide()
-	visual.mesh = Fracture.new().build(size, block.to_local(point), local_normal, block.surface, amount)
+	var local_point := block.to_local(point)
+	var axis := local_normal.abs().max_axis_index()
+	var dominant: float = [local_normal.x, local_normal.y, local_normal.z][axis]
+	var key := "%s|%s|%.2f,%.2f,%.2f|%d|%d|%.2f" % [size, block.surface,
+		snappedf(local_point.x, 0.25), snappedf(local_point.y, 0.25), snappedf(local_point.z, 0.25),
+		axis, signi(roundi(dominant)), snappedf(amount, 0.25)]
+	if not _scar_cache.has(key):
+		if _scar_cache.size() >= 256:
+			_scar_cache.clear()
+		_scar_cache[key] = Fracture.new().build(size, local_point, local_normal, block.surface, amount)
+	visual.mesh = _scar_cache[key]
 
 
 func _detach(block: RigidBody3D, impulse: Vector3, offset: Vector3, direct_hit: bool) -> void:

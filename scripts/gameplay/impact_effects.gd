@@ -31,6 +31,7 @@ var _fragment_cursor := 0
 var _shake_left := 0.0
 var _shake_scale := 0.0
 var _next_pulse := 0
+var _last_shake_ms := -1000
 
 
 func _ready() -> void:
@@ -63,10 +64,27 @@ func configure(low: bool) -> void:
 	_collapse.amount = 8 if low else 16
 
 
+## Pure tier computation for one qualified impact. Kept static and free of
+## scene state so headless fixtures can assert the feel boundaries.
+static func tier_for(intensity: float, direct: bool) -> Dictionary:
+	var strength := clampf(intensity / 12.0, 0.0, 1.0)
+	var haptic_ms := 0
+	if direct and strength >= 0.25:
+		haptic_ms = roundi(lerpf(12.0, 31.0, strength))
+	return {
+		"strength": strength,
+		"fragments": direct and strength >= 0.14,
+		"haptic_ms": haptic_ms,
+		"shake": direct and strength >= 0.55,
+		"break_audio": direct and strength > 0.72,
+	}
+
+
 func play(point: Vector3, intensity: float, direct: bool, surface: StringName, direction: Vector3) -> void:
 	if not _sounds:
 		return
-	var strength := clampf(intensity / 12.0, 0.0, 1.0)
+	var tier := tier_for(intensity, direct)
+	var strength: float = tier.strength
 	var spread_direction := (direction + Vector3.UP * 0.25).normalized()
 	if _can_see(point):
 		if MATERIAL_DUST.has(surface) and (direct or not preferences.low):
@@ -75,7 +93,7 @@ func play(point: Vector3, intensity: float, direct: bool, surface: StringName, d
 			var size := lerpf(0.42, 1.28, strength) * (1.0 if direct else 0.76)
 			_burst(puff, point, spread_direction, MATERIAL_DUST[surface], size,
 				lerpf(1.05, 3.25, strength), 64.0 if direct else 77.0)
-		if direct and strength >= 0.14:
+		if tier.fragments:
 			var shard := _fragments[_fragment_cursor]
 			_fragment_cursor = (_fragment_cursor + 1) % FRAGMENT_SLOTS
 			shard.mesh = _fragment_meshes.get(surface, _fragment_meshes[&"stone"])
@@ -85,7 +103,7 @@ func play(point: Vector3, intensity: float, direct: bool, surface: StringName, d
 				lerpf(0.56, 1.15, strength), lerpf(2.1, 5.1, strength), 41.0)
 	var audio_surface := &"stone" if surface == &"brick" else surface
 	var group := "%s_hit" % audio_surface
-	if direct and strength > 0.72:
+	if tier.break_audio:
 		match audio_surface:
 			&"stone":
 				group = "concrete_break"
@@ -96,8 +114,8 @@ func play(point: Vector3, intensity: float, direct: bool, surface: StringName, d
 			&"glass":
 				group = "glass_shatter"
 	_sounds.play_at(group, point, strength if direct else strength * 0.55)
-	if direct and strength >= 0.55:
-		_emphasize(point, strength, roundi(lerpf(14.0, 31.0, strength)))
+	if tier.shake or int(tier.haptic_ms) > 0:
+		_emphasize(point, strength, int(tier.haptic_ms), bool(tier.shake), false)
 
 
 func scrape(point: Vector3) -> void:
@@ -109,14 +127,24 @@ func scrape(point: Vector3) -> void:
 		_dust_cursor = (_dust_cursor + 1) % DUST_SLOTS
 
 
-func major_collapse(point: Vector3) -> void:
+func major_collapse(point: Vector3, surface: StringName = &"stone") -> void:
 	if not _sounds:
 		return
 	if _can_see(point):
 		var outward := (camera.global_position - point).slide(Vector3.UP).normalized() if camera else Vector3.BACK
 		_burst(_collapse, point + outward * 0.72, Vector3.UP, Color("#beaa92"), 1.78, 2.65, 82.0)
 	_sounds.play_at("rubble", point, 0.96)
-	_emphasize(point, 1.0, 40)
+	var audio_surface := &"stone" if surface == &"brick" else surface
+	var break_group := "concrete_break"
+	match audio_surface:
+		&"timber":
+			break_group = "timber_break"
+		&"steel":
+			break_group = "steel_bend"
+		&"glass":
+			break_group = "glass_shatter"
+	_sounds.play_at(break_group, point, 0.9)
+	_emphasize(point, 1.0, 40, true, true)
 
 
 func clear_motion() -> void:
@@ -135,15 +163,17 @@ func _process(delta: float) -> void:
 	camera.h_offset = sin((1.0 - fraction) * TAU * 1.6) * fraction * fraction * _shake_scale
 
 
-func _emphasize(point: Vector3, strength: float, duration: int) -> void:
+func _emphasize(point: Vector3, strength: float, duration: int, want_shake: bool, force_pulse: bool) -> void:
 	if not preferences:
 		return
-	if camera and not preferences.reduced and preferences.camera_shake and _can_see(point):
+	var now := Time.get_ticks_msec()
+	if want_shake and camera and not preferences.reduced and preferences.camera_shake \
+			and _can_see(point) and now - _last_shake_ms >= 250:
 		_shake_left = SHAKE_TIME
 		_shake_scale = 0.09 * strength
+		_last_shake_ms = now
 		set_process(true)
-	var now := Time.get_ticks_msec()
-	if now >= _next_pulse:
+	if duration > 0 and (force_pulse or now >= _next_pulse):
 		preferences.pulse(duration)
 		_next_pulse = now + 125
 

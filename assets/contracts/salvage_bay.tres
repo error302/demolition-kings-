@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "salvage_bay"
 title = "Salvage Bay"
+allows_excavator = true
 district = "Commercial"
 category = 5
 scene_path = "res://scenes/contracts/salvage_bay.tscn"

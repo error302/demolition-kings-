@@ -10,6 +10,7 @@ id = "three_swings"
 district = "Commercial"
 scene_path = "res://scenes/contracts/three_swings.tscn"
 title = "Three Swings"
+allows_excavator = true
 category = 2
 primary = "Clear all three independent gate frames within three swings."
 efficiency = "Finish within the three-swing limit."

@@ -168,10 +168,13 @@ func _check_all_medals() -> void:
 		_check(reward.status == Save.Status.APPLIED, "Distinct contract pays once")
 	for index in range(10):
 		save.settle(save.begin(FIRST), FIRST, 3)
+	for spec in Catalog.SPECS:
+		save.settle(save.begin(spec.id), spec.id, 3,
+			{"progress": 100, "swings": 1, "cascade": 10, "clean": true})
 	var profile := save.career()
-	_check(profile.xp == 1000 and Progress.rank(int(profile.xp)) == "Foundry Legend"
-		and profile.perfect_sites == 3 and profile.earned.size() == 5,
-		"All five medal tiers and the top rank unlock through settled contracts")
+	_check(profile.xp >= 1000 and Progress.rank(int(profile.xp)) == "Foundry Legend"
+		and profile.perfect_sites >= 3 and profile.earned.size() == Progress.MEDALS.size(),
+		"All medal tiers and the top rank unlock through settled contracts")
 	for medal: Dictionary in Progress.MEDALS:
 		var date: String = profile.earned.get(medal.id, "")
 		_check(date.length() == 10, "%s stores its own award date" % medal.tier)

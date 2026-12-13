@@ -11,6 +11,7 @@ var _icon := TextureRect.new()
 var _voice := AudioStreamPlayer.new()
 var _until := 0
 var _priority := 0
+var _punch: Tween
 
 
 func _ready() -> void:
@@ -93,6 +94,16 @@ func announce(title: String, details: String, priority: int, emblem: Texture2D =
 	if emblem:
 		_voice.play()
 		preferences.pulse(36)
+	if preferences and not preferences.reduced:
+		_title.pivot_offset = _title.size * 0.5
+		_title.scale = Vector2(0.7, 0.7)
+		if _punch and _punch.is_valid():
+			_punch.kill()
+		_punch = create_tween()
+		_punch.tween_property(_title, "scale", Vector2.ONE, 0.28) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	else:
+		_title.scale = Vector2.ONE
 	show()
 
 

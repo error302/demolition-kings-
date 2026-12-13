@@ -1,5 +1,8 @@
 extends RefCounted
 
+const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
+const Rules := preload("res://scripts/gameplay/contract_rules.gd")
+
 const MEDALS := [
 	{"id":"first_clear", "name":"First Contract", "tier":"Bronze", "metric":"clears", "goal":1,
 		"detail":"Clear a demolition contract."},
@@ -9,6 +12,10 @@ const MEDALS := [
 		"detail":"Release ten pieces in one structural chain."},
 	{"id":"site_master", "name":"Site Master", "tier":"Platinum", "metric":"perfect_sites", "goal":3,
 		"detail":"Earn three stars on three different sites."},
+	{"id":"full_house", "name":"Full House", "tier":"Platinum", "metric":"full_clears", "goal":30,
+		"detail":"Demolish 100% of all 30 contracts."},
+	{"id":"mark_master", "name":"King's Mark", "tier":"Legendary", "metric":"marks", "goal":30,
+		"detail":"Earn the King's Mark on every contract."},
 	{"id":"foreman", "name":"Foundry Legend", "tier":"Legendary", "metric":"xp", "goal":1000,
 		"detail":"Earn 1,000 career XP."},
 ]
@@ -27,7 +34,8 @@ static func initial(best: Dictionary) -> Dictionary:
 		past_stars += int(value)
 		perfect += int(int(value) == 3)
 	return {"xp": past_stars * 40, "clears": best.size(), "mastery": perfect,
-		"chain": 0, "perfect_sites": perfect, "records": {}, "earned": {}}
+		"chain": 0, "perfect_sites": perfect, "full_clears": 0, "perfect_hits": 0,
+		"marks": 0, "records": {}, "earned": {}}
 
 
 static func rank(xp: int) -> String:
@@ -57,9 +65,24 @@ static func settle(profile: Dictionary, best: Dictionary, contract_id: String, s
 	var best_swings := int(old.get("swings", 0))
 	if swings > 0:
 		best_swings = mini(swings, best_swings) if best_swings > 0 else swings
+	var progress := clampi(int(facts.get("progress", 0)), 0, 100)
+	var spec = null
+	for candidate in Catalog.SPECS:
+		if candidate.id == contract_id:
+			spec = candidate
+	var earned_mark := spec != null and Rules.remaster_met(spec, facts)
 	profile.records[contract_id] = {
-		"score": maxi(int(old.get("score", 0)), clampi(int(facts.get("progress", 0)), 0, 100)),
-		"swings": best_swings}
+		"score": maxi(int(old.get("score", 0)), progress),
+		"swings": best_swings,
+		"mark": bool(old.get("mark", false)) or earned_mark}
+	if progress >= 100 and int(old.get("score", 0)) < 100:
+		profile.full_clears = mini(int(profile.get("full_clears", 0)) + 1, 1_000_000_000)
+	if bool(facts.get("precise", false)):
+		profile.perfect_hits = mini(int(profile.get("perfect_hits", 0)) + 1, 1_000_000_000)
+	var marks := 0
+	for record: Dictionary in profile.records.values():
+		marks += int(bool(record.get("mark", false)))
+	profile.marks = marks
 	var unlocked: Array[String] = []
 	for medal in MEDALS:
 		if not profile.earned.has(medal.id) and int(profile[medal.metric]) >= int(medal.goal):
@@ -74,4 +97,5 @@ static func settle(profile: Dictionary, best: Dictionary, contract_id: String, s
 		equipment.append("Precision Hoist")
 	if old_xp < PAINT_XP and profile.xp >= PAINT_XP:
 		equipment.append("Foundry Gold finish")
-	return {"xp": int(profile.xp) - old_xp, "medals": unlocked, "equipment": equipment}
+	return {"xp": int(profile.xp) - old_xp, "medals": unlocked, "equipment": equipment,
+		"mark": bool(old.get("mark", false)) or earned_mark}

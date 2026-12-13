@@ -103,23 +103,23 @@ func _run() -> void:
 	pref.bulldozer = true
 	pref.coastal = true
 	pref.save_settings()
-	for job in ["old_garden_wall","loading_bay","clear_the_drive"]:
+	for job in ["final_shift","loading_bay","clear_the_drive"]:
 		paused = false
 		change_scene_to_file("res://scenes/contracts/" + job + ".tscn")
 		await scene_changed
 		var crane = current_scene.crane
 		match job:
-			"old_garden_wall":
+			"final_shift":
 				check(is_equal_approx(crane.hoist_rate, 1.98), "Stacked hoist")
 				var clock: Attempt = current_scene._attempt
-				check(clock.extra_seconds == 5 and not clock.tick(25.1,0,0) and clock.tick(5,0,0), "Extended deadline")
+				check(clock.extra_seconds == 5 and not clock.tick(30.1,0,0) and clock.tick(5,0,0), "Extended deadline")
 			"loading_bay": check(is_equal_approx(crane.arm.return_rate, 1.15), "Excavator tier")
 			"clear_the_drive": check(is_equal_approx(crane.dozer.lift_rate, 1.15), "Dozer tier")
 	pref.tuned = false
 	pref.overtime = false
 	pref.save_settings()
 	paused = false
-	change_scene_to_file("res://scenes/contracts/old_garden_wall.tscn")
+	change_scene_to_file("res://scenes/contracts/final_shift.tscn")
 	await scene_changed
 	check(is_equal_approx(current_scene.crane.hoist_rate, 1.65) and current_scene._attempt.extra_seconds == 0,
 		"Turning equipment off preserves the original route")

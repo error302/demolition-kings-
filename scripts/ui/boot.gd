@@ -75,6 +75,14 @@ func _ready() -> void:
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	column.offset_left = 40
 	column.offset_right = -40
+	var safe := DisplayServer.get_display_safe_area()
+	if safe.size.x >= physical.x * 0.6 and safe.size.y >= physical.y * 0.6 and physical.x > 0.0 and physical.y > 0.0:
+		var content := Vector2(get_window().content_scale_size)
+		var unit := content / physical
+		column.offset_left = maxf(40.0, safe.position.x * unit.x)
+		column.offset_right = -maxf(40.0, (physical.x - safe.end.x) * unit.x)
+		column.offset_top = maxf(24.0, safe.position.y * unit.y)
+		column.offset_bottom = -maxf(24.0, (physical.y - safe.end.y) * unit.y)
 	var seal := PanelContainer.new()
 	seal.custom_minimum_size = Vector2(392, 392)
 	seal.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

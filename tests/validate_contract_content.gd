@@ -18,6 +18,7 @@ func _initialize() -> void:
 		_check(not spec.primary.is_empty() and not spec.efficiency.is_empty()
 			and not spec.mastery_label.is_empty() and not spec.tutorial.is_empty(), spec, "complete briefing")
 		_check(spec.target_percent in range(1, 101) and spec.mastery_par in range(1, spec.par + 1)
+			and spec.mark_percent in range(1, 101) and spec.mark_percent >= spec.target_percent
 			and (spec.swing_limit == 0 or spec.swing_limit >= spec.par), spec, "ordered, reachable limits")
 		var pieces: Dictionary = {}
 		var total := 0

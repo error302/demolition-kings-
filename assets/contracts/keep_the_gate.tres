@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "keep_the_gate"
 title = "Keep the Gate"
+allows_excavator = true
 district = "Residential"
 category = 1
 scene_path = "res://scenes/contracts/keep_the_gate.tscn"

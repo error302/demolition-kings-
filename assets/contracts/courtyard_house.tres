@@ -9,6 +9,7 @@ script = ExtResource("1")
 scenery = ExtResource("2")
 id = "courtyard_house"
 title = "Courtyard House"
+allows_excavator = true
 district = "Residential"
 category = 4
 scene_path = "res://scenes/contracts/courtyard_house.tscn"

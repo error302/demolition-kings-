@@ -25,6 +25,7 @@ var _rewards: Label
 var _evaluation: VBoxContainer
 var _evaluation_text: Array[Label] = []
 var _evaluation_badge: Array[Label] = []
+var _evaluation_rows: Array[Control] = []
 var _personal_best: Label
 var _skip: Button
 var _bounds := Rect2()
@@ -109,10 +110,11 @@ func _ready() -> void:
 	_evaluation = VBoxContainer.new()
 	_evaluation.add_theme_constant_override("separation", 6)
 	column.add_child(_evaluation)
-	for title in ["Contract", "Efficiency", "Mastery"]:
+	for title in ["Contract", "Efficiency", "Mastery", "King's Mark"]:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 16)
 		_evaluation.add_child(row)
+		_evaluation_rows.append(row)
 		var objective := Label.new()
 		objective.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -209,6 +211,13 @@ func set_evaluation(objectives: Array[String], passed: Array[bool], new_best: bo
 		_evaluation_badge[index].text = "Met" if passed[index] else "Missed"
 		_evaluation_badge[index].add_theme_color_override("font_color",
 			Color("#65c993") if passed[index] else Color("#e97625"))
+	var show_mark := objectives.size() > 3 and passed.size() > 3
+	_evaluation_rows[3].visible = show_mark
+	if show_mark:
+		_evaluation_text[3].text = "King's Mark  ·  %s" % objectives[3]
+		_evaluation_badge[3].text = "Met" if passed[3] else "Missed"
+		_evaluation_badge[3].add_theme_color_override("font_color",
+			Color("#65c993") if passed[3] else Color("#e97625"))
 	_personal_best.visible = new_best
 
 

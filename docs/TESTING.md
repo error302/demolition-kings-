@@ -1,5 +1,32 @@
 # Testing
 
+## 0.23.0 excavator fleet and juice tiers · 2026-12-13
+
+Desktop Godot 4.7.2 headless. Temporary probe fixtures (deleted after use, logs in `build/probe_excavator*.log`) tried aimed bucket strokes on 21 candidates with the arm manually equipped: default height, lowered, raised, and drive-left passes. Nine contracts cleared in one stroke at three stars, five two-root contracts completed, and the rest failed honestly (see HANDOVER). Probe round 2 exposed an aim bug in the probe itself — `swipe_swing` sideways is relative to current turret yaw — and a real geometry limit: from spawn, west-root strokes at default height do not contact, and raised hangers (y≈1.7) sit below the bucket's high-hoist tip arc, so strokes hit the dependent deck/hood instead. Round 3 with relative aim and drive-left cleared all five two-root contracts in two swings at three stars, Stack Yard in one patient swing (24-body queue drains before resolution), and Three Swings in three. Narrow Service Lane detached 4/4 but never resolved: rubble settled in the clearance lane and the bucket sweep (SITE|TARGET|PENDING) cannot move settled debris.
+
+Final routes live in `tests/excavator_smoke.gd` through the real gate. Results after the Slice-1 feel edits:
+
+| Fixture | Result |
+|---|---|
+| `juice_tiers_smoke` | PASS 15/15 (new; pure tier boundaries) |
+| `excavator_smoke` | PASS 69/69 (was 10; +17 routes) |
+| `contract_campaign_smoke` | PASS 30/30 three-star (crane routes unchanged) |
+| `pendulum_ccd_smoke` | PASS 120/120 |
+| `first_swing_smoke` | PASS 13/13 |
+| `menu_flow_smoke` | PASS 54/54 |
+| `validate_contract_content` | PASS 1,445 checks, 30 contracts |
+| `framing_capture --all-sites` | PASS 66/66, sites 30/30 (after briefing font-floor fix; narrow-portrait tiers 3–4 keep previous sizes so Final Shift fits at 360×640; Mark line hidden at tier 4) |
+| `mark_smoke` | PASS 30/30 (new; predicate truth table, settle/duplicate, v3→v4 migration) |
+| `m3_contract_smoke` | PASS 45/45 (7 medals incl. Full House and King's Mark) |
+| `economy_smoke` | PASS 140/140 (stacked-hoist check moved to Final Shift; Old Garden Wall equips the excavator) |
+| `bonus_smoke` | PASS 24/24 |
+
+King's Mark fairness: `contract_campaign_smoke` also asserts the Mark on every baseline route — 30/30 earn it, so only First Swing needed its authored `mark_percent = 25`.
+
+Full standard run after all 0.23.0 work: **STANDARD TESTS PASS** — 21 fixtures (run_standard_tests.ps1, Jobs 3) plus `check_loop_seams`. Slowest: campaign 296.56s, excavator 164.57s (19 routes), final contracts 82.4s.
+
+Commands: `& $godot --headless --path . --script res://tests/<fixture>.gd` per fixture. The standard runner (`tests/run_standard_tests.ps1`) now lists 21 fixtures; the full run below supersedes the per-fixture checks. No device run: audio mix, haptic feel and frame times on the S22 remain unverified for 0.23.0.
+
 ## 0.22.0 PC checkpoint · 2026-12-13
 
 The standard Godot 4.7.2 suite passed all 19 fixtures and the loop seam check. The campaign produced 30/30 three-star clears with baseline equipment. The new bonus smoke fixture passed 24 checks with isolated careers, including guest settings, wrong tokens and amounts, no grant on close, delayed and duplicated callbacks after reopening, both callback orders, and purchase reconciliation. The fake provider lives in tests only. The game uses the offline provider. There is no Android ad SDK or active placement.

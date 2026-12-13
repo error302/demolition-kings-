@@ -22,10 +22,13 @@ var _objective_labels: Array[Label] = []
 var _objective_stars: Array[TextureRect] = []
 var _tutorial_label: Label
 var _earned_label: Label
+var _mark_label: Label
 var _start_button: Button
 var _details_width := 610.0
 var _tier := 0
 var _fitting := false
+var _safe_rect := Rect2()
+var _portrait := true
 
 
 func present(spec: Spec, earned: String, replay: bool, excavator := false, bulldozer := false, extra := 0) -> void:
@@ -85,6 +88,8 @@ func present(spec: Spec, earned: String, replay: bool, excavator := false, bulld
 		instruction = instruction.replace("Swipe", "Drag")
 	_tutorial_label = _text(_details, instruction, 23, Color("#bdcbd3"))
 	_earned_label = _text(_details, earned, 26, GOLD)
+	var mark_goal := "full clear" if spec.mark_percent >= 100 else "%d%% demolition" % spec.mark_percent
+	_mark_label = _text(_details, "King's Mark — %s, nothing damaged, inside par" % mark_goal, 24, Color("#f5d88c"))
 	var start := Button.new()
 	_start_button = start
 	start.text = "Replay contract" if replay else "Begin contract"
@@ -97,6 +102,8 @@ func present(spec: Spec, earned: String, replay: bool, excavator := false, bulld
 
 
 func layout(safe: Rect2, portrait: bool) -> void:
+	_safe_rect = safe
+	_portrait = portrait
 	_preview.compose(portrait)
 	_header.position = safe.position
 	_header.size.x = safe.size.x
@@ -107,8 +114,9 @@ func layout(safe: Rect2, portrait: bool) -> void:
 		# which is what lets the whole briefing fit the available height.
 		# Short landscape windows: use most of the width so text wraps
 		# onto fewer lines. Taller landscape keeps the narrower panel.
-		var share := 0.88 if safe.size.y < 480.0 else 0.64
-		_details_width = minf(safe.size.x, clampf(safe.size.x * share, 480.0, 900.0)) if safe.size.x > 480.0 else safe.size.x
+		var share := 0.94 if safe.size.y <= 400.0 else (0.88 if safe.size.y < 480.0 else 0.64)
+		var cap := 1200.0 if safe.size.y <= 400.0 else 900.0
+		_details_width = minf(safe.size.x, clampf(safe.size.x * share, 480.0, cap)) if safe.size.x > 480.0 else safe.size.x
 	_details.size.x = _details_width
 	_details.position.x = safe.position.x if portrait else safe.end.x - _details_width
 	_details_bottom = safe.end.y
@@ -138,6 +146,18 @@ func _position_details() -> void:
 		_details.size.x = _details_width
 		await get_tree().process_frame
 	var needed := _details.get_combined_minimum_size().y
+	if needed > available and not _portrait and _safe_rect.size.x > _details_width + 40.0:
+		# Smallest tier still does not fit: trade scene width for fewer
+		# wrapped lines before resorting to clipped text.
+		_details_width = minf(_safe_rect.size.x - 16.0, _details_width * 1.35 + 80.0)
+		_details.size.x = _details_width
+		_details.position.x = _safe_rect.end.x - _details_width
+		_details.reset_size()
+		_details.size.x = _details_width
+		await get_tree().process_frame
+		_details.size.x = _details_width
+		await get_tree().process_frame
+		needed = _details.get_combined_minimum_size().y
 	_details.size = Vector2(_details_width, minf(needed, available))
 	_details.position.y = _details_bottom - _details.size.y
 	# Last-resort guard: never draw text outside the fitted panel.
@@ -148,18 +168,30 @@ func _position_details() -> void:
 
 
 func _apply_tier() -> void:
-	var district_size: int = [30, 21, 18, 16, 14][_tier]
+	var district_size: int = [30, 21, 18, 17, 17][_tier]
 	var title_size: int = [66, 44, 36, 30, 26][_tier]
-	var machine_size: int = [29, 20, 18, 15, 13][_tier]
-	var back_size: Vector2 = [Vector2(192, 69), Vector2(160, 58), Vector2(138, 50), Vector2(112, 42), Vector2(96, 36)][_tier]
-	var back_font: int = [32, 23, 20, 17, 15][_tier]
-	var objective_size: int = [32, 23, 20, 17, 15][_tier]
+	var machine_size: int = [29, 20, 18, 16, 16][_tier]
+	var back_size: Vector2 = [Vector2(192, 69), Vector2(160, 58), Vector2(138, 50), Vector2(112, 44), Vector2(112, 44)][_tier]
+	var back_font: int = [32, 23, 20, 18, 18][_tier]
+	var objective_size: int = [32, 23, 20, 18, 18][_tier]
 	var star_size: float = [44.0, 30.0, 26.0, 22.0, 19.0][_tier]
 	var separation: int = [13, 9, 6, 4, 3][_tier]
-	var tutorial_size: int = [29, 20, 18, 15, 13][_tier]
-	var earned_size: int = [31, 22, 20, 17, 15][_tier]
-	var start_height: float = [98.0, 68.0, 58.0, 48.0, 42.0][_tier]
-	var start_font: int = [36, 26, 23, 19, 17][_tier]
+	var tutorial_size: int = [29, 20, 18, 16, 16][_tier]
+	var earned_size: int = [31, 22, 20, 18, 18][_tier]
+	var start_height: float = [98.0, 68.0, 58.0, 52.0, 52.0][_tier]
+	var start_font: int = [36, 26, 23, 20, 20][_tier]
+	if _portrait and _safe_rect.size.x < 480.0 and _tier >= 3:
+		# Narrow portrait cannot widen to compensate; keep the previous
+		# smallest-tier sizes, which provably fit long contract text.
+		district_size = 16 if _tier == 3 else 14
+		machine_size = 15 if _tier == 3 else 13
+		back_size = Vector2(112, 42) if _tier == 3 else Vector2(96, 36)
+		back_font = 17 if _tier == 3 else 15
+		objective_size = 17 if _tier == 3 else 15
+		tutorial_size = 15 if _tier == 3 else 13
+		earned_size = 17 if _tier == 3 else 15
+		start_height = 48.0 if _tier == 3 else 42.0
+		start_font = 19 if _tier == 3 else 17
 	_district_label.add_theme_font_size_override("font_size", district_size)
 	_title_label.add_theme_font_size_override("font_size", title_size)
 	_machine_label.add_theme_font_size_override("font_size", machine_size)
@@ -172,6 +204,8 @@ func _apply_tier() -> void:
 	_details.add_theme_constant_override("separation", separation)
 	_tutorial_label.add_theme_font_size_override("font_size", tutorial_size)
 	_earned_label.add_theme_font_size_override("font_size", earned_size)
+	_mark_label.add_theme_font_size_override("font_size", earned_size)
+	_mark_label.visible = _tier < 4
 	_start_button.custom_minimum_size.y = start_height
 	_start_button.add_theme_font_size_override("font_size", start_font)
 

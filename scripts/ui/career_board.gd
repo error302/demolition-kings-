@@ -148,8 +148,10 @@ func layout_catalog(bounds: Vector2) -> void:
 func _fit_store_preview() -> void:
 	if not is_instance_valid(_store_preview):
 		return
-	_store_preview.visible = _panel_size.y > 1560
-	_store_preview.custom_minimum_size.y = clampf(_panel_size.y - 1400, 325, 640)
+	# Always show the machine preview; scale it to the panel instead of
+	# hiding it on short (landscape) panels where buying happens.
+	_store_preview.visible = true
+	_store_preview.custom_minimum_size.y = clampf(_panel_size.y * 0.34, 210.0, 640.0) if _panel_size.y > 0.0 else 325.0
 
 
 func is_briefing() -> bool:
@@ -263,8 +265,9 @@ func _contracts(profile: Dictionary) -> void:
 		if not record.is_empty():
 			var swings := int(record.swings)
 			var unit := "move" if spec.collection_bay.has_area() else "swing"
-			_label(copy, "Best  %d%% demolition  ·  %d %s" % [int(record.score), swings,
-				unit if swings == 1 else unit + "s"], 26, Color("#efc774"))
+			var mark_suffix := "  ·  ◆ King's Mark" if bool(record.get("mark", false)) else ""
+			_label(copy, "Best  %d%% demolition  ·  %d %s%s" % [int(record.score), swings,
+				unit if swings == 1 else unit + "s", mark_suffix], 26, Color("#efc774"))
 		for star in range(3):
 			row.add_child(_texture(ON if star < _save.best(spec.id) else OFF, Vector2(53, 53)))
 		var inspect := Button.new()
@@ -382,8 +385,9 @@ func _career(profile: Dictionary) -> void:
 	title.add_child(rank)
 	var stats := _copy(_row())
 	_label(stats, "Career record", 30, Color("#eab83f"))
-	_label(stats, "%d clears   ·   %d perfect contracts   ·   %d coins" % [
-		int(profile.clears), int(profile.perfect_sites), _save.coins()], 24)
+	_label(stats, "%d clears   ·   %d perfect contracts   ·   %d King's Marks   ·   %d full clears   ·   %d perfect hits   ·   %d coins" % [
+		int(profile.clears), int(profile.perfect_sites), int(profile.get("marks", 0)),
+		int(profile.get("full_clears", 0)), int(profile.get("perfect_hits", 0)), _save.coins()], 24)
 	_button(_list, "Open garage", _draw_tab.bind(3))
 
 

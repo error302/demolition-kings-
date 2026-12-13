@@ -72,6 +72,10 @@ func _run() -> void:
 		if attempt.state != Attempt.State.RESULTS or attempt.stars != 3 or not site._result_saved:
 			push_error("Three-star baseline solution failed: " + spec.title)
 			failed += 1
+		var profile: Dictionary = site._career.career()
+		if not bool(profile.records.get(spec.id, {}).get("mark", false)):
+			push_error("Baseline route misses the King's Mark: " + spec.title)
+			failed += 1
 	paused = false
 	unload_current_scene()
 	await create_timer(0.75).timeout

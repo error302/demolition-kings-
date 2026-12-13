@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "old_garden_wall"
 title = "Old Garden Wall"
+allows_excavator = true
 district = "Residential"
 category = 3
 scene_path = "res://scenes/contracts/old_garden_wall.tscn"

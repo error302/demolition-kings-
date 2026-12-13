@@ -1,6 +1,14 @@
 # Demolition King current status
 
-Updated 2026-12-13 against Godot 4.7.2. Desktop source 0.22.0 (32). The S22 remains on 0.21.0 (31).
+Updated 2026-12-13 against Godot 4.7.2. Desktop source 0.23.0 (33). The S22 remains on 0.21.0 (31).
+
+## 0.23.0 excavator fleet expansion and impact feel
+
+The excavator now has proven bucket routes on 19 of 30 contracts (was 2): Cedar House, Timber Shed, Keep the Gate, Old Garden Wall, Service Lane, Salvage Bay, Loading Dock, Factory Gatehouse, Sorting Yard, Stack Yard and Deadline Depot clear in one aimed stroke; Brick Duplex, Corner Row, Courtyard House, Warehouse Row and Concrete Office take east root, drive left, lowered west root; Three Swings takes west, center, east feet inside its limit. Each route is asserted in `tests/excavator_smoke.gd` (69 checks) through the real spec gate, preferences and XP unlock — not a manual equip. Excluded on evidence: Small Storefront, Machinery Annex, Workshop Strip, Glass Annex and Split-Level Store (bucket passes over raised hangers or stops short), Twin Towers (proven route damages the protected cabinet), and Narrow Service Lane (settled rubble fouls the lane and the bucket cannot clear it). Crane routes are unchanged.
+
+Impact feel now has a pure tier function (`ImpactEffects.tier_for`, asserted by `tests/juice_tiers_smoke.gd`): medium detachments (strength ≥0.25) pulse the haptic they previously missed, shake stays ≥0.55 with a 250 ms restart interval, and the major-collapse pulse bypasses the haptic cooldown. Callouts were re-tiered (PERFECT HIT once per swing, COMBO at 3/5/8/12/17/25 only, new MASSIVE IMPACT, brace hint once per pin at lower priority, banner title punch gated by reduced motion), TOTAL COLLAPSE and CLEAN DEMOLITION appear in the results details, the swipe gesture leaves a fading afterimage, touch controls gained persistent DRIVE/SWING/HEIGHT labels, scar meshes are cached, the sound pool steals the oldest voice for near-maximum impacts, and debris landings coalesce per material surface. Briefing font floors rose (body ≥16, controls ≥18) with a landscape widening rescue before clipping; narrow portrait keeps the previous smallest sizes. The store preview no longer hides on short panels, and the boot column respects the display safe area. No physics or scoring changes.
+
+The career gains the King's Mark: per contract, `mark_percent` demolition (100 everywhere except First Swing's authored 25), nothing protected damaged or breached, inside par — checked by the pure `ContractRules.remaster_met` predicate at settlement, stored per contract, shown on contract rows, in the briefing, and as a fourth results evaluation row. It pays no coins or XP. All 30 baseline crane routes earn it (asserted in the campaign fixture). Lifetime Record Book counters (full clears seeded from 100% records, perfect hits, marks) and two medals (Full House, King's Mark) ride on save schema v4, which migrates v3 saves in place without touching wallet, bests or inventory. The full standard suite passes (21 fixtures plus loop seams). The S22 has not run this build. See [test evidence](docs/TESTING.md).
 
 ## PC playtest checkpoint
 
@@ -19,7 +27,7 @@ The standard suite passed 19 fixtures, including all 30 free three-star routes, 
 | M3 | PASS | The offline APK passed swipe-to-result, replay, next contract, abort, cold relaunch and ten consecutive retries on the S22. One first clear earned 220 coins, a distinct replay earned 64, and duplicate taps and restarts left the saved 284-coin balance unchanged. |
 | M4 | IN PROGRESS | Direct swipes, two-finger camera ownership, animated tracks, event-driven audio, the landscape-first HUD and cinematic awards are integrated. The S22 Industrial routes passed in Portrait. The wider device matrix and hands-on audio mix review remain open. |
 | M5 | PASS | Both opt-in machines cleared two sites each on S22 in Portrait with three stars. See the fleet checkpoint below. |
-| M6 | IN PROGRESS | All 30 jobs verified with free machinery on desktop. Both finales previously cleared on S22. Offline store, upgrades, power-up, skin and district map integrated. Tier 2 retained by owner choice. Pacing and player balance checks remain open. |
+| M6 | IN PROGRESS | All 30 jobs verified with free machinery on desktop. Both finales previously cleared on S22. Offline store, upgrades, power-up, skin and district map integrated. Tier 2 retained by owner choice. Excavator routes proven on 19/30 contracts (0.23.0). Pacing and player balance checks remain open. |
 | M7 | IN PROGRESS | Graphics presets, frame limits, accessible HUD and focus-loss regression integrated. Physical collapse profiling, thermal run, device matrix and localization remain open. |
 | M8 | IN PROGRESS | Offline result bonus service and transaction tests. No active ads. Native provider and consent remain open. |
 | M9 | NOT STARTED | Release AAB, store assets and testing tracks. |

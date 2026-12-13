@@ -10,6 +10,7 @@ id = "deadline_depot"
 district = "Commercial"
 scene_path = "res://scenes/contracts/deadline_depot.tscn"
 title = "Deadline Depot"
+allows_excavator = true
 category = 3
 primary = "Bring down the freight depot before the 26-second deadline."
 efficiency = "Complete the demolition in two swings or fewer."

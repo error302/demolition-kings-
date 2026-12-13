@@ -32,6 +32,7 @@ var _ui_voice: AudioStreamPlayer
 var _music_voice: AudioStreamPlayer
 var _ambience_voice: AudioStreamPlayer3D
 var _cursor := 0
+var _started: Array[int] = []        # voice index -> last start tick (for priority steal)
 var _last_play_ms: Dictionary = {}   # group -> tick
 var _rng := RandomNumberGenerator.new()
 
@@ -45,6 +46,7 @@ func _ready() -> void:
 		voice.max_db = 0.0
 		add_child(voice)
 		_voices.append(voice)
+		_started.append(0)
 	_ui_voice = AudioStreamPlayer.new()
 	_ui_voice.bus = &"Interface"
 	add_child(_ui_voice)
@@ -104,14 +106,25 @@ func play_at(group: String, point: Vector3, strength: float = 0.7) -> bool:
 		return false
 	if not _allowed(group):
 		return false
-	# Never steal a voice that is still playing. Take the next free one.
+	# Take the next free voice. A near-maximum impact may instead steal the
+	# oldest playing voice so a major collapse is never silently dropped.
 	var voice: AudioStreamPlayer3D = null
+	var voice_index := -1
 	for step in range(_voices.size()):
 		var idx := (_cursor + step) % _voices.size()
 		if not _voices[idx].playing:
 			voice = _voices[idx]
+			voice_index = idx
 			_cursor = (idx + 1) % _voices.size()
 			break
+	if voice == null and strength >= 0.9 and not _voices.is_empty():
+		var oldest := INF
+		for idx in range(_voices.size()):
+			if _voices[idx].playing and _started[idx] < oldest:
+				oldest = _started[idx]
+				voice_index = idx
+		if voice_index >= 0:
+			voice = _voices[voice_index]
 	if voice == null:
 		return false
 	voice.bus = bus_for(group)
@@ -120,6 +133,8 @@ func play_at(group: String, point: Vector3, strength: float = 0.7) -> bool:
 	voice.pitch_scale = lerpf(1.12, 0.86, clampf(strength, 0.0, 1.0)) * _rng.randf_range(0.96, 1.05)
 	voice.volume_db = lerpf(-20.0, -3.0, clampf(strength, 0.0, 1.0))
 	voice.play()
+	if voice_index >= 0:
+		_started[voice_index] = Time.get_ticks_msec()
 	return true
 
 

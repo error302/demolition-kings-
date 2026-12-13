@@ -19,6 +19,7 @@ efficiency = "Complete in two swings or fewer."
 mastery_label = "Use one swing and strike only a base panel."
 tutorial = "Swipe up to swing. Hit a bottom panel to drop the one above it."
 target_percent = 25
+mark_percent = 25
 required_hits = Array[StringName](["Panel_0_0", "Panel_0_1", "Panel_0_2", "Panel_0_3"])
 any_required_hit = true
 pieces = Array[Dictionary]([

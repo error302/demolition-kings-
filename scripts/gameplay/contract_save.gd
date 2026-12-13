@@ -4,7 +4,7 @@ const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
 const Rules := preload("res://scripts/gameplay/contract_rules.gd")
 const Progress := preload("res://scripts/gameplay/career_progress.gd")
 const PATH := "user://career"
-const VERSION := 3
+const VERSION := 4
 const Shop := preload("res://scripts/gameplay/workshop.gd")
 const MAX_NUMBER := 2_000_000_000
 const MAX_BYTES := 16_384
@@ -52,12 +52,16 @@ func open() -> bool:
 			unreadable = true
 			continue
 		if int(item.revision) > int(_data.revision):
-			if int(item.version) == 1:
+			var old_version := int(item.version)
+			if old_version == 1:
 				item.career = Progress.initial(item.best)
-			if int(item.version) < VERSION:
+			if old_version < VERSION:
 				item.version = VERSION
-				item.inventory = {}
-				item.spent = 0
+				if old_version < 3:
+					item.inventory = {}
+					item.spent = 0
+				if old_version >= 2 and item.career.has("records"):
+					_fill_v4(item.career)
 			_data = item
 			_slot = index
 	if unreadable:
@@ -67,6 +71,25 @@ func open() -> bool:
 		notice = "Recovered the last readable career save."
 	_loaded = true
 	return true
+
+
+## v4 adds per-contract marks and lifetime counters. Existing records keep
+## their score/swings; full clears seed from 100% best scores (a real past
+## full clear), marks start unfilled rather than invented.
+func _fill_v4(career: Dictionary) -> void:
+	var full := 0
+	var marks := 0
+	for id: String in career.records:
+		var record: Dictionary = career.records[id]
+		if int(record.get("score", 0)) >= 100:
+			full += 1
+		if bool(record.get("mark", false)):
+			marks += 1
+		else:
+			record.mark = false
+	career.full_clears = clampi(int(career.get("full_clears", full)), 0, MAX_NUMBER)
+	career.perfect_hits = clampi(int(career.get("perfect_hits", 0)), 0, MAX_NUMBER)
+	career.marks = marks
 
 
 func coins() -> int:
@@ -264,13 +287,18 @@ func _valid(item: Dictionary) -> bool:
 		for id: String in stats.records:
 			var record: Variant = stats.records[id]
 			if not Catalog.has_id(id) or not record is Dictionary or not _integer(record.get("score"), 0, 100) \
-					or not _integer(record.get("swings"), 0, 10000):
+					or not _integer(record.get("swings"), 0, 10000) \
+					or (record.has("mark") and not (record.get("mark") is bool)):
 				return false
+		if int(item.version) >= 4:
+			for field: String in ["full_clears", "perfect_hits", "marks"]:
+				if not _integer(stats.get(field), 0, MAX_NUMBER):
+					return false
 		for medal: Dictionary in Progress.MEDALS:
 			if stats.earned.has(medal.id) and not stats.earned[medal.id] is String:
 				return false
 	var balance := int(item.coins)
-	if int(item.version) == VERSION:
+	if int(item.version) >= 3:
 		if not item.get("inventory") is Dictionary or not _integer(item.get("spent"), 0, MAX_NUMBER):
 			return false
 		var total := 0
