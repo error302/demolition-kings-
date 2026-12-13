@@ -14,17 +14,30 @@ const COOLDOWN_MS := 45        # same sound cannot retrigger within this time
 const GROUPS := {
 	"concrete_hit": ["lib_concrete_hit_0.wav", "lib_concrete_hit_1.wav", "lib_concrete_hit_2.wav"],
 	"stone_hit": ["lib_stone_hit_0.wav", "lib_stone_hit_1.wav", "lib_stone_hit_2.wav"],
+	"brick_hit": ["lib_brick_hit_0.wav", "lib_brick_hit_1.wav", "lib_brick_hit_2.wav"],
 	"timber_hit": ["lib_timber_hit_0.wav", "lib_timber_hit_1.wav", "lib_timber_hit_2.wav"],
 	"steel_hit": ["lib_steel_hit_0.wav", "lib_steel_hit_1.wav", "lib_steel_hit_2.wav"],
 	"glass_hit": ["lib_glass_hit_0.wav", "lib_glass_hit_1.wav", "lib_glass_hit_2.wav"],
 	"concrete_break": ["lib_concrete_break_0.wav", "lib_concrete_break_1.wav", "lib_concrete_break_2.wav"],
+	"brick_break": ["lib_brick_break_0.wav", "lib_brick_break_1.wav", "lib_brick_break_2.wav"],
 	"timber_break": ["lib_timber_break_0.wav", "lib_timber_break_1.wav", "lib_timber_break_2.wav"],
 	"steel_bend": ["lib_steel_bend_0.wav", "lib_steel_bend_1.wav", "lib_steel_bend_2.wav"],
 	"glass_shatter": ["lib_glass_shatter_0.wav", "lib_glass_shatter_1.wav", "lib_glass_shatter_2.wav"],
 	"rubble": ["lib_rubble_0.wav", "lib_rubble_1.wav", "lib_rubble_2.wav"],
+	"collapse_rumble": ["lib_collapse_rumble_0.wav", "lib_collapse_rumble_1.wav", "lib_collapse_rumble_2.wav"],
+	"glass_land": ["lib_glass_land_0.wav", "lib_glass_land_1.wav", "lib_glass_land_2.wav"],
 	"hydraulic": ["lib_hydraulic_0.wav", "lib_hydraulic_1.wav", "lib_hydraulic_2.wav"],
 	"chain_rattle": ["lib_chain_rattle_0.wav", "lib_chain_rattle_1.wav", "lib_chain_rattle_2.wav"],
+	"slew": ["lib_slew_0.wav", "lib_slew_1.wav", "lib_slew_2.wav"],
+	"blade_scrape": ["lib_blade_scrape_0.wav", "lib_blade_scrape_1.wav", "lib_blade_scrape_2.wav"],
+	"reverse_beep": ["lib_reverse_beep_0.wav", "lib_reverse_beep_1.wav", "lib_reverse_beep_2.wav"],
+	"engine_start": ["lib_engine_start.wav"],
+	"engine_shutdown": ["lib_engine_shutdown.wav"],
 	"ui_confirm": ["lib_ui_confirm.wav"],
+	"ui_back": ["lib_ui_back.wav"],
+	"achievement_perfect": ["lib_achievement_perfect.wav"],
+	"achievement_chain": ["lib_achievement_chain.wav"],
+	"achievement_major": ["lib_achievement_major.wav"],
 }
 var _streams: Dictionary = {}        # path -> AudioStreamWAV or null
 var _voices: Array[AudioStreamPlayer3D] = []
@@ -90,7 +103,9 @@ static func bus_for(group: String) -> StringName:
 	match group.substr(0, 3):
 		"ui_":
 			return &"Interface"
-		"eng", "hyd", "cha", "cab", "sle":
+		"ach":
+			return &"Achievement"
+		"eng", "hyd", "cha", "cab", "sle", "bla", "rev":
 			return &"Machinery"
 		"mus":
 			return &"Music"

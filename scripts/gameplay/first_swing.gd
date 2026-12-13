@@ -666,6 +666,9 @@ func _score_feedback(id: StringName, direct: bool) -> void:
 			_banner.announce("MASSIVE IMPACT!", "Full-force strike", 2)
 	if wall.peak_cascade >= 4 and _chain_tier < 1:
 		_chain_tier = 1
+		var chain_node := wall.get_node(NodePath(id)) as Node3D
+		if chain_node:
+			_effects.rumble(chain_node.global_position, 0.6)
 		_banner.announce("CHAIN REACTION!", "Connected sections giving way", 4)
 	if wall.peak_cascade >= 10 and _chain_tier < 2:
 		_chain_tier = 2
@@ -766,6 +769,7 @@ func _begin_attempt() -> void:
 	if not started:
 		_result.present("Career unavailable", _career.error, "Retry save")
 		return
+	_effects.engine_start(crane.global_position)
 	var xp := int(_career.career().xp)
 	var spec := Catalog.SPECS[site]
 	if spec.collection_bay.has_area() and not ContractSave.sandbox and xp >= CareerProgress.DOZER_XP and _result.preferences.bulldozer:
@@ -859,6 +863,7 @@ func _end_attempt() -> void:
 
 
 func _exit_sandbox() -> void:
+	_effects.engine_shutdown(crane.global_position)
 	ContractSave.sandbox = false
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MENU)
@@ -867,6 +872,7 @@ func _exit_sandbox() -> void:
 func _show_result() -> void:
 	if ContractSave.sandbox:
 		return
+	_effects.engine_shutdown(crane.global_position)
 	if OS.is_debug_build():
 		_metrics.finish(Catalog.SPECS[site].title.to_upper(), wall)
 	_clear_controls()

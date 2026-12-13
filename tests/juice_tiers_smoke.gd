@@ -5,6 +5,7 @@ extends SceneTree
 # silently drift physics-adjacent behaviour.
 
 const ImpactEffects := preload("res://scripts/gameplay/impact_effects.gd")
+const SoundLibrary := preload("res://scripts/gameplay/sound_library.gd")
 
 var failures := 0
 var checks := 0
@@ -50,6 +51,19 @@ func _run() -> void:
 	_check(ImpactEffects.tier_for(6.61, true).shake, "Above shake threshold (intensity 6.61)")
 	_check(not ImpactEffects.tier_for(8.63, true).break_audio, "Below break threshold (intensity 8.63)")
 	_check(ImpactEffects.tier_for(8.66, true).break_audio, "Above break threshold (intensity 8.66)")
+
+	for group: String in SoundLibrary.GROUPS:
+		var all_present := true
+		for file: String in SoundLibrary.GROUPS[group]:
+			if not ResourceLoader.exists("res://assets/audio/" + file):
+				all_present = false
+		_check(all_present, "sound group files exist: " + group)
+	_check(SoundLibrary.bus_for("blade_scrape") == &"Machinery", "blade scrape routes to Machinery")
+	_check(SoundLibrary.bus_for("slew") == &"Machinery", "slew routes to Machinery")
+	_check(SoundLibrary.bus_for("reverse_beep") == &"Machinery", "reverse beep routes to Machinery")
+	_check(SoundLibrary.bus_for("engine_start") == &"Machinery", "engine cues route to Machinery")
+	_check(SoundLibrary.bus_for("achievement_major") == &"Achievement", "achievement stings route to Achievement")
+	_check(SoundLibrary.bus_for("ui_back") == &"Interface", "ui_back routes to Interface")
 
 	print("TEST %s juice_tiers_smoke checks=%d failures=%d" % ["PASS" if not failures else "FAIL", checks, failures])
 	quit(1 if failures else 0)

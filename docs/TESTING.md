@@ -8,7 +8,7 @@ Final routes live in `tests/excavator_smoke.gd` through the real gate. Results a
 
 | Fixture | Result |
 |---|---|
-| `juice_tiers_smoke` | PASS 15/15 (new; pure tier boundaries) |
+| `juice_tiers_smoke` | PASS 47/47 (pure tier boundaries + all 26 sound groups exist and route to the right buses) |
 | `excavator_smoke` | PASS 69/69 (was 10; +17 routes) |
 | `contract_campaign_smoke` | PASS 30/30 three-star (crane routes unchanged) |
 | `pendulum_ccd_smoke` | PASS 120/120 |
@@ -27,7 +27,7 @@ Final routes live in `tests/excavator_smoke.gd` through the real gate. Results a
 
 King's Mark fairness: `contract_campaign_smoke` also asserts the Mark on every baseline route — 30/30 earn it, so only First Swing needed its authored `mark_percent = 25`.
 
-Full standard run after all 0.23.0 work: **STANDARD TESTS PASS** — 24 fixtures (run_standard_tests.ps1, Jobs 3) plus `check_loop_seams`. Slowest: campaign 292.51s, excavator 164.99s (19 routes), final contracts 78.67s.
+Full standard run after all 0.23.0 work: **STANDARD TESTS PASS** — 24 fixtures (run_standard_tests.ps1, Jobs 3) plus `check_loop_seams` (70 fingerprints, 0 changed). Slowest: campaign 292.75s, excavator 165.12s (19 routes), final contracts 78.99s.
 
 Commands: `& $godot --headless --path . --script res://tests/<fixture>.gd` per fixture. The standard runner (`tests/run_standard_tests.ps1`) now lists 24 fixtures; the full run below supersedes the per-fixture checks. No device run: audio mix, haptic feel and frame times on the S22 remain unverified for 0.23.0.
 

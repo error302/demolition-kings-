@@ -101,18 +101,21 @@ func play(point: Vector3, intensity: float, direct: bool, surface: StringName, d
 			shard.gravity = Vector3.DOWN * (7.0 if surface == &"glass" else 9.8)
 			_burst(shard, point, spread_direction, MATERIAL_FRAGMENT.get(surface, MATERIAL_FRAGMENT[&"stone"]),
 				lerpf(0.56, 1.15, strength), lerpf(2.1, 5.1, strength), 41.0)
-	var audio_surface := &"stone" if surface == &"brick" else surface
-	var group := "%s_hit" % audio_surface
+	var group := "%s_hit" % surface
 	if tier.break_audio:
-		match audio_surface:
+		match surface:
 			&"stone":
 				group = "concrete_break"
+			&"brick":
+				group = "brick_break"
 			&"timber":
 				group = "timber_break"
 			&"steel":
 				group = "steel_bend"
 			&"glass":
 				group = "glass_shatter"
+	elif not direct and surface == &"glass":
+		group = "glass_land"
 	_sounds.play_at(group, point, strength if direct else strength * 0.55)
 	if tier.shake or int(tier.haptic_ms) > 0:
 		_emphasize(point, strength, int(tier.haptic_ms), bool(tier.shake), false)
@@ -121,7 +124,7 @@ func play(point: Vector3, intensity: float, direct: bool, surface: StringName, d
 func scrape(point: Vector3) -> void:
 	if not _sounds:
 		return
-	_sounds.play_at("rubble", point, 0.28)
+	_sounds.play_at("blade_scrape", point, 0.42)
 	if _can_see(point):
 		_burst(_dust[_dust_cursor], point, Vector3.UP, Color("#cdb287"), 0.34, 0.8, 72.0)
 		_dust_cursor = (_dust_cursor + 1) % DUST_SLOTS
@@ -134,9 +137,10 @@ func major_collapse(point: Vector3, surface: StringName = &"stone") -> void:
 		var outward := (camera.global_position - point).slide(Vector3.UP).normalized() if camera else Vector3.BACK
 		_burst(_collapse, point + outward * 0.72, Vector3.UP, Color("#beaa92"), 1.78, 2.65, 82.0)
 	_sounds.play_at("rubble", point, 0.96)
-	var audio_surface := &"stone" if surface == &"brick" else surface
 	var break_group := "concrete_break"
-	match audio_surface:
+	match surface:
+		&"brick":
+			break_group = "brick_break"
 		&"timber":
 			break_group = "timber_break"
 		&"steel":
@@ -144,7 +148,24 @@ func major_collapse(point: Vector3, surface: StringName = &"stone") -> void:
 		&"glass":
 			break_group = "glass_shatter"
 	_sounds.play_at(break_group, point, 0.9)
+	_sounds.play_at("collapse_rumble", point, 1.0)
 	_emphasize(point, 1.0, 40, true, true)
+
+
+func rumble(point: Vector3, strength: float) -> void:
+	if not _sounds:
+		return
+	_sounds.play_at("collapse_rumble", point, strength)
+
+
+func engine_start(point: Vector3) -> void:
+	if _sounds:
+		_sounds.play_at("engine_start", point, 0.8)
+
+
+func engine_shutdown(point: Vector3) -> void:
+	if _sounds:
+		_sounds.play_at("engine_shutdown", point, 0.7)
 
 
 func clear_motion() -> void:

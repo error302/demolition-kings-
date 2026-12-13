@@ -1,6 +1,9 @@
 extends PanelContainer
 
 const MEDAL_CUE := preload("res://assets/audio/contract_clear.wav")
+const STING_PERFECT := preload("res://assets/audio/lib_achievement_perfect.wav")
+const STING_CHAIN := preload("res://assets/audio/lib_achievement_chain.wav")
+const STING_MAJOR := preload("res://assets/audio/lib_achievement_major.wav")
 
 var preferences: RefCounted
 var _player := AnimationPlayer.new()
@@ -9,6 +12,7 @@ var _title := Label.new()
 var _copy := Label.new()
 var _icon := TextureRect.new()
 var _voice := AudioStreamPlayer.new()
+var _sting := AudioStreamPlayer.new()
 var _until := 0
 var _priority := 0
 var _punch: Tween
@@ -75,6 +79,8 @@ func _ready() -> void:
 	_voice.stream = MEDAL_CUE
 	_voice.bus = &"Achievement"
 	add_child(_voice)
+	_sting.bus = &"Achievement"
+	add_child(_sting)
 	hide()
 
 
@@ -94,6 +100,9 @@ func announce(title: String, details: String, priority: int, emblem: Texture2D =
 	if emblem:
 		_voice.play()
 		preferences.pulse(36)
+	elif priority >= 1:
+		_sting.stream = STING_MAJOR if priority >= 5 else (STING_CHAIN if priority >= 3 else STING_PERFECT)
+		_sting.play()
 	if preferences and not preferences.reduced:
 		_title.pivot_offset = _title.size * 0.5
 		_title.scale = Vector2(0.7, 0.7)

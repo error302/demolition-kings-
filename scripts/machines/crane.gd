@@ -43,6 +43,7 @@ var _cable: MeshInstance3D
 var _cable_mesh := CylinderMesh.new()
 var _length := 3.48
 var _yaw := 0.0
+var _prev_yaw := 0.0
 var _charge_armed := false
 var _holding := false
 var _travel := Vector3.ZERO
@@ -181,7 +182,9 @@ func _physics_process(delta: float) -> void:
 	_machinery.position = _travel
 	if arm and arm.busy():
 		reel_speed = 0.8
-	_machinery.motion(minf(track_speed, 1.0), minf(reel_speed, 1.0), delta)
+	var slew_speed := clampf(absf(_yaw - _prev_yaw) / maxf(delta, 0.001), 0.0, 1.5)
+	_prev_yaw = _yaw
+	_machinery.motion(minf(track_speed, 1.0), minf(reel_speed, 1.0), delta, slew_speed, drive.y > 0.3)
 	_ball.anchor = _pivot()
 	_ball.cable_length = _length
 	_turret.rotation.y = -_yaw
@@ -208,7 +211,8 @@ func _drive_dozer(delta: float) -> void:
 	_travel = dozer.position - Vector3(0, 0, BASE.z)
 	_machinery.position = _travel
 	_machinery.motion(minf(1, absf(distance) / (delta * Bulldozer.SPEED) + absf(turn) / delta),
-		absf(old_height - dozer.height) / (1.25 * dozer.lift_rate * delta), delta)
+		absf(old_height - dozer.height) / (1.25 * dozer.lift_rate * delta), delta,
+		clampf(absf(turn) / maxf(delta, 0.001), 0.0, 1.5) * 0.5, drive.y > 0.3)
 
 
 func physics_readout() -> String:

@@ -9,6 +9,7 @@ var _winch: AudioStreamPlayer3D
 var _engine: AudioStreamPlayer3D
 var _sounds: SoundLibrary
 var _slew_cooldown := 0.0
+var _beep_cooldown := 0.0
 
 
 func _ready() -> void:
@@ -21,14 +22,21 @@ func _ready() -> void:
 	add_child(_sounds)
 
 
-func motion(track: float, reel: float, delta: float) -> void:
+func motion(track: float, reel: float, delta: float, slew := 0.0, reverse := false) -> void:
 	_update_voice(_tracks, track, delta)
 	_update_voice(_winch, reel, delta)
 	# Engine idle runs all the time, quieter than tracks/winch.
 	_engine.volume_db = move_toward(_engine.volume_db, lerpf(-38.0, -30.0, track), delta * 20.0)
 	_engine.pitch_scale = lerpf(1.0, 1.12, track)
 	_slew_cooldown -= delta
-	if _slew_cooldown <= 0.0 and reel > 0.35:
+	if slew > 0.3 and _slew_cooldown <= 0.0:
+		_slew_cooldown = 0.7
+		_sounds.play_at("slew", global_position + Vector3(0, 1.3, 0), clampf(slew, 0.3, 0.85))
+	_beep_cooldown -= delta
+	if reverse and _beep_cooldown <= 0.0:
+		_beep_cooldown = 1.15
+		_sounds.play_at("reverse_beep", global_position, 0.55)
+	if reel > 0.35:
 		_slew_cooldown = 0.9
 		_sounds.play_at("hydraulic", global_position + Vector3(0, 1.2, 0), 0.4)
 		if reel > 0.65:

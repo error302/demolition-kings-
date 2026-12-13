@@ -174,6 +174,7 @@ def normalize(samples, target=0.82):
 
 # ---- Destruction impacts: 5 materials x 3 variations = 15 ----
 materials = {
+    "brick": ([(92, .42), (180, .25), (330, .14)], 12, .35, .26, 70, .38),
     "concrete": ([(58, .5), (118, .3), (240, .16)], 9, .12, .30, 55, .55),
     "stone": ([(65, .4), (138, .24), (300, .13)], 14, .30, .22, 62, .30),
     "timber": ([(116, .45), (228, .22), (340, .15)], 20, .25, .18, 120, .22),
@@ -194,6 +195,7 @@ for mat, (partials, decay, scrape, noise_amp, thump_hz, thump_amp) in materials.
 
 # ---- Breaks and collapse: 4 x 3 = 12 ----
 break_specs = {
+    "brick_break": (1.1, [(0, .9), (.04, .8), (.1, .65), (.25, .45), (.45, .3)], 20, 160),
     "concrete_break": (1.4, [(0, .9), (.05, .7), (.12, .8), (.3, .55), (.55, .4)], 16, 120),
     "timber_break": (0.9, [(0, .9), (.04, .75), (.11, .5), (.22, .35)], 24, 300),
     "steel_bend": (1.1, [(0, .5), (.15, .4), (.4, .3)], 6, 800),
@@ -234,6 +236,90 @@ for v in range(3):
         tick = max(0.0, tone(13 + v * 2, t)) ** 14
         samples.append(tick * (0.4 * tone(1500 + v * 200, t) + 0.25 * tone(2400, t)) * math.exp(-3 * t))
     save("lib_chain_rattle_%d" % v, normalize(samples, 0.65), "chain rattle variation %d" % v)
+
+# ---- Collapse rumble bed x3 ----
+for v in range(3):
+    rng = random.Random(SEED + v * 55501)
+    dur = 2.2 + v * 0.3
+    samples = rumble(rng, dur, 130 + v * 30)
+    samples = [a + 0.5 * tone(42 + v * 6, i / RATE) * math.exp(-2.2 * i / RATE) for i, a in enumerate(samples)]
+    save("lib_collapse_rumble_%d" % v, normalize(samples, 0.85), "collapse rumble variation %d" % v)
+
+# ---- Engine start / shutdown ----
+def engine_sweep(rng, dur, f0, f1, chugs):
+    n = round(RATE * dur)
+    out = []
+    for i in range(n):
+        t = i / RATE
+        f = f0 + (f1 - f0) * (t / dur)
+        env = min(1.0, t / 0.06) * min(1.0, max(0.0, (dur - t) / 0.18))
+        v = 0.5 * tone(f, t) + 0.3 * tone(f * 2, t) + 0.16 * tone(f * 3, t)
+        chug = max(0.0, tone(9, t)) ** 8 if chugs else 0.0
+        v = v * (0.55 + 0.45 * chug) + 0.12 * rng.uniform(-1, 1) * (1.0 if chugs else 0.4)
+        out.append(v * env * 0.8)
+    return out
+
+rng = random.Random(SEED + 777)
+save("lib_engine_start", normalize(engine_sweep(rng, 0.9, 38, 92, True), 0.8), "engine start")
+rng = random.Random(SEED + 778)
+save("lib_engine_shutdown", normalize(engine_sweep(rng, 0.7, 88, 34, False), 0.75), "engine shutdown")
+
+# ---- Turret slew x3 ----
+for v in range(3):
+    rng = random.Random(SEED + v * 3131)
+    dur = 0.8
+    samples = []
+    state = 0.0
+    coeff = 1.0 - math.exp(-2 * math.pi * 500 / RATE)
+    for i in range(round(RATE * dur)):
+        t = i / RATE
+        state = lp(state, rng.uniform(-1, 1), coeff)
+        env = min(1.0, t / 0.08) * min(1.0, max(0.0, (dur - t) / 0.2))
+        am = 0.75 + 0.25 * tone(2.2 + v * 0.4, t)
+        samples.append(env * state * 1.5 * am + env * 0.08 * tone(170 + v * 25, t))
+    save("lib_slew_%d" % v, normalize(samples, 0.7), "slew variation %d" % v)
+
+# ---- Blade scrape x3 ----
+for v in range(3):
+    rng = random.Random(SEED + v * 9999)
+    dur = 0.7
+    samples = []
+    prev = 0.0
+    for i in range(round(RATE * dur)):
+        t = i / RATE
+        noise = rng.uniform(-1, 1)
+        hp = noise - prev * 0.72
+        prev = noise
+        env = min(1.0, t / 0.03) * math.exp(-1.6 * t)
+        grind = 0.6 + 0.4 * tone(6 + v * 2, t)
+        samples.append(env * hp * grind * 1.1 + env * 0.15 * tone(420 + v * 90, t))
+    save("lib_blade_scrape_%d" % v, normalize(samples, 0.7), "blade scrape variation %d" % v)
+
+# ---- Reverse beep x3 ----
+for v in range(3):
+    dur = 0.95
+    samples = []
+    for i in range(round(RATE * dur)):
+        t = i / RATE
+        gate = 1.0 if (t % 0.32) < 0.16 else 0.0
+        env = min(1.0, t / 0.01) * min(1.0, max(0.0, (dur - t) / 0.05))
+        f = 840 + v * 60
+        samples.append(env * gate * (0.5 * tone(f, t) + 0.18 * tone(f * 3, t)))
+    save("lib_reverse_beep_%d" % v, normalize(samples, 0.65), "reverse beep variation %d" % v)
+
+# ---- Glass landing shards x3 ----
+for v in range(3):
+    rng = random.Random(SEED + v * 27183)
+    bursts = [(0.0, 0.55), (0.015, 0.4), (0.035, 0.25)]
+    save("lib_glass_land_%d" % v, normalize(crack(rng, 0.3, bursts, decay=42), 0.7), "glass landing variation %d" % v)
+
+# ---- Interface + achievement stings ----
+save("lib_ui_back", normalize(chime_notes([(0.0, 660, .45), (0.07, 440, .4)], dur=0.35, decay=24), 0.6), "ui_back")
+save("lib_achievement_perfect", normalize(chime_notes([(0.0, 1046, .5), (0.09, 1568, .45)], dur=0.6, decay=18), 0.7), "achievement perfect")
+save("lib_achievement_chain", normalize(chime_notes([(0.0, 880, .5), (0.08, 1174, .45), (0.16, 1568, .4)], dur=0.7, decay=16), 0.72), "achievement chain")
+samples = chime_notes([(0.0, 659, .5), (0.1, 988, .5), (0.2, 1318, .5), (0.3, 1975, .45)], dur=1.0, decay=14)
+samples = [a + 0.4 * tone(98, i / RATE) * math.exp(-6 * i / RATE) for i, a in enumerate(samples)]
+save("lib_achievement_major", normalize(samples, 0.78), "achievement major")
 
 # ---- Loops: 6 (only loops that player code plays) ----
 for kind, target in (("engine_idle", 0.75), ("tracks_loop", 0.75), ("winch_loop", 0.75),
