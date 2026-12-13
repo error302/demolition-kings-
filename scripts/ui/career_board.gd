@@ -459,13 +459,22 @@ func show_briefing(index: int) -> void:
 		award += "   ·   +5s shift"
 	var daily_text := ""
 	var profile := _save.career()
+	var record_text := ""
+	var record: Dictionary = profile.records.get(spec.id, {})
+	if not record.is_empty():
+		var swings := int(record.swings)
+		var unit := "move" if spec.collection_bay.has_area() else "swing"
+		record_text = "Best   %d / 3 stars   ·   %d%% demolition   ·   %d %s%s" % [
+			best, int(record.score), swings, unit if swings == 1 else unit + "s",
+			"   ·   ◆ Mark" if bool(record.get("mark", false)) else ""]
 	var effective := DailyJob.effective_date(profile)
 	var daily_pick := DailyJob.pick(effective, DailyJob.eligible_sites(_save.best_all()))
 	if not daily_pick.is_empty() and int(daily_pick.site) == index \
 			and str(profile.get("daily", {}).get("last", "")) != effective:
 		daily_text = "Today's Job — %s · +%d coins" % [
 			DailyJob.modifier_label(str(daily_pick.modifier)), DailyJob.BONUS]
-	_briefing_page.present(spec, award, best > 0, use_arm, use_dozer, extra, daily_text)
+	_briefing_page.present(spec, award, best > 0, use_arm, use_dozer, extra, daily_text,
+		record_text, preferences.reduced)
 	_briefing_page.back.connect(display_contracts)
 	_briefing_page.confirmed.connect(func() -> void: site_chosen.emit(index))
 	briefing_changed.emit()

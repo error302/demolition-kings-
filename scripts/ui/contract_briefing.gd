@@ -5,8 +5,9 @@ signal confirmed
 
 const SitePreview := preload("res://scripts/ui/site_preview.gd")
 const Spec := preload("res://scripts/gameplay/contract_spec.gd")
+const GameButton := preload("res://scripts/ui/components/game_button.gd")
 const STAR := preload("res://assets/awards/star-earned.png")
-const GOLD := Color("#eab83f")
+const GOLD := Color("#ffd43b")
 
 var _preview: SitePreview
 var _header := VBoxContainer.new()
@@ -21,6 +22,8 @@ var _back_button: Button
 var _objective_labels: Array[Label] = []
 var _objective_stars: Array[TextureRect] = []
 var _tutorial_label: Label
+var _record_label: Label
+var _chips: HFlowContainer
 var _earned_label: Label
 var _mark_label: Label
 var _daily_label: Label
@@ -34,7 +37,7 @@ var _safe_rect := Rect2()
 var _portrait := true
 
 
-func present(spec: Spec, earned: String, replay: bool, excavator := false, bulldozer := false, extra := 0, daily_text := "") -> void:
+func present(spec: Spec, earned: String, replay: bool, excavator := false, bulldozer := false, extra := 0, daily_text := "", record_text := "", reduced := false) -> void:
 	_preview = SitePreview.new()
 	add_child(_preview)
 	_preview.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -52,9 +55,11 @@ func present(spec: Spec, earned: String, replay: bool, excavator := false, bulld
 	_district_label = _text(copy, spec.district + "  /  " + spec.category_name(), 25, GOLD)
 	_title_label = _text(copy, spec.title, 53)
 	_title_label.theme_type_variation = &"Display"
-	var go_back := Button.new()
+	var go_back := GameButton.new()
 	_back_button = go_back
+	go_back.reduced = reduced
 	go_back.text = "Contracts"
+	go_back.theme_type_variation = &"GameButtonSecondary"
 	go_back.custom_minimum_size = Vector2(192, 69)
 	go_back.add_theme_font_size_override("font_size", 27)
 	top.add_child(go_back)
@@ -77,6 +82,7 @@ func present(spec: Spec, earned: String, replay: bool, excavator := false, bulld
 		star.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		star.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		star.custom_minimum_size = Vector2(36, 36)
+		star.modulate = [GOLD, Color("#7fb7d9"), Color("#8fd8b0")][mini(index, 2)]
 		star.mouse_filter = MOUSE_FILTER_IGNORE
 		line.add_child(star)
 		_objective_stars.append(star)
@@ -90,6 +96,9 @@ func present(spec: Spec, earned: String, replay: bool, excavator := false, bulld
 	if OS.has_feature("pc") and "--mouse-play" in OS.get_cmdline_user_args():
 		instruction = instruction.replace("Swipe", "Drag")
 	_tutorial_label = _text(_details, instruction, 23, Color("#bdcbd3"))
+	_restriction_chips(spec, extra)
+	if not record_text.is_empty():
+		_record_label = _text(_details, record_text, 22, Color("#8fd8b0"))
 	_earned_base = earned
 	_earned_label = _text(_details, earned, 26, GOLD)
 	var mark_goal := "full clear" if spec.mark_percent >= 100 else "%d%% demolition" % spec.mark_percent
@@ -97,8 +106,9 @@ func present(spec: Spec, earned: String, replay: bool, excavator := false, bulld
 	_daily_text = daily_text
 	if not daily_text.is_empty():
 		_daily_label = _text(_details, daily_text, 24, Color("#65c993"))
-	var start := Button.new()
+	var start := GameButton.new()
 	_start_button = start
+	start.reduced = reduced
 	start.text = "Replay contract" if replay else "Begin contract"
 	start.custom_minimum_size.y = 82
 	start.add_theme_font_size_override("font_size", 30)
@@ -210,6 +220,16 @@ func _apply_tier() -> void:
 		star.custom_minimum_size = Vector2(star_size, star_size)
 	_details.add_theme_constant_override("separation", separation)
 	_tutorial_label.add_theme_font_size_override("font_size", tutorial_size)
+	if _record_label:
+		_record_label.add_theme_font_size_override("font_size", clampi(earned_size - 3, 14, 24))
+		_record_label.visible = _tier < 4
+	if _chips:
+		_chips.visible = _tier < 4
+		var chip_size := clampi(objective_size - 4, 14, 21)
+		for plate in _chips.get_children():
+			for child in plate.get_children():
+				if child is Label:
+					child.add_theme_font_size_override("font_size", chip_size)
 	_earned_label.add_theme_font_size_override("font_size", earned_size)
 	_mark_label.add_theme_font_size_override("font_size", earned_size)
 	_mark_label.visible = _tier < 4
@@ -222,6 +242,56 @@ func _apply_tier() -> void:
 		else "%s · %s" % [_earned_base, _daily_text]
 	_start_button.custom_minimum_size.y = start_height
 	_start_button.add_theme_font_size_override("font_size", start_font)
+
+
+## Real restrictions only: each chip is read from the contract resource, so
+## a job never advertises a rule it does not have.
+func _restriction_chips(spec: Spec, extra: int) -> void:
+	var items: Array = []
+	if spec.time_limit > 0:
+		items.append(["%ds clock" % int(spec.time_limit + extra), Color("#ff9f6b")])
+	if spec.swing_limit > 0:
+		items.append(["%d swings" % spec.swing_limit, Color("#ff9f6b")])
+	if not spec.protected_objects.is_empty():
+		items.append(["%d protected" % spec.protected_objects.size(), Color("#86c5ff")])
+	if not spec.braced.is_empty():
+		items.append(["order lock", Color("#86c5ff")])
+	if spec.chain_goal > 0:
+		items.append(["chain x%d" % spec.chain_goal, GOLD])
+	if spec.clearance_zone.has_area():
+		items.append(["clear the lane", Color("#65c993")])
+	if spec.recovery_zone.has_area():
+		items.append(["salvage zone", Color("#65c993")])
+	if spec.restricted.has_area():
+		items.append(["restricted area", Color("#ff9f6b")])
+	if items.is_empty():
+		return
+	_chips = HFlowContainer.new()
+	_chips.add_theme_constant_override("h_separation", 8)
+	_chips.add_theme_constant_override("v_separation", 6)
+	_chips.mouse_filter = MOUSE_FILTER_IGNORE
+	_details.add_child(_chips)
+	for item: Array in items:
+		var tint: Color = item[1]
+		var plate := PanelContainer.new()
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color("#0e1a23cc")
+		style.border_color = Color(tint, 0.55)
+		style.set_border_width_all(1)
+		style.set_corner_radius_all(9)
+		style.content_margin_left = 12
+		style.content_margin_right = 12
+		style.content_margin_top = 4
+		style.content_margin_bottom = 4
+		plate.add_theme_stylebox_override("panel", style)
+		plate.mouse_filter = MOUSE_FILTER_IGNORE
+		_chips.add_child(plate)
+		var chip := Label.new()
+		chip.text = item[0]
+		chip.add_theme_font_size_override("font_size", 19)
+		chip.add_theme_color_override("font_color", tint)
+		chip.mouse_filter = MOUSE_FILTER_IGNORE
+		plate.add_child(chip)
 
 
 func _gradient(visual: TextureRect, top: Color, bottom: Color) -> void:
