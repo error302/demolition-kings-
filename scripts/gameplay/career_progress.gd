@@ -47,12 +47,18 @@ static func rank(xp: int) -> String:
 	return RANKS[selected]
 
 
+## XP for one paid clear. Shared by settlement and the contract board so
+## its reward chips always show the real numbers.
+static func xp_grant(stars: int, previous_best: int) -> int:
+	return 60 + stars * 20 + 80 if previous_best == 0 else 25 + stars * 5
+
+
 static func settle(profile: Dictionary, best: Dictionary, contract_id: String, stars: int,
 		previous_best: int, facts: Dictionary) -> Dictionary:
 	if stars == 0:
 		return {"xp": 0, "medals": []}
 	var old_xp := int(profile.xp)
-	var grant := 60 + stars * 20 + 80 if previous_best == 0 else 25 + stars * 5
+	var grant := xp_grant(stars, previous_best)
 	profile.xp = mini(1_000_000_000, old_xp + grant)
 	profile.clears = mini(int(profile.clears) + 1, 1_000_000_000)
 	profile.mastery = mini(int(profile.mastery) + int(stars == 3), 1_000_000_000)

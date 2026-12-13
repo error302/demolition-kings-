@@ -21,6 +21,7 @@ var _headline: Label
 var _missing := false
 var _offer_id := ""
 var _offer_tier := -1
+var _test_player: AudioStreamPlayer
 const ON := preload("res://assets/awards/star-earned.png")
 const OFF := preload("res://assets/awards/star-locked.png")
 const ART := {
@@ -133,7 +134,7 @@ func _layout_scroll() -> void:
 	if is_instance_valid(_home_preview):
 		_home_preview.custom_minimum_size.y = clampf(_panel_size.y * 0.56, 280.0, 1130.0)
 	elif _selected_tab == 0 and _catalog.visible and _save:
-		var available := clampi(floori((_panel_size.y - 512.0) / 158.0), 2, 11)
+		var available := clampi(floori((_panel_size.y - 620.0) / 150.0), 2, 9)
 		if available != _page_size:
 			_contract_page = floori(float(_contract_page * _page_size) / available)
 			_page_size = available
@@ -225,57 +226,65 @@ func _district_sites() -> Array:
 
 func _contracts(profile: Dictionary) -> void:
 	var sites := _district_sites()
-	var earned := 0
 	var ordered: Array[int] = []
 	for index: int in sites:
-		var stars := _save.best(Catalog.SPECS[index].id)
-		earned += stars
-		if not _missing or stars < 3:
+		if not _missing or _save.best(Catalog.SPECS[index].id) < 3:
 			ordered.append(index)
 	_contract_page = clampi(_contract_page, 0, maxi(0, ceili(float(ordered.size()) / _page_size) - 1))
 	var first := _contract_page * _page_size
 	var last := mini(first + _page_size, ordered.size())
-	var districts := HFlowContainer.new()
-	districts.add_theme_constant_override("h_separation", 10)
-	districts.add_theme_constant_override("v_separation", 10)
+	# Illustrated district selector: real contract renders, not invented art.
+	var districts := HBoxContainer.new()
+	districts.add_theme_constant_override("separation", 10)
 	_list.add_child(districts)
 	for district: String in ["", "Residential", "Commercial", "Industrial"]:
-		_button(districts, "All districts" if district.is_empty() else district,
-			_open_district.bind(district), district == _district)
-	var summary := HBoxContainer.new()
-	summary.add_theme_constant_override("separation", 12)
-	_list.add_child(summary)
-	summary.add_child(_texture(ON, Vector2(46, 46)))
-	var count := _label(summary, "%d / %d stars" % [earned, sites.size() * 3], 30, Color("#f2d08a"))
-	count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_button(summary, "Show all" if _missing else "Missing stars", func() -> void:
-		_missing = not _missing
-		_open_district(_district), _missing)
+		_district_card(districts, district, {
+			"": "stack_yard", "Residential": "first_swing",
+			"Commercial": "loading_bay", "Industrial": "kings_contract"}[district])
+	_district_summary(sites)
 	if ordered.is_empty():
 		_label(_list, "All stars earned. Choose another district or show all contracts to replay.", 31, Color("#65c993"))
 		return
 	for row_index in range(first, last):
 		var index: int = ordered[row_index]
 		var spec := Catalog.SPECS[index]
+		var best := _save.best(spec.id)
 		var row := _row()
+		var thumb := TextureRect.new()
+		thumb.texture = _thumbnail(spec.id)
+		thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		thumb.custom_minimum_size = Vector2(176, 99)
+		thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(thumb)
 		var copy := _copy(row)
-		_label(copy, "%02d    %s" % [Catalog.ORDER.find(index) + 1, spec.title], 37).theme_type_variation = &"Display"
-		_label(copy, "%s   /   %s" % [spec.district, spec.category_name()], 28, Color("#b9c6ce"))
+		_label(copy, "%02d    %s" % [Catalog.ORDER.find(index) + 1, spec.title], 33).theme_type_variation = &"Display"
+		_label(copy, "%s   /   %s" % [spec.district, spec.category_name()], 24, Color("#b9c6ce"))
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 14)
+		copy.add_child(line)
+		line.add_child(_star_row(best))
+		_label(line, "Difficulty", 20, Color("#8fa3b1")).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		line.add_child(_difficulty_bars(_difficulty(spec)))
 		var record: Dictionary = profile.records.get(spec.id, {})
 		if not record.is_empty():
 			var swings := int(record.swings)
 			var unit := "move" if spec.collection_bay.has_area() else "swing"
 			var mark_suffix := "  ·  ◆ King's Mark" if bool(record.get("mark", false)) else ""
 			_label(copy, "Best  %d%% demolition  ·  %d %s%s" % [int(record.score), swings,
-				unit if swings == 1 else unit + "s", mark_suffix], 26, Color("#efc774"))
-		for star in range(3):
-			row.add_child(_texture(ON if star < _save.best(spec.id) else OFF, Vector2(53, 53)))
+				unit if swings == 1 else unit + "s", mark_suffix], 22, Color("#efc774"))
+		var side := VBoxContainer.new()
+		side.add_theme_constant_override("separation", 2)
+		side.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_child(side)
+		_chip(side, "%d–%d coins" % [Rules.reward(1, best), Rules.reward(3, best)], Color("#ffd43b"))
+		_chip(side, "%d–%d XP" % [Progress.xp_grant(1, best), Progress.xp_grant(3, best)], Color("#46a5ff"))
 		var inspect := Button.new()
-		inspect.text = "Play free" if Save.sandbox else "Briefing"
+		inspect.text = "Play free" if Save.sandbox else ("Replay" if best > 0 else "Play")
 		inspect.custom_minimum_size = Vector2(168, 110)
-		inspect.add_theme_font_size_override("font_size", 25)
-		row.add_child(inspect)
+		inspect.theme_type_variation = &"PrimaryButton"
+		inspect.add_theme_font_size_override("font_size", 27)
+		side.add_child(inspect)
 		inspect.pressed.connect(show_briefing.bind(index))
 	if ordered.size() <= _page_size:
 		return
@@ -289,6 +298,123 @@ func _contracts(profile: Dictionary) -> void:
 	range_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	range_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_page_button(pages, "More contracts", _contract_page + 1, last < ordered.size())
+
+
+func _thumbnail(id: String) -> Texture2D:
+	var path := "res://assets/ui/thumbnails/%s.jpg" % id
+	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+
+
+func _district_card(parent: Control, district: String, art: String) -> void:
+	var selected := district == _district
+	var card := Button.new()
+	card.theme_type_variation = &"PrimaryButton" if selected else &"GameButtonSecondary"
+	card.custom_minimum_size = Vector2(0, 152)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.clip_contents = true
+	parent.add_child(card)
+	var box := VBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.offset_left = 10
+	box.offset_right = -10
+	box.offset_top = 8
+	box.offset_bottom = -8
+	card.add_child(box)
+	var image := TextureRect.new()
+	image.texture = _thumbnail(art)
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	image.custom_minimum_size.y = 96
+	image.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(image)
+	var title := Label.new()
+	title.text = "All districts" if district.is_empty() else district
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_color_override("font_color", Color("#182129") if selected else Color("#fff5df"))
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(title)
+	card.pressed.connect(_open_district.bind(district))
+
+
+func _district_summary(sites: Array) -> void:
+	var done := 0
+	var earned := 0
+	for index: int in sites:
+		var stars := _save.best(Catalog.SPECS[index].id)
+		earned += stars
+		if stars > 0:
+			done += 1
+	var plate := PanelContainer.new()
+	plate.add_theme_stylebox_override("panel", _surface("#174666", "#28879a", 16))
+	_list.add_child(plate)
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 14)
+	plate.add_child(line)
+	var copy := VBoxContainer.new()
+	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(copy)
+	_label(copy, "%s contracts" % (_district if not _district.is_empty() else "All"), 30, Color("#f2d08a"))
+	_label(copy, "%d / %d completed   ·   %d / %d stars" % [done, sites.size(), earned, sites.size() * 3],
+		24, Color("#b9c6ce"))
+	var bar := ProgressBar.new()
+	bar.max_value = maxi(sites.size(), 1)
+	bar.value = done
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(0, 16)
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	copy.add_child(bar)
+	_button(line, "Show all" if _missing else "Missing stars", func() -> void:
+		_missing = not _missing
+		_open_district(_district), _missing)
+
+
+# Derived difficulty (documented in docs/SCREEN_SPECIFICATIONS.md): one pip
+# for every job, one for large structures, one for any hard constraint.
+func _difficulty(spec) -> int:
+	var level := 1
+	if spec.pieces.size() >= 8:
+		level += 1
+	if spec.swing_limit > 0 or spec.time_limit > 0.0 or spec.chain_goal > 0 \
+			or not spec.protected_objects.is_empty() or not spec.braced.is_empty() \
+			or spec.recovery_zone.has_area() or spec.clearance_zone.has_area():
+		level += 1
+	return clampi(level, 1, 3)
+
+
+func _difficulty_bars(level: int) -> HBoxContainer:
+	var bars := HBoxContainer.new()
+	bars.add_theme_constant_override("separation", 4)
+	bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for index in range(3):
+		var bar := ColorRect.new()
+		bar.custom_minimum_size = Vector2(22, 9)
+		bar.color = Color("#ffd43b") if index < level else Color("#4a5864")
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bars.add_child(bar)
+	return bars
+
+
+func _star_row(earned: int) -> HBoxContainer:
+	var stars := HBoxContainer.new()
+	stars.add_theme_constant_override("separation", 2)
+	stars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for star in range(3):
+		stars.add_child(_texture(ON if star < earned else OFF, Vector2(34, 34)))
+	return stars
+
+
+func _chip(parent: Control, text: String, tint: Color) -> Label:
+	var chip := Label.new()
+	chip.text = text
+	chip.add_theme_font_size_override("font_size", 22)
+	chip.add_theme_color_override("font_color", tint)
+	chip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(chip)
+	return chip
 
 
 func _open_district(district: String) -> void:
@@ -572,31 +698,35 @@ func _choice(title: String, items: Array[String], selected: int, change: Callabl
 
 
 func _settings() -> void:
+	_section("Display")
+	# Fixtures rely on these two being the first OptionButtons on the page.
 	_choice("Graphics", ["Automatic", "Low", "Medium"], preferences.quality,
 		func(index: int) -> void: preferences.quality = index as Preferences.Quality)
 	_choice("Frame limit", ["By graphics", "30 FPS", "60 FPS"], preferences.frame_limit,
 		func(index: int) -> void: preferences.frame_limit = index)
-	_label(_list, "Automatic uses Low on devices up to 4 GB. Low targets 30 FPS with lighter effects and no sun shadows. Medium targets 60 FPS.", 24, Color("#c0e9ff"))
+	_label(_list, "Automatic uses Low on devices up to 4 GB. Low targets 30 FPS with lighter effects and no sun shadows. Medium targets 60 FPS.", 24, Color("#97a8b5"))
 	_option(_list, "Larger objectives and stronger controls", preferences.large_hud,
 		func(value: bool) -> void: preferences.large_hud = value)
 
-	var options := VBoxContainer.new()
-	_list.add_child(options)
-	_label(options, "Feedback", 31, Color("#eab83f"))
-	_option(options, "Reduce motion", preferences.reduced, func(value: bool) -> void: preferences.reduced = value)
+	_section("Audio")
+	_option(_list, "Master audio", preferences.audio, func(value: bool) -> void: preferences.audio = value)
+	_option(_list, "Music", preferences.music, func(value: bool) -> void: preferences.music = value)
+	_volume("Music volume", preferences.music_volume, func(value: float) -> void: preferences.music_volume = value)
+	_option(_list, "Sound effects", preferences.sound_effects, func(value: bool) -> void: preferences.sound_effects = value)
+	_volume("Sound effects volume", preferences.sfx_volume, func(value: float) -> void: preferences.sfx_volume = value)
+	_button(_list, "Test sound", _test_sound)
+
+	_section("Feedback")
+	_option(_list, "Reduce motion", preferences.reduced, func(value: bool) -> void: preferences.reduced = value)
 	_choice("Vibration", ["Off", "Low", "Standard"], preferences.haptic_intensity,
 		func(index: int) -> void: preferences.set_vibration_level(index))
-	_option(options, "Master audio", preferences.audio, func(value: bool) -> void: preferences.audio = value)
-	_option(options, "Music", preferences.music, func(value: bool) -> void: preferences.music = value)
-	_option(options, "Sound effects", preferences.sound_effects, func(value: bool) -> void: preferences.sound_effects = value)
-	_option(options, "Camera shake", preferences.camera_shake, func(value: bool) -> void: preferences.camera_shake = value)
-	var controls := VBoxContainer.new()
-	_list.add_child(controls)
-	_label(controls, "Controls", 31, Color("#eab83f"))
-	_option(controls, "Left-handed layout", preferences.left_handed,
+	_option(_list, "Camera shake", preferences.camera_shake, func(value: bool) -> void: preferences.camera_shake = value)
+
+	_section("Controls")
+	_option(_list, "Left-handed layout", preferences.left_handed,
 		func(value: bool) -> void: preferences.left_handed = value)
 	var sliders := GestureSettings.new()
-	controls.add_child(sliders)
+	_list.add_child(sliders)
 	if is_instance_valid(pause_controls):
 		var current := pause_controls.values()
 		sliders.set_values(current.x, current.y)
@@ -618,7 +748,57 @@ func _settings() -> void:
 		picker.get_popup().add_theme_font_size_override("font_size", 25)
 		picker.select(preferences.orientation)
 		picker.item_selected.connect(preferences.set_orientation)
-	_label(_list, "Demolition King   ·   %s   ·   Error302 Studios" % ProjectSettings.get_setting("application/config/version"), 23)
+	_label(_list, "Demolition King   ·   %s   ·   Error302 Studios" % ProjectSettings.get_setting("application/config/version"), 23, Color("#7f8f9b"))
+
+
+## Gold section rule shared by the hub pages.
+func _section(title: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	_list.add_child(row)
+	var label := Label.new()
+	label.text = title.to_upper()
+	label.theme_type_variation = &"Stats"
+	label.add_theme_font_size_override("font_size", 32)
+	label.add_theme_color_override("font_color", Color("#ffd43b"))
+	row.add_child(label)
+	var rule := ColorRect.new()
+	rule.color = Color("#40566b")
+	rule.custom_minimum_size = Vector2(0, 2)
+	rule.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(rule)
+
+
+func _volume(title: String, value: float, apply: Callable) -> void:
+	var row := _row()
+	var copy := _copy(row)
+	_label(copy, title, 29)
+	var readout := _label(copy, "%d%%" % roundi(value * 100.0), 24, Color("#b9c6ce"))
+	var slider := HSlider.new()
+	slider.min_value = 0.0
+	slider.max_value = 1.0
+	slider.step = 0.05
+	slider.value = value
+	slider.custom_minimum_size = Vector2(260, 72)
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(slider)
+	slider.value_changed.connect(func(level: float) -> void:
+		readout.text = "%d%%" % roundi(level * 100.0)
+		apply.call(level)
+		preferences.save_settings()
+		settings_changed.emit())
+
+
+func _test_sound() -> void:
+	if not is_instance_valid(_test_player):
+		_test_player = AudioStreamPlayer.new()
+		_test_player.stream = preload("res://assets/audio/lib_ui_confirm.wav")
+		_test_player.bus = &"Interface"
+		add_child(_test_player)
+	_test_player.play()
 
 
 func _option(row: BoxContainer, title: String, enabled: bool, apply: Callable) -> CheckButton:

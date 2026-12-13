@@ -1,5 +1,9 @@
 # Testing
 
+## 0.23.0 UI Phase 4 · 2026-12-14
+
+Contracts and Settings redesign verified by `menu_flow_smoke` (54 checks) and `display_smoke` (16 checks), then the full runner: **STANDARD TESTS PASS** — 24 fixtures (`run_standard_tests.ps1`, Jobs 3) plus `check_loop_seams`. Slowest: campaign 291.86s, excavator 164.26s, final contracts 78.06s. No device run for this slice; the new layouts were not re-captured on hardware.
+
 ## 0.23.0 excavator fleet and juice tiers · 2026-12-13
 
 Desktop Godot 4.7.2 headless. Temporary probe fixtures (deleted after use, logs in `build/probe_excavator*.log`) tried aimed bucket strokes on 21 candidates with the arm manually equipped: default height, lowered, raised, and drive-left passes. Nine contracts cleared in one stroke at three stars, five two-root contracts completed, and the rest failed honestly (see HANDOVER). Probe round 2 exposed an aim bug in the probe itself — `swipe_swing` sideways is relative to current turret yaw — and a real geometry limit: from spawn, west-root strokes at default height do not contact, and raised hangers (y≈1.7) sit below the bucket's high-hoist tip arc, so strokes hit the dependent deck/hood instead. Round 3 with relative aim and drive-left cleared all five two-root contracts in two swings at three stars, Stack Yard in one patient swing (24-body queue drains before resolution), and Three Swings in three. Narrow Service Lane detached 4/4 but never resolved: rubble settled in the clearance lane and the bucket sweep (SITE|TARGET|PENDING) cannot move settled debris.

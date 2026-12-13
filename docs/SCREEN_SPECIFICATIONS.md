@@ -9,14 +9,14 @@ must never be hardcoded.
 |---|---|---|---|
 | Boot / loading | `boot.gd` procedural sky + threaded menu load, 1.5 s min hold, no retry on failure | Studio splash → branded loading with real progress + tips; Retry on failure (§5) | 3 |
 | Main menu | 3D diorama + bottom sheet/left panel, rank/XP/coins, Continue, 6-button grid, Daily + Free rows | Portrait-first balanced layout: logo top-center, counters top-left, profile/settings top-right, hero 3D yard center, rank bar + featured primary mid-screen, illustrated nav cards, Today's Job featured card (§6) | 3 |
-| Contracts | District filter chips, star totals, text rows + Briefing button, pager | Illustrated district tabs, completion bar, thumbnail cards (real renders), stars, difficulty derived from spec, reward ranges, state Play/Replay (§7–8) | 4 |
+| Contracts | Illustrated district cards (real contract renders), per-district completion bar, thumbnail rows with stars, derived difficulty, coin/XP ranges, Play/Replay, Missing-stars filter and pager | Illustrated district tabs, completion bar, thumbnail cards (real renders), stars, difficulty derived from spec, reward ranges, state Play/Replay (§7–8) | 4 |
 | Briefing | Full-screen orbit preview, 3 objective rows, Mark + Daily lines, earnings, Begin | Keep + objective icons, client line, best-performance line, restriction chips (§9) | 4 |
 | Garage | Machine toggles + 3D preview, store link | Showroom platform, Machinery/Skins/Upgrades tabs, honest derived stats, machine cards with real lock states (§10) | 5 |
 | Trophy Room | Medal rows (7 medals) | Featured trophy, completion %, tier filters, 2-col medal cards with progress + detail view; rarity from tier (§11) | 5 |
 | Career | District road + rank block + record line | Rank header card, stat tiles, illustrated district progression, Today's Job + milestones panels (§12) | 5 |
 | Store | Earned-coins workshop list, badges, review + receipt screens | Keep transaction model; cosmetic categories only when skins exist; no billing UI until platform-approved (§13) | 7 |
 | Free Demolition | Contracts board with direct-play rows, sandbox flag | Dedicated selection cards (site/machine/finish previews) once skins exist (§14) | 7 |
-| Settings | Graphics/frame choices, feedback toggles, sensitivity sliders, orientation | Sectioned cards: Audio volumes + test sounds, Controls, Graphics segments, General incl. Language (after M7 Phase 1), Privacy/About/Reset (§15) | 4 (core), 7 (language/privacy) |
+| Settings | Sectioned page: Display, Audio (real Music/SFX bus volumes + test sound), Feedback, Controls (sensitivity, left hand, orientation) | Sectioned cards: Audio volumes + test sounds, Controls, Graphics segments, General incl. Language (after M7 Phase 1), Privacy/About/Reset (§15) | 4 (core), 7 (language/privacy) |
 | HUD | Objective panel, progress bar, limits, coach, touch zones with labels | Same identity as menus; compact objective + % + limits + protection status; no career chrome (§16) | 6 |
 | Pause | Sheet: Retry/Next/End + sensitivity + shake/reduced toggles | Same sheet restyled; sandbox labels retained (§16) | 6 |
 | Results | Showcase camera, stars/co count-up, 3–4 evaluation rows, medals queue | Full celebration sequence per brief §17 (exists in spine; restyle + third-star emphasis) | 6 |

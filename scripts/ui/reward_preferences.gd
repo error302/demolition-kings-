@@ -17,6 +17,11 @@ var haptic_intensity := 0
 var audio := true
 var music := true
 var sound_effects := true
+var music_volume := 1.0
+var sfx_volume := 1.0
+# Authored bus levels, captured once so the volume sliders attenuate from
+# the mix in default_bus_layout.tres instead of replacing it.
+static var _base_volume: Dictionary = {}
 var camera_shake := true
 var orientation := 2
 var left_handed := false
@@ -49,6 +54,8 @@ func load_settings() -> void:
 	audio = config.get_value("feedback", "audio", true) == true
 	music = config.get_value("feedback", "music", true) == true
 	sound_effects = config.get_value("feedback", "sound_effects", true) == true
+	music_volume = clampf(float(config.get_value("feedback", "music_volume", 1.0)), 0.0, 1.0)
+	sfx_volume = clampf(float(config.get_value("feedback", "sfx_volume", 1.0)), 0.0, 1.0)
 	camera_shake = config.get_value("feedback", "camera_shake", true) == true
 	foundry_gold = config.get_value("equipment", "foundry_gold", true) == true
 	coastal = config.get_value("equipment", "coastal", false) == true
@@ -74,6 +81,8 @@ func save_settings() -> void:
 	config.set_value("feedback", "audio", audio)
 	config.set_value("feedback", "music", music)
 	config.set_value("feedback", "sound_effects", sound_effects)
+	config.set_value("feedback", "music_volume", music_volume)
+	config.set_value("feedback", "sfx_volume", sfx_volume)
 	config.set_value("feedback", "camera_shake", camera_shake)
 	config.set_value("display", "orientation", orientation)
 	config.set_value("controls", "left_handed", left_handed)
@@ -101,9 +110,21 @@ func apply_graphics(viewport: Viewport) -> void:
 
 func _apply_audio() -> void:
 	AudioServer.set_bus_mute(0, not audio)
-	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Music"), not music)
+	var music_index := AudioServer.get_bus_index(&"Music")
+	AudioServer.set_bus_mute(music_index, not music)
+	_apply_level(music_index, music_volume)
 	for bus in [&"Machinery", &"Destruction", &"Environment", &"Interface", &"Achievement"]:
-		AudioServer.set_bus_mute(AudioServer.get_bus_index(bus), not sound_effects)
+		var index := AudioServer.get_bus_index(bus)
+		AudioServer.set_bus_mute(index, not sound_effects)
+		_apply_level(index, sfx_volume)
+
+
+func _apply_level(index: int, volume: float) -> void:
+	if index < 0:
+		return
+	if not _base_volume.has(index):
+		_base_volume[index] = AudioServer.get_bus_volume_db(index)
+	AudioServer.set_bus_volume_db(index, float(_base_volume[index]) + linear_to_db(maxf(volume, 0.0001)))
 
 
 func set_orientation(mode: int) -> void:
