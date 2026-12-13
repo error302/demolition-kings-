@@ -1,6 +1,15 @@
 # Demolition King current status
 
-Updated 2026-12-13 against Godot 4.7.2. Signed 0.21.0 (31) installed and launched on Galaxy S22.
+Updated 2026-12-13 against Godot 4.7.2. Desktop source 0.22.0 (32). The S22 remains on 0.21.0 (31).
+
+## PC playtest checkpoint
+
+Run **Play Demolition King.cmd** on this PC. Choose **Play as guest**, then **Start career**. The guest has a persistent local career and separate settings. Switching back or relaunching opens the owner's career. The owner chose to retain Tier 2. No refund or new purchase.
+
+The menu now uses the moving miniature yard, a circular logo badge, a gold play action and illustrated navigation. First Swing shows a directional drag guide with a still version for reduced motion. Results emphasize the stars and verified objectives. Desktop mouse input uses the same gesture handling as touch. Keyboard controls remain available.
+
+The standard suite passed 19 fixtures, including all 30 free three-star routes, plus audio seams. Desktop Stack Yard clears passed on Low and Medium. The PC launcher disables VSync and retains the preset frame limit. Medium measured 60.08 FPS across ten collapse windows, with a 149.41 ms first-run spike. See [test evidence](docs/TESTING.md). The S22 never reached a cool baseline before disconnecting. Device testing is paused at the owner's request.
+
 
 | ID | State | Evidence / gate |
 |---|---|---|
@@ -10,9 +19,9 @@ Updated 2026-12-13 against Godot 4.7.2. Signed 0.21.0 (31) installed and launche
 | M3 | PASS | The offline APK passed swipe-to-result, replay, next contract, abort, cold relaunch and ten consecutive retries on the S22. One first clear earned 220 coins, a distinct replay earned 64, and duplicate taps and restarts left the saved 284-coin balance unchanged. |
 | M4 | IN PROGRESS | Direct swipes, two-finger camera ownership, animated tracks, event-driven audio, the landscape-first HUD and cinematic awards are integrated. The S22 Industrial routes passed in Portrait. The wider device matrix and hands-on audio mix review remain open. |
 | M5 | PASS | Both opt-in machines cleared two sites each on S22 in Portrait with three stars. See the fleet checkpoint below. |
-| M6 | IN PROGRESS | All 30 jobs verified with free machinery on desktop. Both finales previously cleared on S22. Offline store, upgrades, power-up, skin and district map integrated. S22 store review needs a wallet decision below. Pacing and player balance checks remain open. |
+| M6 | IN PROGRESS | All 30 jobs verified with free machinery on desktop. Both finales previously cleared on S22. Offline store, upgrades, power-up, skin and district map integrated. Tier 2 retained by owner choice. Pacing and player balance checks remain open. |
 | M7 | IN PROGRESS | Graphics presets, frame limits, accessible HUD and focus-loss regression integrated. Physical collapse profiling, thermal run, device matrix and localization remain open. |
-| M8 | NOT STARTED | Optional rewarded ads and consent. |
+| M8 | IN PROGRESS | Offline result bonus service and transaction tests. No active ads. Native provider and consent remain open. |
 | M9 | NOT STARTED | Release AAB, store assets and testing tracks. |
 | M10 | NOT STARTED | Approved staged release. |
 
@@ -134,7 +143,7 @@ Installed code 27 in place after 0.17.8. The 0.15.0 career survived both updates
 
 S22 update verified in Portrait. Automatic and Low were exercised in settings and the menu. Restored Automatic, preset frame cap and normal HUD. All 18 desktop fixtures and the audio loop test passed. Desktop Low and Medium runs each cleared 37/37 Stack Yard pieces with three stars and no more than 24 active bodies. No sustained FPS claim.
 
-**Wallet decision pending.** The 0.20.0 phone test was authorized for the 250-coin Tier 1 only. Two separate purchases appeared during the test. Current revision 164 has Tier 2 and 7,418 coins. Revision 163 has Tier 1 and 8,018 coins. Both retain 6,535 XP and the same bests and receipt. No rollback or refund has been applied. Read docs/HANDOVER.md before device runs. The 0.21.0 store isolates completed purchases on a receipt and rejects callbacks without a matching active quote.
+**Wallet decision resolved. Keep Tier 2.** The 0.20.0 phone test was authorized for the 250-coin Tier 1 only. Two separate purchases appeared during the test. Current revision 164 has Tier 2 and 7,418 coins. Revision 163 has Tier 1 and 8,018 coins. Both retain 6,535 XP and the same bests and receipt. No rollback or refund has been applied. Read docs/HANDOVER.md before device runs. The 0.21.0 store isolates completed purchases on a receipt and rejects callbacks without a matching active quote.
 
 ## 0.20.0 earned upgrades and Sun Valley (historical)
 

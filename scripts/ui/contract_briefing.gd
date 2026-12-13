@@ -81,6 +81,8 @@ func present(spec: Spec, earned: String, replay: bool, excavator := false, bulld
 		instruction = "Swipe to extend the bucket. Adjust height with the rail. Each reach uses one swing."
 		if spec.id == "loading_bay":
 			instruction += " Hit the right support, then drive left."
+	if OS.has_feature("pc") and "--mouse-play" in OS.get_cmdline_user_args():
+		instruction = instruction.replace("Swipe", "Drag")
 	_tutorial_label = _text(_details, instruction, 23, Color("#bdcbd3"))
 	_earned_label = _text(_details, earned, 26, GOLD)
 	var start := Button.new()

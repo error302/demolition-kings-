@@ -28,9 +28,16 @@ var excavator := false
 var precision_hoist := true
 
 
+const Save := preload("res://scripts/gameplay/contract_save.gd")
+
+func _base() -> String:
+	return override_path if not override_path.is_empty() else PATH
+
+
 func load_settings() -> void:
 	var config := ConfigFile.new()
-	config.load(override_path if not override_path.is_empty() else PATH)
+	var path := Save.profile_path(_base())
+	config.load(path if FileAccess.file_exists(path) else _base())
 	quality = clampi(int(config.get_value("display", "quality", 0)), 0, 2) as Quality
 	frame_limit = clampi(int(config.get_value("display", "frame_limit", 0)), 0, FPS.size()-1)
 	large_hud = config.get_value("display", "large_hud", false) == true
@@ -73,7 +80,7 @@ func save_settings() -> void:
 	config.set_value("equipment", "bulldozer", bulldozer)
 	config.set_value("equipment", "excavator", excavator)
 	config.set_value("equipment", "precision_hoist", precision_hoist)
-	config.save(override_path if not override_path.is_empty() else PATH)
+	config.save(Save.profile_path(_base()))
 	_apply_audio()
 
 

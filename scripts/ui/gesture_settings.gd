@@ -3,6 +3,7 @@ extends PanelContainer
 signal changed(control: float, camera: float)
 
 const PATH := "user://gesture_settings.cfg"
+var _path := preload("res://scripts/gameplay/contract_save.gd").profile_path(PATH)
 var _config := ConfigFile.new()
 var _control: HSlider
 var _camera: HSlider
@@ -20,7 +21,7 @@ func _ready() -> void:
 	add_theme_stylebox_override("panel", box)
 	var column := VBoxContainer.new()
 	add_child(column)
-	_config.load(PATH)
+	_config.load(_path)
 	_control = _slider(column, "Swipe sensitivity", "control")
 	_camera = _slider(column, "Camera sensitivity", "camera")
 	hide()
@@ -61,4 +62,4 @@ func save() -> void:
 		return
 	_config.set_value("gesture", "control", _control.value)
 	_config.set_value("gesture", "camera", _camera.value)
-	_dirty = _config.save(PATH) != OK
+	_dirty = _config.save(_path) != OK

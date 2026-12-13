@@ -72,12 +72,15 @@ var _pause_notice: Label
 var _result: ContractResult
 var _attempt := ContractAttempt.new()
 var _career := ContractSave.new()
+var _ads := preload("res://scripts/gameplay/ad_service.gd").new(_career)
+var _bonus_attempt := 0
 var _result_saved := false
 var _camera_focus := Vector3(0, 1.65, 0.7)
 var _camera_offset: Vector3
 var _scenery: Node3D
 var _camera_gestures := CameraGestures.new()
 var _mobile := false
+var _mouse_play := OS.has_feature("pc") and "--mouse-play" in OS.get_cmdline_user_args()
 var _header: VBoxContainer
 var _objectives: PanelContainer
 var _objective_width := 585.0
@@ -161,6 +164,8 @@ func _ready() -> void:
 	_header.add_child(_progress_bar)
 	var instruction: String = spec.tutorial
 	if not _mobile:
+		if spec.id == "first_swing":
+			instruction = instruction.replace("Swipe up", "Drag up" if _mouse_play else "Hold and release Space")
 		instruction += "\nSpace swing   IJKL drive   A/D aim   Q/E height"
 	_hint = _label(_header, instruction, 27)
 	_hint.add_theme_color_override("font_color", Color("#d8dbd5"))
@@ -181,7 +186,7 @@ func _ready() -> void:
 	_limits.add_theme_color_override("font_color", Color("#f2efe6"))
 	_limits.add_theme_color_override("font_outline_color", Color("#182129"))
 	_limits.add_theme_constant_override("outline_size", 8)
-	_coach = _label(overlay, "", 24)
+	_coach = _label(overlay, "", 29)
 	_coach.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_coach.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_coach.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -241,8 +246,15 @@ func _ready() -> void:
 	_result.primary_pressed.connect(_result_primary)
 	_result.secondary_pressed.connect(_result_secondary)
 	_result.celebration_finished.connect(_announce_unlocks)
-	if _mobile:
+	_ads.availability_changed.connect(func(ready: bool) -> void:
+		_result.bonus.visible = ready and _result.visible and _career.can_offer(_bonus_attempt))
+	_result.bonus.pressed.connect(func() -> void:
+		_result.bonus.hide()
+		_ads.request_rewarded("result", _bonus_attempt))
+	_ads.rewarded.connect(func(_amount: int) -> void: _update_wallet())
+	if _mobile or _mouse_play:
 		_mount_gestures(overlay)
+		_touch.mouse_play = _mouse_play
 	_result.preferences.load_settings()
 	_backdrop = ColorRect.new()
 	_backdrop.color = Color("#101a23ba")
@@ -472,6 +484,8 @@ func _layout_hud() -> void:
 	var coach_width := minf(920.0, end.x - start.x - (0.0 if portrait else 500.0))
 	_coach.text = "Swipe on the left to swing  ·  Drag the right to orbit  ·  Pinch to zoom" if left_handed \
 		else "Swipe on the right to swing  ·  Drag the left to orbit  ·  Pinch to zoom"
+	if _mouse_play:
+		_coach.text = "Drag up on the left to swing   ·   Drag the right to orbit" if left_handed else "Drag up on the right to swing   ·   Drag the left to orbit"
 	if crane.dozer:
 		_coach.text = "Joystick to drive and steer  ·  Rail to lift blade  ·  Drag to orbit"
 	_place(_coach, Vector2((start.x + end.x - coach_width) * 0.5, end.y - (324.0 if portrait else 115.0)),
@@ -764,13 +778,17 @@ func _begin_attempt() -> void:
 		crane.apply_foundry_finish()
 	_result.hide()
 	_result_scrim.hide()
-	if _mobile and (wall.collecting or _career.best(spec.id) == 0):
+	if (_mobile or _mouse_play) and (wall.collecting or _career.best(spec.id) == 0):
 		_coach.modulate.a = 1.0
 		_coach.show()
+		if spec.id == "first_swing" and is_instance_valid(_touch) and not wall.collecting:
+			_touch.guide(true, _result.preferences.reduced)
 		create_tween().tween_callback(_fade_coach).set_delay(11.0)
 
 
 func _fade_coach() -> void:
+	if is_instance_valid(_touch):
+		_touch.guide(false)
 	if not _coach.visible or (_coach_motion and _coach_motion.is_running()):
 		return
 	if _result.preferences.reduced:
@@ -860,6 +878,9 @@ func _show_result() -> void:
 				_unannounced["rank"] = new_rank
 		_result.present("Contract complete", details,
 			"Next contract" if Catalog.next(site) != 0 else "First contract", "Replay", true)
+		_bonus_attempt = int(receipt.attempt)
+		if not ContractSave.guest and _career.can_offer(_bonus_attempt):
+			_ads.preload_offer("result")
 		if not _result.preferences.reduced and not _showcase:
 			var from := $Camera.position as Vector3
 			var focus := _camera_focus
@@ -983,6 +1004,10 @@ func _update_readout(_detached: int) -> void:
 		hint = "Swipe to extend the bucket. Use the height rail to aim low."
 	if not wall.braced_until.is_empty():
 		hint = "A braced support is locked. Release its pin before it can be knocked out."
+	if _mouse_play:
+		hint = hint.replace("Swipe", "Drag")
+	elif not _mobile and spec.id == "first_swing":
+		hint = "Space to extend the bucket. Q/E adjust height." if crane.arm else "Hold and release Space to swing. A/D aim. Q/E adjust height."
 	_hint.text = "%s\n%s" % [objective, hint]
 
 

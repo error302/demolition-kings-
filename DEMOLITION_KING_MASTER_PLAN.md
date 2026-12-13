@@ -496,7 +496,13 @@ Primary goal: optional rewarded advertising. Secondary: optional direct cosmetic
 
 No banners at launch; screen space is more valuable for control readability. No rewarded interstitial by default. Don't use an ad-close button as a fake reward completion. Never incentivize clicks or installs, only permitted rewarded-ad completion events. No owner/tester clicks on production ads. Use test ads in every development/internal QA configuration, including mediated network test mode.
 
+### First tester and offline profiles · 2026-12-13
+
+Preserve the miniature industrial yard as the main menu backdrop. Give the first contract one obvious gold action and a gesture demonstration that follows handedness and respects reduced motion. Keep the guest progression, upgrades and settings separate. Show only earned stars. The owner retains Tier 2. PC guest testing can proceed while M7 handset validation is paused.
+
 ### 8.2 Integration architecture
+
+0.22.0 implements the offline provider and a test-only 50-coin result offer after successful settlement. No live provider is configured. The initial transaction stores a single pending token per career, superseded by a later accepted offer. Resolve simultaneous delayed grants, provider lifetimes and consent before enabling a network provider.
 
 Godot `AdService` façade: `is_available(placement)`, `preload(placement)`, `request_rewarded(placement, attempt_id)`, signals for availability, reward, close and error. `NullAdProvider` for desktop/offline, deterministic `FakeAdProvider` for tests only, `AndroidAdProvider` through verified Android plugin or small maintained native Godot Android plugin bridge. Release builds must exclude fake reward path and test/debug shortcuts. Verify plugin license, Godot version, Gradle, target SDK, Android ABIs, Android SDK and GMA adapter dependency compatibility before committing. Avoid blindly mixing legacy and Next-Gen SDK generations. Use one compatible Android SDK stack and pinned adapter versions. Never claim an untested community plugin works.
 

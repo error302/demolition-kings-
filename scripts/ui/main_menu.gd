@@ -11,7 +11,7 @@ const Catalog := preload("res://scripts/gameplay/contract_catalog.gd")
 const Progress := preload("res://scripts/gameplay/career_progress.gd")
 const Preferences := preload("res://scripts/ui/reward_preferences.gd")
 const SoundLibrary := preload("res://scripts/gameplay/sound_library.gd")
-const BRAND := preload("res://assets/branding/demolition-king-logo.png")
+const BRAND := preload("res://assets/branding/launcher-safe.png")
 
 const HUB := {
 	"contracts": "res://scenes/contracts/hub_contracts.tscn",
@@ -38,6 +38,7 @@ var _rank: Label
 var _wallet: Label
 var _next_title: Label
 var _next_detail: Label
+var _switch: Button
 var _primary: Button
 var _fade: ColorRect
 var _opened := false
@@ -95,12 +96,21 @@ func _build_ui() -> void:
 	enamel.bg_color = Color.WHITE
 	enamel.border_color = Color("#eab83f")
 	enamel.set_border_width_all(3)
-	enamel.set_corner_radius_all(14)
-	enamel.set_content_margin_all(10)
+	enamel.set_corner_radius_all(100)
+	enamel.set_content_margin_all(4)
 	plate.add_theme_stylebox_override("panel", enamel)
 	header.add_child(plate)
 	_logo = TextureRect.new()
 	_logo.texture = BRAND
+	var mask := ShaderMaterial.new()
+	mask.shader = Shader.new()
+	mask.shader.code = """shader_type canvas_item;
+	void fragment() {
+		vec2 p = UV - vec2(0.5);
+		vec4 tex = texture(TEXTURE, p * 0.73 + vec2(0.5));
+		COLOR = vec4(tex.rgb, tex.a * (1.0 - smoothstep(0.485, 0.495, length(p))));
+	}"""
+	_logo.material = mask
 	_logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -144,12 +154,25 @@ func _build_ui() -> void:
 	_action(destinations, "Career", _open.bind("career"))
 	_action(destinations, "Trophy room", _open.bind("trophies"))
 	_action(destinations, "Settings", _open.bind("settings"))
+	_switch = _action(_overlay, "Back to my career" if Save.guest else "Play as guest", _switch_profile)
+	_switch.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_switch.custom_minimum_size = Vector2(350, 96)
 	_fade = ColorRect.new()
 	_fade.color = Color("#0d171f")
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.add_child(_fade)
 	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_fade.modulate.a = 0.0
+
+
+func _switch_profile() -> void:
+	if _busy:
+		return
+	_busy = true
+	Save.guest = not Save.guest
+	if get_tree().reload_current_scene() != OK:
+		Save.guest = not Save.guest
+		_busy = false
 
 
 func _label(title: String, size: int, tint: Color) -> Label:
@@ -175,8 +198,16 @@ func _profile_label(parent: Control, alignment: HorizontalAlignment) -> Label:
 func _action(parent: Control, title: String, action: Callable, primary := false) -> Button:
 	var button := Button.new()
 	button.text = title
+	var key := "play" if primary else title.get_slice(" ", 0).to_lower()
+	if parent != _overlay:
+		button.icon = load("res://assets/ui/menu/%s.svg" % key)
+		button.add_theme_constant_override("h_separation", 10)
+		button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT if primary else HORIZONTAL_ALIGNMENT_CENTER
+		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER if primary else VERTICAL_ALIGNMENT_TOP
+		if not primary:
+			button.custom_minimum_size.y = 118
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.custom_minimum_size.y = 110 if primary else 94
+	button.custom_minimum_size.y = maxf(button.custom_minimum_size.y, 120 if primary else 94)
 	button.add_theme_font_size_override("font_size", 42 if primary else 32)
 	if primary:
 		button.theme_type_variation = &"PrimaryButton"
@@ -185,13 +216,13 @@ func _action(parent: Control, title: String, action: Callable, primary := false)
 		_sounds.play_ui("ui_confirm", -8.0)
 		action.call())
 	if primary:
-		button.grab_focus.call_deferred()
+		button.grab_focus()
 	return button
 
 
 func _refresh() -> void:
 	var profile := _save.career()
-	_rank.text = Progress.rank(int(profile.xp))
+	_rank.text = ("Guest  /  " if Save.guest else "") + Progress.rank(int(profile.xp))
 	_wallet.text = "%s coins" % _thousands(_save.coins())
 	var xp := int(profile.xp)
 	_xp.text = "%s XP" % _thousands(xp)
@@ -251,6 +282,8 @@ func _layout() -> void:
 		var end := (Vector2(safe.end) * scale).clamp(Vector2.ZERO, size)
 		if end.x - start.x > size.x * 0.6 and end.y - start.y > size.y * 0.6:
 			_safe = Rect2(start, end - start)
+	_switch.reset_size()
+	_switch.position = Vector2(_safe.end.x - _switch.size.x - 36, _safe.position.y + 32)
 	_world.compose(_portrait)
 	var width := minf(_safe.size.x - 96.0, 940.0 if portrait else 720.0)
 	_stack.size.x = width

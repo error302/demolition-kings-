@@ -1,10 +1,31 @@
 # Testing
 
+## 0.22.0 PC checkpoint · 2026-12-13
+
+The standard Godot 4.7.2 suite passed all 19 fixtures and the loop seam check. The campaign produced 30/30 three-star clears with baseline equipment. The new bonus smoke fixture passed 24 checks with isolated careers, including guest settings, wrong tokens and amounts, no grant on close, delayed and duplicated callbacks after reopening, both callback orders, and purchase reconciliation. The fake provider lives in tests only. The game uses the offline provider. There is no Android ad SDK or active placement.
+
+For a rendered guest check, run Godot with `--path . --resolution 1000x500 --audio-driver Dummy --script tests/device/desktop_guest.gd --quit-after 1000 -- --mouse-play`. Require DESKTOP GUEST PASS, since a frame timeout alone can return zero. Captures in build/m7 include guest8, guestTall8, brief8, guide8 and award8.
+
+For each rendered Stack Yard run use `--path . --resolution 1000x500 --audio-driver Dummy --script tests/device/desktop_collapse.gd --quit-after 12000 -- -- 1` and then replace 1 with 2. Save separate logs and run `python tests/device/collapse_report.py build/m7/solo1.log build/m7/solo2.log`. Require SOAK_COMPLETE and 10 complete windows per preset. Desktop may resume a focus pause and logs that event. Android aborts instead. Initial interrupted samples were excluded. Some desktop tests reported WAV playback objects at shutdown. Inspect verbose logs separately from gameplay frame statistics.
+
+The isolated desktop runs at 1000×500 used the AMD Radeon OpenGL compatibility renderer with dummy audio. All 20 clears earned three stars. Each detached and retired all 37 pieces with 24 active at peak, zero escapes and empty ending queues. Median p95 is the median of the ten individual window percentiles. FPS estimates use total frame samples divided by total measured seconds.
+
+| Preset | Target | Observed FPS | Median p95 | Worst frame | Peak draws |
+|---|---:|---:|---:|---:|---:|
+| Low | 30 | 30.19 | 36.00 ms | 117.64 ms | 76 |
+| Medium | 60 | 30.27 | 36.54 ms | 142.35 ms | 170 |
+
+Both worst frames were in the first run. The next nine per preset peaked at 42.49 and 45.15 ms. Medium missed the 60 FPS target. Keep the cold run in reports. No phone inference. The separate screenshot fixture passed a mouse-driven guest First Swing, showed 3 stars and 220 coins and switched back to the untouched fixture owner. It captures PNGs synchronously and had an 847 ms frame, so investigate first-use hitches separately without captures.
+
+A third run with the PC launcher flag `--disable-vsync` retained the 60 FPS engine limit on Medium. In build/m7/uncapped2.log all 10 additional windows passed, averaging 60.08 FPS with median p95 17.05 ms and peak draws 170. The first window still reached 149.41 ms. All subsequent windows stayed below 24 ms. The launcher uses this flag on desktop only. Check for tearing during human play.
+
+For a future S22 test only after owner clearance, run tests/device/build_thermal.py with Python, import build/m7/soak/project and export its Android Debug preset to build/m7/soak/profile.apk. Check the package is com.error302.demolitionking.profile before installing. Use `python tests/device/thermal_s22.py SERIAL ADB_PORT 1 2`. This separate app uses private test saves and a 50-second heartbeat watchdog. Each preset needs a cool baseline, 20 minutes of replays and a complete log. A severe thermal reading, battery at 43 °C, disconnect or loss of focus ends measurement. On this attempt Android reported status 3 and battery 42 °C while cooling, then disconnected before either run. No gameplay thermal conclusions are available.
+
 ## 0.21.0 display and purchase isolation · 2026-12-13
 
 All 18 standard desktop fixtures passed, plus audio loop seams. tests/display_smoke.gd checks automatic selection, saved display options, unrelated settings retention, shadows, objective text size, drive cancellation on focus loss and a real Stack Yard swing at both quality settings. Headless ran 16 checks. The rendered 540x1080 desktop run passed 20 including scaling, particle amount and frame limits. Both routes earned three stars and detached 37/37 with peak 24, no escapes and no queued pieces left. Peak visible draws were 76 (Low) and 170 (Medium). A concurrent Android export distorted desktop timing, so do not use those timings for hardware acceptance. Store smoke now has 140 checks, including isolation of the next tier from the receipt.
 
-S22 USB install over 0.19.0 to 0.20.0 then 0.21.0. The 0.20.0 store session resulted in an unexpected extra tier. Details and recovery instructions in HANDOVER.md. On 0.21.0 confirmed app version, cold launch, menu, settings, larger controls switch and Low menu rendering, then restored display defaults and existing Portrait. Settings-screen PSS snapshot 365,926 kB. This is not peak gameplay memory. Captures under build/m7 include baseline, quote, paid, m7home, m7settings, m7low and m7restored. Device contract and soak runs pending.
+S22 USB install over 0.19.0 to 0.20.0 then 0.21.0. The 0.20.0 store session resulted in an unexpected extra tier. Owner retained Tier 2 as recorded in HANDOVER.md. On 0.21.0 confirmed app version, cold launch, menu, settings, larger controls switch and Low menu rendering, then restored display defaults and existing Portrait. Settings-screen PSS snapshot 365,926 kB. This is not peak gameplay memory. Captures under build/m7 include baseline, quote, paid, m7home, m7settings, m7low and m7restored. Device contract and soak runs pending.
 
 ## 0.20.0 economy · 2026-12-13
 

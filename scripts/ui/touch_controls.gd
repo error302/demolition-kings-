@@ -15,6 +15,7 @@ const SWING_DEADZONE := 22.0
 const GOLD := Color("#eab83f")
 const INK := Color("#182129df")
 
+var mouse_play := false
 var sensitivity := 1.0
 var drive_area := Rect2()
 var strong := false
@@ -34,7 +35,39 @@ var _height := 0.15
 var _rail := _hoist_rail()
 
 
+var _guiding := false
+var _phase := 0.0
+
+
+func guide(enabled: bool, reduced := false) -> void:
+	_guiding = enabled
+	_phase = 0.30 if reduced else 0.0
+	set_process(enabled and not reduced)
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	_phase = fmod(_phase + delta * 0.65, 1.0)
+	queue_redraw()
+
+
+func _draw_guide() -> void:
+	var origin := swing_area.get_center() + Vector2(0, 118)
+	var tip := origin + Vector2(27, -maxf(196.0, SWING_RANGE / maxf(0.5, sensitivity)))
+	var arrow := PackedVector2Array([tip + Vector2(-26, 24), tip, tip + Vector2(20, 31)])
+	for outline in [true, false]:
+		var color := INK if outline else Color("#ffcf36")
+		var width := 18.0 if outline else 9.0
+		draw_line(origin, tip, color, width, true)
+		draw_polyline(arrow, color, width, true)
+	var thumb := origin.lerp(tip, smoothstep(0.1, 0.82, _phase))
+	draw_circle(thumb, 31, INK, true, -1, true)
+	draw_circle(thumb, 24, Color.WHITE, false, 5, true)
+	draw_circle(thumb, 14, GOLD, true, -1, true)
+
+
 func _ready() -> void:
+	set_process(false)
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -62,7 +95,13 @@ func set_height(value: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	var handled := false
-	if event is InputEventScreenTouch:
+	if mouse_play and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		var blocked := hud_buttons.any(func(button: Control) -> bool:
+			return button.is_visible_in_tree() and button.get_global_rect().has_point(event.position))
+		handled = touch(-1, event.position, event.pressed, event.canceled, blocked, Time.get_ticks_msec())
+	elif mouse_play and event is InputEventMouseMotion:
+		handled = drag(-1, event.position)
+	elif event is InputEventScreenTouch:
 		var blocked := hud_buttons.any(func(button: Control) -> bool:
 			return button.visible and button.get_global_rect().has_point(event.position))
 		handled = touch(event.index, event.position, event.pressed, event.canceled, blocked, Time.get_ticks_msec())
@@ -186,6 +225,8 @@ func _power(delta: Vector2) -> float:
 func _draw() -> void:
 	if not drive_area.has_area():
 		return
+	if _guiding and _owners.is_empty() and not bulldozer:
+		_draw_guide()
 	var stick_origin := drive_area.get_center() - Vector2(0, 14)
 	var stick_tip := stick_origin
 	for index in _owners:

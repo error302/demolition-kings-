@@ -15,6 +15,7 @@ var _title: Label
 var _details: Label
 var _primary: Button
 var _secondary: Button
+var bonus: Button
 var _cue: AudioStreamPlayer
 var _played_cue := false
 var preferences := Preferences.new()
@@ -44,11 +45,11 @@ func _ready() -> void:
 	panel.border_color = Color("#eab83f")
 	panel.border_width_top = 4
 	panel.border_width_bottom = 2
-	panel.set_corner_radius_all(7)
+	panel.set_corner_radius_all(34)
 	panel.content_margin_left = 34
 	panel.content_margin_right = 34
-	panel.content_margin_top = 20
-	panel.content_margin_bottom = 20
+	panel.content_margin_top = 30
+	panel.content_margin_bottom = 30
 	panel.shadow_color = Color(0, 0, 0, 0.43)
 	panel.shadow_size = 15
 	add_theme_stylebox_override("panel", panel)
@@ -62,7 +63,9 @@ func _ready() -> void:
 	column.add_child(masthead)
 	_title = Label.new()
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_title.add_theme_font_size_override("font_size", 49)
+	_title.theme_type_variation = &"Display"
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title.add_theme_font_size_override("font_size", 58)
 	_title.add_theme_color_override("font_color", Color("#eab83f"))
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	masthead.add_child(_title)
@@ -74,18 +77,20 @@ func _ready() -> void:
 	_skip.pressed.connect(_finish_early)
 	_star_row = HBoxContainer.new()
 	_star_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_star_row.add_theme_constant_override("separation", 20)
+	_star_row.add_theme_constant_override("separation", 8)
 	column.add_child(_star_row)
 	for index in range(3):
 		var icon := TextureRect.new()
 		icon.texture = STAR_OFF
-		icon.custom_minimum_size = Vector2(111, 111)
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		icon.custom_minimum_size = Vector2.ONE * (166 if index == 1 else 138)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		_star_row.add_child(icon)
 		_stars.append(icon)
 	_rewards = Label.new()
-	_rewards.add_theme_font_size_override("font_size", 34)
+	_rewards.theme_type_variation = &"Title"
+	_rewards.add_theme_font_size_override("font_size", 42)
 	_rewards.add_theme_color_override("font_color", Color("#ffd479"))
 	_rewards.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(_rewards)
@@ -111,14 +116,14 @@ func _ready() -> void:
 		var objective := Label.new()
 		objective.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		objective.add_theme_font_size_override("font_size", 22)
+		objective.add_theme_font_size_override("font_size", 26)
 		objective.text = title
 		row.add_child(objective)
 		_evaluation_text.append(objective)
 		var badge := Label.new()
 		badge.custom_minimum_size.x = 86
 		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		badge.add_theme_font_size_override("font_size", 22)
+		badge.add_theme_font_size_override("font_size", 26)
 		row.add_child(badge)
 		_evaluation_badge.append(badge)
 	var actions := HBoxContainer.new()
@@ -126,6 +131,11 @@ func _ready() -> void:
 	column.add_child(actions)
 	_primary = _button(actions, true)
 	_secondary = _button(actions, false)
+	bonus = Button.new()
+	bonus.text = "Watch an ad for 50 extra coins"
+	bonus.custom_minimum_size.y = 88
+	bonus.hide()
+	column.add_child(bonus)
 	_primary.pressed.connect(func() -> void: primary_pressed.emit())
 	_secondary.pressed.connect(func() -> void: secondary_pressed.emit())
 	_cue = AudioStreamPlayer.new()
@@ -152,6 +162,7 @@ func _ready() -> void:
 
 
 func present(title: String, details: String, primary: String, secondary := "", celebrate := false) -> void:
+	bonus.hide()
 	_title.text = title
 	_details.text = details
 	_primary.text = primary
@@ -213,7 +224,7 @@ func _finish_early() -> void:
 
 
 func _draw() -> void:
-	var rim := Color("#9c753899")
+	var rim := Color("#ffc107bb")
 	for index in range(3):
 		var shift := float(index) * 9.0
 		draw_line(Vector2(22 + shift, 28), Vector2(32 + shift, 18), rim, 3.0, true)
@@ -285,7 +296,7 @@ func silence() -> void:
 
 func _button(container: HBoxContainer, primary: bool) -> Button:
 	var button := Button.new()
-	button.custom_minimum_size.y = 88
+	button.custom_minimum_size.y = 102
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.add_theme_font_size_override("font_size", 30)
 	if primary:

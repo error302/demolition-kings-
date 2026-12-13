@@ -74,6 +74,7 @@ $tests = @(
     'pendulum_ccd_smoke',
     'contract_field_failures_smoke',
     'menu_flow_smoke',
+    'bonus_smoke',
     'final_contracts_smoke',
     'portrait_contract_controls_smoke'
 )
@@ -96,6 +97,7 @@ $expectedChecks = @{
     'pendulum_ccd_smoke' = 120
     'contract_field_failures_smoke' = 3
     'menu_flow_smoke' = 54
+    'bonus_smoke' = 24
     'final_contracts_smoke' = 34
     'portrait_contract_controls_smoke' = 6
 }

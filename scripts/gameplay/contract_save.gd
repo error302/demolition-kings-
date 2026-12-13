@@ -14,6 +14,12 @@ enum Status { FAILED, APPLIED, DUPLICATE, STALE }
 # Fixtures point this at their own file before they load a scene, so two test
 # runs never share a career.
 static var override_path := ""
+# Session only. A cold launch always opens the owner's career.
+static var guest := false
+
+static func profile_path(base: String) -> String:
+	return base + "-guest" if guest else base
+
 var error := ""
 var notice := ""
 var _path: String
@@ -23,7 +29,7 @@ var _loaded := false
 
 
 func _init(path: String = "") -> void:
-	_path = path if not path.is_empty() else (override_path if not override_path.is_empty() else PATH)
+	_path = path if not path.is_empty() else profile_path(override_path if not override_path.is_empty() else PATH)
 
 
 func open() -> bool:
@@ -104,6 +110,38 @@ func purchase(id: String, expected_tier: int) -> bool:
 	return _commit(next)
 
 
+# Keep the ordinary receipt immutable. One opt-in per winning attempt.
+const RESULT_BONUS := 50
+
+
+func can_offer(attempt: int) -> bool:
+	return _loaded and not _data.has("bonus_since_receipt") and attempt > 0 and int(_data.issued) == attempt \
+		and int(_data.receipt.get("attempt", 0)) == attempt and int(_data.receipt.get("stars", 0)) > 0 \
+		and int(_data.get("offer", {}).get("attempt", 0)) < attempt
+
+
+func reserve_bonus(attempt: int) -> String:
+	if not _loaded or not open() or not can_offer(attempt):
+		return ""
+	var token := Crypto.new().generate_random_bytes(16).hex_encode()
+	var next := _data.duplicate(true)
+	next.offer = {"attempt": attempt, "placement": "result", "token": token, "paid": false}
+	return token if _commit(next) else ""
+
+
+func credit_bonus(token: String, amount: int) -> bool:
+	if token.is_empty() or amount != RESULT_BONUS or not _loaded or not open():
+		return false
+	var offer: Dictionary = _data.get("offer", {})
+	if offer.get("token") != token or offer.paid:
+		return false
+	var next := _data.duplicate(true)
+	next.offer.paid = true
+	next.coins = coins() + RESULT_BONUS
+	next.bonus_since_receipt = RESULT_BONUS
+	return _commit(next)
+
+
 func begin(contract_id: String) -> int:
 	if not _loaded or not Catalog.has_id(contract_id) or not open():
 		return 0
@@ -130,6 +168,7 @@ func settle(attempt_id: int, contract_id: String, stars: int, facts: Dictionary 
 	var award := Rules.reward(stars, old_best)
 	next.coins = coins() + award
 	next.spent = 0
+	next.erase("bonus_since_receipt")
 	if new_best > 0:
 		next.best[contract_id] = new_best
 	next.receipt = {"attempt": attempt_id, "contract": contract_id, "stars": stars,
@@ -247,7 +286,20 @@ func _valid(item: Dictionary) -> bool:
 		balance += int(item.spent)
 	var receipt: Dictionary = item.receipt
 	if receipt.is_empty():
-		return balance == 0 and item.best.is_empty() and item.get("inventory", {}).is_empty()
+		return not item.has("offer") and not item.has("bonus_since_receipt") \
+			and balance == 0 and item.best.is_empty() and item.get("inventory", {}).is_empty()
+	if item.has("offer"):
+		var offer: Variant = item.offer
+		if not offer is Dictionary or offer.get("placement") != "result" or not offer.get("paid") is bool \
+				or not offer.get("token") is String or offer.token.length() != 32 or not offer.token.is_valid_hex_number() \
+				or not _integer(offer.get("attempt"), 1, int(item.issued)):
+			return false
+	if item.has("bonus_since_receipt"):
+		if not item.get("offer", {}).get("paid", false) or not _integer(item.bonus_since_receipt, RESULT_BONUS, RESULT_BONUS):
+			return false
+		balance -= RESULT_BONUS
+		if balance < 0:
+			return false
 	var contract_id: Variant = receipt.get("contract")
 	return Catalog.has_id(contract_id) and _integer(receipt.get("attempt"), 1, int(item.issued)) \
 		and _integer(receipt.get("stars"), 0, 3) and _integer(receipt.get("earned"), 0, Rules.reward(3, 0)) \

@@ -2,11 +2,21 @@
 
 The project is connected to the owner’s GitHub repository at `origin`. The canonical design lives in the master plan.
 
+## 2026-12-13 · 0.22.0 PC playtest
+
+Work on PC only until the owner makes the handset available again. Android reported thermal status 3 and battery 42.0 °C before the profiling app ran. A separate DK Thermal QA package was installed but the device disconnected during cooldown. Neither 20-minute phone run started. Do not reset or downgrade the phone career. The owner expressly retained the Tier 2 winch and 7,418 coins. No further purchases.
+
+Use Play Demolition King.cmd on the development PC. Guest mode starts a separate career and uses separate settings files. It is a convenience for playtesting with another person, not an access control. A cold start selects the owner. Ask the first tester to find and clear First Swing without coaching, observe the first drag and whether they can explain their stars, then let them find Cedar House. Record genuine feedback before changing difficulty.
+
+Medium with desktop VSync disabled averaged 60.08 FPS across 10 collapse windows. The first window peaked at 149.41 ms, the next nine at 23.89 ms or less. Profile first-use loading before broad visual changes. Do not apply the PC launcher flag to Android without measuring.
+
+M7 remains open for hardware, sustained timing, accessibility and localization. See TESTING.md for the desktop runs. M8 has a disabled offline service and transaction tests. Nothing requests consent, loads a network SDK or shows an ad. Next implement verified Android consent and a test-only bridge after compatibility checks, including activity lifecycle, sound, callback retention and failure handling. Keep the offline route available. No live IDs or SDK approval.
+
 ## 2026-12-13 · 0.21.0 installed on S22
 
 Supersedes the prior purchase instructions. Do not buy any more upgrades. The 0.20.0 store opened with 8,268 coins, 6,535 XP and 30 perfect contracts. The owner approved Tier 1 only. During the touch test the wallet advanced through both tiers. The source of the second confirmation is unverified. After the in-place update, career.0.json held revision 163 (8,018 coins, spent 250, winch 1) and career.1.json held revision 164 (7,418 coins, spent 850, winch 2). Other career data, issued ID 98, bests and receipt matched. Both versions decode to schema 3. The signed 0.21.0 launch showed 7,418 coins.
 
-The owner was asked whether they bought Tier 2 or want Tier 1 restored. No reply yet. Avoid new phone attempts until resolved, as begin rotates the save slots. A verified copy of revision 163 is locally preserved under ignored build/m7/career-tier1.json. Never commit the private save. Before any authorized correction check both revisions again, preserve newer progress and confirm the final wallet and inventory after a cold launch. Keep both slots intact until the decision.
+Owner subsequently chose to keep Tier 2. Leave both slots intact and never commit the private backup.
 
 Build build/demolition-king-0.21.0.apk (31) SHA-256 F6614C93CCA2EDB8C4E28B96BA006C53694F6AB1A8414CA6792BD6E553350303. Installed with adb install -r. Settings restored to Portrait, Automatic, By graphics, normal HUD. Next compare Stack Yard on both presets, record physical frame windows, then run the M7 device and thermal matrix. See TESTING.md. Desktop M7 checks use isolated saves.
 
