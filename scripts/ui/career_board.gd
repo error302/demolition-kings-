@@ -21,6 +21,7 @@ const Loc := preload("res://scripts/ui/localization.gd")
 var _headline: Label
 var _missing := false
 var _garage_view := 0
+var _settings_view := 0
 var _trophy_tier := ""
 var _trophy_detail := ""
 var _offer_id := ""
@@ -266,17 +267,17 @@ func _contracts(profile: Dictionary) -> void:
 		thumb.texture = _thumbnail(spec.id)
 		thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		thumb.custom_minimum_size = Vector2(176, 99)
+		thumb.custom_minimum_size = Vector2(208, 117)
 		thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(thumb)
 		var copy := _copy(row)
-		_label(copy, "%02d    %s" % [Catalog.ORDER.find(index) + 1, spec.title], 33).theme_type_variation = &"Display"
-		_label(copy, "%s   /   %s" % [spec.district, spec.category_name()], 24, Color("#b9c6ce"))
+		_label(copy, "%02d    %s" % [Catalog.ORDER.find(index) + 1, spec.title], 36).theme_type_variation = &"Display"
+		_label(copy, "%s   /   %s" % [spec.district, spec.category_name()], 25, Color("#b9c6ce"))
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 14)
 		copy.add_child(line)
 		line.add_child(_star_row(best))
-		_label(line, "Difficulty", 20, Color("#8fa3b1")).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_label(line, "Difficulty", 21, Color("#8fa3b1")).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		line.add_child(_difficulty_bars(_difficulty(spec)))
 		var record: Dictionary = profile.records.get(spec.id, {})
 		if not record.is_empty():
@@ -500,7 +501,7 @@ func _difficulty_bars(level: int) -> HBoxContainer:
 	bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for index in range(3):
 		var bar := ColorRect.new()
-		bar.custom_minimum_size = Vector2(22, 9)
+		bar.custom_minimum_size = Vector2(26, 10)
 		bar.color = Color("#ffd43b") if index < level else Color("#4a5864")
 		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		bars.add_child(bar)
@@ -512,7 +513,7 @@ func _star_row(earned: int) -> HBoxContainer:
 	stars.add_theme_constant_override("separation", 2)
 	stars.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for star in range(3):
-		stars.add_child(_texture(ON if star < earned else OFF, Vector2(34, 34)))
+		stars.add_child(_texture(ON if star < earned else OFF, Vector2(38, 38)))
 	return stars
 
 
@@ -609,17 +610,17 @@ func _trophies(profile: Dictionary) -> void:
 	var summary := HBoxContainer.new()
 	summary.add_theme_constant_override("separation", 16)
 	plate.add_child(summary)
-	var emblem := _texture(ART[featured.tier], Vector2(104, 104))
+	var emblem := _texture(ART[featured.tier], Vector2(160, 160))
 	emblem.modulate = Color.WHITE if profile.earned.has(featured.id) else Color("#929699")
 	summary.add_child(emblem)
 	var copy := _copy(summary)
-	_label(copy, featured.name, 34, TIER_TINT[featured.tier]).theme_type_variation = &"Display"
-	_label(copy, "%s   ·   %s" % [featured.tier, featured.detail], 22, Color("#c0cbd1"))
+	_label(copy, featured.name, 38, TIER_TINT[featured.tier]).theme_type_variation = &"Display"
+	_label(copy, "%s   ·   %s" % [featured.tier, featured.detail], 23, Color("#c0cbd1"))
 	var bar := ProgressBar.new()
 	bar.max_value = maxi(int(featured.goal), 1)
 	bar.value = mini(int(profile[featured.metric]), int(featured.goal))
 	bar.show_percentage = false
-	bar.custom_minimum_size.y = 14
+	bar.custom_minimum_size.y = 18
 	copy.add_child(bar)
 	_label(copy, "%d of %d trophies earned" % [earned_count, Progress.MEDALS.size()], 22, Color("#f2d08a"))
 	var filters := HFlowContainer.new()
@@ -664,14 +665,29 @@ func _close_trophy() -> void:
 func _trophy_card(parent: Control, medal: Dictionary, profile: Dictionary) -> void:
 	var earned: String = profile.earned.get(medal.id, "")
 	var card := Button.new()
-	card.theme_type_variation = &"GameButtonSecondary"
-	card.custom_minimum_size = Vector2(0, 196)
+	card.custom_minimum_size = Vector2(0, 172)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.clip_contents = true
+	var plaque := StyleBoxFlat.new()
+	plaque.bg_color = Color("#16222ce6")
+	plaque.border_color = Color(TIER_TINT[medal.tier], 0.55)
+	plaque.set_border_width_all(1)
+	plaque.border_width_left = 5
+	plaque.set_corner_radius_all(14)
+	plaque.content_margin_left = 16
+	plaque.content_margin_right = 12
+	plaque.content_margin_top = 10
+	plaque.content_margin_bottom = 10
+	card.add_theme_stylebox_override("normal", plaque)
+	var hot: StyleBoxFlat = plaque.duplicate()
+	hot.bg_color = Color("#1d2c38f2")
+	hot.border_color = Color(TIER_TINT[medal.tier], 0.9)
+	card.add_theme_stylebox_override("hover", hot)
+	card.add_theme_stylebox_override("pressed", hot)
 	parent.add_child(card)
 	var box := VBoxContainer.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	box.offset_left = 12
+	box.offset_left = 20
 	box.offset_right = -12
 	box.offset_top = 10
 	box.offset_bottom = -10
@@ -679,22 +695,22 @@ func _trophy_card(parent: Control, medal: Dictionary, profile: Dictionary) -> vo
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 10)
 	box.add_child(top)
-	var emblem := _texture(ART[medal.tier], Vector2(58, 58))
+	var emblem := _texture(ART[medal.tier], Vector2(64, 64))
 	emblem.modulate = Color.WHITE if not earned.is_empty() else Color("#929699")
 	top.add_child(emblem)
 	var copy := VBoxContainer.new()
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(copy)
-	_label(copy, medal.name, 24, TIER_TINT[medal.tier]).theme_type_variation = &"Display"
-	_label(copy, medal.tier, 18, TIER_TINT[medal.tier]).theme_type_variation = &"Stats"
+	_label(copy, medal.name, 25, TIER_TINT[medal.tier]).theme_type_variation = &"Display"
+	_label(copy, medal.tier, 19, TIER_TINT[medal.tier]).theme_type_variation = &"Stats"
 	var current := mini(int(profile[medal.metric]), int(medal.goal))
 	var bar := ProgressBar.new()
 	bar.max_value = maxi(int(medal.goal), 1)
 	bar.value = current
 	bar.show_percentage = false
-	bar.custom_minimum_size.y = 10
+	bar.custom_minimum_size.y = 12
 	box.add_child(bar)
-	_label(box, ("Earned " + earned) if not earned.is_empty() else "%d / %d" % [current, medal.goal], 18,
+	_label(box, ("Earned " + earned) if not earned.is_empty() else "%d / %d" % [current, medal.goal], 19,
 		Color("#8fd8b0") if not earned.is_empty() else Color("#c0cbd1"))
 	# Let taps anywhere on the card reach the button itself.
 	for child in box.find_children("*", "Control", true, false):
@@ -991,13 +1007,13 @@ func _garage_machines(xp: int, available: bool, selected: bool, dozing: bool) ->
 		preferences.excavator = value
 		_draw_tab.call_deferred(3))
 	picker.disabled = not available
-	_label(_list, "First Swing and Loading Bay" if available else
+	_label(_list, "%d excavator-compatible contracts" % arm_sites if available else
 		"Earn %d XP to unlock the excavator" % Progress.EXCAVATOR_XP, 24, Color("#97a8b5"))
 	var blade := _option(_list, "Use bulldozer for debris clearing", dozing, func(value: bool) -> void:
 		preferences.bulldozer = value
 		_draw_tab.call_deferred(3))
 	blade.disabled = xp < Progress.DOZER_XP
-	_label(_list, "Clear the Drive and Clear Access" if not blade.disabled else
+	_label(_list, "%d contracts with a push bay" % dozer_sites if not blade.disabled else
 		"Earn %d XP to unlock the bulldozer" % Progress.DOZER_XP, 24, Color("#97a8b5"))
 	var tools := _copy(_row())
 	var hoist := _option(tools, "Precision Hoist", xp >= Progress.HOIST_XP and preferences.precision_hoist,
@@ -1066,6 +1082,29 @@ func _choice(title: String, items: Array[String], selected: int, change: Callabl
 
 
 func _settings() -> void:
+	var views := HFlowContainer.new()
+	views.add_theme_constant_override("h_separation", 8)
+	views.add_theme_constant_override("v_separation", 8)
+	_list.add_child(views)
+	var names := ["Display", "Audio", "Feedback", "Controls", "General"]
+	for index in range(names.size()):
+		var chip := _button(views, names[index], _open_settings.bind(index), index == _settings_view)
+		chip.custom_minimum_size.y = 76
+		chip.add_theme_font_size_override("font_size", 22)
+	match _settings_view:
+		1: _settings_audio()
+		2: _settings_feedback()
+		3: _settings_controls()
+		4: _settings_general()
+		_: _settings_display()
+
+
+func _open_settings(view: int) -> void:
+	_settings_view = view
+	_draw_tab(4)
+
+
+func _settings_display() -> void:
 	_section("Display")
 	# Fixtures rely on these two being the first OptionButtons on the page.
 	_choice("Graphics", ["Automatic", "Low", "Medium"], preferences.quality,
@@ -1076,6 +1115,8 @@ func _settings() -> void:
 	_option(_list, "Larger objectives and stronger controls", preferences.large_hud,
 		func(value: bool) -> void: preferences.large_hud = value)
 
+
+func _settings_audio() -> void:
 	_section("Audio")
 	_option(_list, "Master audio", preferences.audio, func(value: bool) -> void: preferences.audio = value)
 	_option(_list, "Music", preferences.music, func(value: bool) -> void: preferences.music = value)
@@ -1084,12 +1125,16 @@ func _settings() -> void:
 	_volume("Sound effects volume", preferences.sfx_volume, func(value: float) -> void: preferences.sfx_volume = value)
 	_button(_list, "Test sound", _test_sound)
 
+
+func _settings_feedback() -> void:
 	_section("Feedback")
 	_option(_list, "Reduce motion", preferences.reduced, func(value: bool) -> void: preferences.reduced = value)
 	_choice("Vibration", ["Off", "Low", "Standard"], preferences.haptic_intensity,
 		func(index: int) -> void: preferences.set_vibration_level(index))
 	_option(_list, "Camera shake", preferences.camera_shake, func(value: bool) -> void: preferences.camera_shake = value)
 
+
+func _settings_controls() -> void:
 	_section("Controls")
 	_option(_list, "Left-handed layout", preferences.left_handed,
 		func(value: bool) -> void: preferences.left_handed = value)
@@ -1116,6 +1161,9 @@ func _settings() -> void:
 		picker.get_popup().add_theme_font_size_override("font_size", 25)
 		picker.select(preferences.orientation)
 		picker.item_selected.connect(preferences.set_orientation)
+
+
+func _settings_general() -> void:
 	_section("General")
 	var about := _copy(_row())
 	_label(about, "Demolition King", 30, Color("#ffd43b")).theme_type_variation = &"Display"

@@ -36,7 +36,8 @@ func _run() -> void:
 	var pull := gesture.swing_area.get_center()
 	var hoist := gesture.hoist_area.get_center()
 	gesture.touch(0, left, true, false, false, 100)
-	gesture.drag(0, left + Vector2(-85, 0))
+	# Full throw: the joystick radius is 96 px, so pull past it.
+	gesture.drag(0, left + Vector2(-105, 0))
 	_check(_drive == Vector2.LEFT, "Floating joystick drives before release")
 	gesture.touch(1, Vector2(455, 985), true, false, false, 150)
 	gesture.drag(1, Vector2(510, 985))

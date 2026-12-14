@@ -90,7 +90,9 @@ func _build_ui() -> void:
 	_overlay.modulate.a = 1.0
 	_wash.gradient = Gradient.new()
 	_wash.gradient.offsets = PackedFloat32Array([0.0, 0.58, 0.76, 1.0])
-	_wash.gradient.colors = PackedColorArray([Color("#082d59"), Color("#0a4162fa"), Color("#123d5bcc"), Color("#123d5b00")])
+	# Lighter than before above the sheet: the crane is the hero and should
+	# not sit under an almost opaque wash.
+	_wash.gradient.colors = PackedColorArray([Color("#082d59f2"), Color("#0a4162a6"), Color("#123d5b66"), Color("#123d5b00")])
 	_shade.texture = _wash
 	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.add_child(_shade)
@@ -102,8 +104,8 @@ func _build_ui() -> void:
 	_stack.add_child(header)
 	var plate := PanelContainer.new()
 	var enamel := StyleBoxFlat.new()
-	enamel.bg_color = Color.WHITE
-	enamel.border_color = Color("#eab83f")
+	enamel.bg_color = Color("#202b38")
+	enamel.border_color = Color("#ffd43b")
 	enamel.set_border_width_all(3)
 	enamel.set_corner_radius_all(100)
 	enamel.set_content_margin_all(4)
@@ -117,7 +119,12 @@ func _build_ui() -> void:
 	void fragment() {
 		vec2 p = UV - vec2(0.5);
 		vec4 tex = texture(TEXTURE, p * 0.73 + vec2(0.5));
-		COLOR = vec4(tex.rgb, tex.a * (1.0 - smoothstep(0.485, 0.495, length(p))));
+		// The brand art ships on white; key it out so the mark reads as a
+		// gold emblem instead of a white disk.
+		float paper = min(min(tex.r, tex.g), tex.b);
+		float alpha = tex.a * (1.0 - smoothstep(0.80, 0.97, paper));
+		alpha *= 1.0 - smoothstep(0.485, 0.495, length(p));
+		COLOR = vec4(tex.rgb, alpha);
 	}"""
 	_logo.material = mask
 	_logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -168,7 +175,12 @@ func _build_ui() -> void:
 	void fragment() {
 		vec2 p = UV - vec2(0.5);
 		vec4 tex = texture(TEXTURE, p * 0.73 + vec2(0.5));
-		COLOR = vec4(tex.rgb, tex.a * (1.0 - smoothstep(0.485, 0.495, length(p))));
+		// The brand art ships on white; key it out so the mark reads as a
+		// gold emblem instead of a white disk.
+		float paper = min(min(tex.r, tex.g), tex.b);
+		float alpha = tex.a * (1.0 - smoothstep(0.80, 0.97, paper));
+		alpha *= 1.0 - smoothstep(0.485, 0.495, length(p));
+		COLOR = vec4(tex.rgb, alpha);
 	}"""
 	_hero_logo.material = hero_mask
 	_hero_logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -274,6 +286,7 @@ func _action(parent: Control, title: String, action: Callable, primary := false)
 	if parent != _overlay:
 		button.icon = load("res://assets/ui/menu/%s.svg" % key)
 		button.add_theme_constant_override("h_separation", 10)
+		button.add_theme_constant_override("icon_max_width", 72)
 		button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT if primary else HORIZONTAL_ALIGNMENT_CENTER
 		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER if primary else VERTICAL_ALIGNMENT_TOP
 		if not primary:

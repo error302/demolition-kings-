@@ -1,5 +1,9 @@
 # Testing
 
+## 0.23.0 visual-audit response · 2026-12-14
+
+Audit source: `build/m7/visual-audit.html` (rendered from `6536038` with fresh desktop captures). Changes: larger raised touch controls, white-keyed logo shaders and a lighter menu wash, sub-tabbed Settings, larger trophy emblems/plaques, larger contract thumbnails/titles, and catalog-derived garage counts. Verified by `menu_flow_smoke` (54), `display_smoke` (16), `landscape_gesture_smoke` (16; its full-throw drag now matches the 96 px joystick radius) and `portrait_contract_controls_smoke` (6). Full standard runner: **STANDARD TESTS PASS** (24 fixtures + `check_loop_seams`) on a loaded machine (campaign 610.82s, bulldozer 347.10s, pendulum comparison 349.70s; timings are not meaningful under load). Not verified: on-device visual acceptance.
+
 ## 0.23.0 UI Phases 4–7 · 2026-12-14
 
 Contracts and Settings redesign verified by `menu_flow_smoke` (54 checks) and `display_smoke` (16 checks). Briefing polish verified by `framing_capture --all-sites` (66 checks, 30/30 sites, all layout tiers) and `menu_flow_smoke` (54). Garage showroom, Trophy Room and Career pages verified by `menu_flow_smoke` (54; every hub builds and closes). HUD/pause changes re-verified by `display_smoke` (16, including the real Stack Yard swing and settlement) and `menu_flow_smoke` (54); Store and Settings General changes by `menu_flow_smoke` and `economy_smoke`. The Free Demolition selector and localization seam are covered by `sandbox_smoke` (18: the board opens in sandbox, shows the selection page, an exit and Play free site actions, plus the pre-existing save-invariance checks). Final full runner on the finished code: **STANDARD TESTS PASS** — 24 fixtures (`run_standard_tests.ps1`, Jobs 3) plus `check_loop_seams`. Slowest: campaign 293.93s, excavator 167.93s, final contracts 82.75s. No device run for this slice; the new layouts were not re-captured on hardware.
