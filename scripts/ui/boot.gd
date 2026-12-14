@@ -5,7 +5,7 @@ extends Control
 # immediate and there is no frozen frame.
 
 const MENU := "res://scenes/ui/main_menu.tscn"
-const MARK := preload("res://assets/branding/launcher-safe.png")
+const MARK := preload("res://assets/branding/logo-transparent.png")
 const Preferences := preload("res://scripts/ui/reward_preferences.gd")
 const MINIMUM_HOLD_MS := 1500
 const TIPS := [

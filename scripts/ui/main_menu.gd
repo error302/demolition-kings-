@@ -14,7 +14,7 @@ const SoundLibrary := preload("res://scripts/gameplay/sound_library.gd")
 const DailyJob := preload("res://scripts/gameplay/daily_job.gd")
 const GameButton := preload("res://scripts/ui/components/game_button.gd")
 const CurrencyCounter := preload("res://scripts/ui/components/currency_counter.gd")
-const BRAND := preload("res://assets/branding/launcher-safe.png")
+const BRAND := preload("res://assets/branding/logo-transparent.png")
 
 const HUB := {
 	"contracts": "res://scenes/contracts/hub_contracts.tscn",
@@ -104,7 +104,7 @@ func _build_ui() -> void:
 	_stack.add_child(header)
 	var plate := PanelContainer.new()
 	var enamel := StyleBoxFlat.new()
-	enamel.bg_color = Color("#202b38")
+	enamel.bg_color = Color(0, 0, 0, 0)
 	enamel.border_color = Color("#ffd43b")
 	enamel.set_border_width_all(3)
 	enamel.set_corner_radius_all(100)
@@ -118,19 +118,15 @@ func _build_ui() -> void:
 	mask.shader.code = """shader_type canvas_item;
 	void fragment() {
 		vec2 p = UV - vec2(0.5);
-		vec4 tex = texture(TEXTURE, p * 0.73 + vec2(0.5));
-		// The brand art ships on white; key it out so the mark reads as a
-		// gold emblem instead of a white disk.
-		float paper = min(min(tex.r, tex.g), tex.b);
-		float alpha = tex.a * (1.0 - smoothstep(0.80, 0.97, paper));
-		alpha *= 1.0 - smoothstep(0.485, 0.495, length(p));
+		vec4 tex = texture(TEXTURE, UV);
+		float alpha = tex.a * (1.0 - smoothstep(0.485, 0.495, length(p)));
 		COLOR = vec4(tex.rgb, alpha);
 	}"""
 	_logo.material = mask
 	_logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_logo.custom_minimum_size = Vector2(152, 152)
+	_logo.custom_minimum_size = Vector2(176, 176)
 	plate.add_child(_logo)
 	var identity := VBoxContainer.new()
 	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -174,19 +170,15 @@ func _build_ui() -> void:
 	hero_mask.shader.code = """shader_type canvas_item;
 	void fragment() {
 		vec2 p = UV - vec2(0.5);
-		vec4 tex = texture(TEXTURE, p * 0.73 + vec2(0.5));
-		// The brand art ships on white; key it out so the mark reads as a
-		// gold emblem instead of a white disk.
-		float paper = min(min(tex.r, tex.g), tex.b);
-		float alpha = tex.a * (1.0 - smoothstep(0.80, 0.97, paper));
-		alpha *= 1.0 - smoothstep(0.485, 0.495, length(p));
+		vec4 tex = texture(TEXTURE, UV);
+		float alpha = tex.a * (1.0 - smoothstep(0.485, 0.495, length(p)));
 		COLOR = vec4(tex.rgb, alpha);
 	}"""
 	_hero_logo.material = hero_mask
 	_hero_logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_hero_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_hero_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_hero_logo.custom_minimum_size = Vector2(280, 280)
+	_hero_logo.custom_minimum_size = Vector2(340, 340)
 	_hero_logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.add_child(_hero_logo)
 	var gap := Control.new()
@@ -385,7 +377,8 @@ func _layout() -> void:
 	_switch.position = Vector2(_safe.end.x - _switch.size.x - 36, _safe.position.y + 32)
 	_counters.reset_size()
 	_counters.position = _safe.position + Vector2(36, 32)
-	_hero_logo.position = Vector2(_safe.get_center().x - 140, _safe.position.y + 12)
+	_hero_logo.position = Vector2(_safe.get_center().x - 170, _safe.position.y + 12)
+	_logo.visible = portrait
 	_world.compose(_portrait)
 	var width := minf(_safe.size.x - 96.0, 940.0 if portrait else 720.0)
 	_stack.size.x = width

@@ -9,7 +9,8 @@ signal reset_requested(point: Vector2)
 
 enum Action { DRIVE, SWING, HOIST, CAMERA }
 
-const RADIUS := 96.0
+const RADIUS := 112.0
+const DRIVE_RANGE := 96.0
 const SWING_RANGE := 190.0
 const SWING_DEADZONE := 22.0
 const GOLD := Color("#ffd43b")
@@ -62,18 +63,18 @@ func _process(delta: float) -> void:
 
 
 func _draw_guide() -> void:
-	var origin := swing_area.get_center() + Vector2(0, 132)
-	var tip := origin + Vector2(31, -maxf(210.0, SWING_RANGE / maxf(0.5, sensitivity)))
-	var arrow := PackedVector2Array([tip + Vector2(-29, 27), tip, tip + Vector2(23, 35)])
+	var origin := swing_area.get_center() + Vector2(0, 150)
+	var tip := origin + Vector2(34, -maxf(220.0, SWING_RANGE / maxf(0.5, sensitivity)))
+	var arrow := PackedVector2Array([tip + Vector2(-32, 30), tip, tip + Vector2(26, 39)])
 	for outline in [true, false]:
 		var color := INK if outline else Color("#ffcf36")
-		var width := 18.0 if outline else 9.0
+		var width := 20.0 if outline else 10.0
 		draw_line(origin, tip, color, width, true)
 		draw_polyline(arrow, color, width, true)
 	var thumb := origin.lerp(tip, smoothstep(0.1, 0.82, _phase))
-	draw_circle(thumb, 36, INK, true, -1, true)
-	draw_circle(thumb, 28, Color.WHITE, false, 5, true)
-	draw_circle(thumb, 17, GOLD, true, -1, true)
+	draw_circle(thumb, 42, INK, true, -1, true)
+	draw_circle(thumb, 34, Color.WHITE, false, 5, true)
+	draw_circle(thumb, 20, GOLD, true, -1, true)
 
 
 func _ready() -> void:
@@ -86,11 +87,11 @@ func layout(rect: Rect2, left_handed := false) -> void:
 	var end := rect.end
 	# Keep the controls clear of the screen edge and large enough for a
 	# thumb: the bottom strip is the most comfortable reach zone.
-	var bottom := end.y - 34.0
-	drive_area = Rect2(rect.position.x, bottom - 264.0, 322.0, 264.0)
+	var bottom := end.y - 54.0
+	drive_area = Rect2(rect.position.x, bottom - 300.0, 340.0, 300.0)
 	swing_area = Rect2(rect.position + rect.size * Vector2(0.50, 0.23),
 		rect.size * Vector2(0.50, 0.77))
-	hoist_area = Rect2(end.x - 150.0, bottom - 276.0, 140.0, 276.0)
+	hoist_area = Rect2(end.x - 158.0, bottom - 312.0, 148.0, 312.0)
 	if left_handed:
 		var mirror := rect.position.x + end.x
 		drive_area.position.x = mirror - drive_area.end.x
@@ -193,7 +194,7 @@ func drag(index: int, point: Vector2) -> bool:
 	_points[index] = point
 	match _owners[index]:
 		Action.DRIVE:
-			var stick := (point - _origins[index]) / RADIUS
+			var stick := (point - _origins[index]) / DRIVE_RANGE
 			var speed := clampf((stick.length() - 0.12) / 0.88 * sensitivity, 0.0, 1.0)
 			driven.emit(stick.normalized() * speed)
 		Action.HOIST:
@@ -256,19 +257,19 @@ func _draw() -> void:
 	draw_circle(stick_origin, RADIUS * 0.72, Color("#c4b69460"), false, 1.0, true)
 	for step in range(4):
 		var tick := Vector2.RIGHT.rotated(PI * 0.5 * step)
-		draw_line(stick_origin + tick * 78.0, stick_origin + tick * 90.0, GOLD, 2.0, true)
-	draw_circle(stick_tip, 64.0 if strong else 54.0, GOLD, true, -1.0, true)
+		draw_line(stick_origin + tick * 94.0, stick_origin + tick * 106.0, GOLD, 2.5, true)
+	draw_circle(stick_tip, 72.0 if strong else 62.0, GOLD, true, -1.0, true)
 	var font := get_theme_default_font()
 	var label_color := Color("#f2efe6", 0.92)
-	var drive_pos := stick_origin + Vector2(-50, RADIUS + 38)
-	drive_pos.x = clampf(drive_pos.x, drive_area.position.x, maxf(drive_area.position.x, drive_area.end.x - 100.0))
+	var drive_pos := stick_origin + Vector2(-55, RADIUS + 44)
+	drive_pos.x = clampf(drive_pos.x, drive_area.position.x, maxf(drive_area.position.x, drive_area.end.x - 110.0))
 	drive_pos.y = minf(drive_pos.y, drive_area.end.y - 8.0)
-	draw_string_outline(font, drive_pos, "DRIVE", HORIZONTAL_ALIGNMENT_CENTER, 100.0, 30, 7, Color("#182129", 0.85))
-	draw_string(font, drive_pos, "DRIVE", HORIZONTAL_ALIGNMENT_CENTER, 100.0, 30, label_color)
+	draw_string_outline(font, drive_pos, "DRIVE", HORIZONTAL_ALIGNMENT_CENTER, 110.0, 32, 7, Color("#182129", 0.85))
+	draw_string(font, drive_pos, "DRIVE", HORIZONTAL_ALIGNMENT_CENTER, 110.0, 32, label_color)
 	if not bulldozer:
-		var swing_pos := swing_area.position + Vector2(14, 40)
-		draw_string_outline(font, swing_pos, "SWING", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 30, 7, Color("#182129", 0.8))
-		draw_string(font, swing_pos, "SWING", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 30, Color("#f2efe6", 0.8))
+		var swing_pos := swing_area.position + Vector2(14, 44)
+		draw_string_outline(font, swing_pos, "SWING", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 32, 7, Color("#182129", 0.8))
+		draw_string(font, swing_pos, "SWING", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 32, Color("#f2efe6", 0.8))
 	for index in _owners:
 		if _owners[index] == Action.SWING:
 			var origin := _origins[index]
@@ -293,14 +294,14 @@ func _draw() -> void:
 		if not after_direction.is_zero_approx():
 			draw_polyline(PackedVector2Array([_after_tip - after_direction.rotated(0.55) * 26.0, _after_tip,
 				_after_tip - after_direction.rotated(-0.55) * 26.0]), after_color, 4.0, true)
-	var lift_center := hoist_area.get_center() - Vector2(0, 16)
-	draw_style_box(_rail, Rect2(lift_center - Vector2(28, 86), Vector2(56, 172)))
-	draw_line(lift_center - Vector2(0, 60), lift_center + Vector2(0, 60), GOLD.darkened(0.45), 3.0, true)
-	draw_circle(lift_center + Vector2(0, lerpf(60.0, -60.0, _height)), 40.0 if strong else 32.0, GOLD, true, -1.0, true)
-	var height_pos := lift_center + Vector2(-50, 146)
-	draw_string_outline(font, height_pos, "HEIGHT", HORIZONTAL_ALIGNMENT_CENTER, 100.0, 30, 7, Color("#182129", 0.85))
-	draw_string(font, height_pos, "HEIGHT", HORIZONTAL_ALIGNMENT_CENTER, 100.0, 30, label_color)
-	var hook := lift_center + Vector2(0, 108)
+	var lift_center := hoist_area.get_center() - Vector2(0, 20)
+	draw_style_box(_rail, Rect2(lift_center - Vector2(32, 98), Vector2(64, 196)))
+	draw_line(lift_center - Vector2(0, 70), lift_center + Vector2(0, 70), GOLD.darkened(0.45), 3.5, true)
+	draw_circle(lift_center + Vector2(0, lerpf(70.0, -70.0, _height)), 46.0 if strong else 38.0, GOLD, true, -1.0, true)
+	var height_pos := lift_center + Vector2(-55, 164)
+	draw_string_outline(font, height_pos, "HEIGHT", HORIZONTAL_ALIGNMENT_CENTER, 110.0, 32, 7, Color("#182129", 0.85))
+	draw_string(font, height_pos, "HEIGHT", HORIZONTAL_ALIGNMENT_CENTER, 110.0, 32, label_color)
+	var hook := lift_center + Vector2(0, 124)
 	if bulldozer:
 		draw_polyline(PackedVector2Array([hook + Vector2(-16, -10), hook + Vector2(-12, 0), hook + Vector2(12, 0), hook + Vector2(16, -10)]), GOLD, 4.0, true)
 		return

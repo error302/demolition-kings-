@@ -122,6 +122,7 @@ func _ready() -> void:
 	$Environment.environment.sky = SKY
 	$Site.add_child(STREET.instantiate())
 	Materials.valley($Site)
+	Materials.dress($Site)
 	$Site.add_child(BAY.instantiate())
 	if spec.scenery:
 		_scenery = spec.scenery.instantiate()

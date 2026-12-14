@@ -42,7 +42,7 @@ var preferences: Preferences
 var _save: Save
 var _list: VBoxContainer
 const TABS := ["Contracts", "Trophy Room", "Career", "Garage", "Settings", "Store"]
-var _tabs: HFlowContainer
+var _tabs: HBoxContainer
 var _selected_tab := 0
 var _tab_buttons: Array[Button] = []
 var _close: Button
@@ -84,11 +84,14 @@ func _ready() -> void:
 	_headline.theme_type_variation = &"Title"
 	_summary = _label(headings, "", 28)
 	_close = _button(header, "Back to site", func() -> void: closed.emit())
-	_tabs = HFlowContainer.new()
-	_tabs.add_theme_constant_override("h_separation", 10)
-	_tabs.add_theme_constant_override("v_separation", 8)
+	_tabs = HBoxContainer.new()
+	_tabs.add_theme_constant_override("separation", 8)
 	for index in range(TABS.size()):
 		var tab := _button(_tabs, TABS[index], _draw_tab.bind(index))
+		# One equal-width row at every aspect: no orphan tab on a second line.
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab.custom_minimum_size = Vector2(0, 84)
+		tab.add_theme_font_size_override("font_size", 21)
 		_tab_buttons.append(tab)
 	column.add_child(_tabs)
 	_scroll = ScrollContainer.new()
@@ -142,7 +145,7 @@ func _layout_scroll() -> void:
 	if is_instance_valid(_home_preview):
 		_home_preview.custom_minimum_size.y = clampf(_panel_size.y * 0.56, 280.0, 1130.0)
 	elif _selected_tab == 0 and _catalog.visible and _save:
-		var available := clampi(floori((_panel_size.y - 620.0) / 150.0), 2, 9)
+		var available := clampi(floori((_panel_size.y - 545.0) / 150.0), 2, 9)
 		if available != _page_size:
 			_contract_page = floori(float(_contract_page * _page_size) / available)
 			_page_size = available
@@ -252,8 +255,9 @@ func _contracts(profile: Dictionary) -> void:
 	_list.add_child(districts)
 	for district: String in ["", "Residential", "Commercial", "Industrial"]:
 		_district_card(districts, district, {
-			"": "stack_yard", "Residential": "first_swing",
-			"Commercial": "loading_bay", "Industrial": "kings_contract"}[district])
+			"": "stack_yard", "Residential": "cedar_house",
+			"Commercial": "warehouse_row", "Industrial": "kings_contract"}[district],
+			_district_detail(district))
 	_district_summary(sites)
 	if ordered.is_empty():
 		_label(_list, "All stars earned. Choose another district or show all contracts to replay.", 31, Color("#65c993"))
@@ -263,15 +267,9 @@ func _contracts(profile: Dictionary) -> void:
 		var spec := Catalog.SPECS[index]
 		var best := _save.best(spec.id)
 		var row := _row()
-		var thumb := TextureRect.new()
-		thumb.texture = _thumbnail(spec.id)
-		thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		thumb.custom_minimum_size = Vector2(208, 117)
-		thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(thumb)
+		row.add_child(_thumb_rect(spec.id, Vector2(224, 126)))
 		var copy := _copy(row)
-		_label(copy, "%02d    %s" % [Catalog.ORDER.find(index) + 1, spec.title], 36).theme_type_variation = &"Display"
+		_label(copy, "%02d    %s" % [Catalog.ORDER.find(index) + 1, spec.title], 37).theme_type_variation = &"Display"
 		_label(copy, "%s   /   %s" % [spec.district, spec.category_name()], 25, Color("#b9c6ce"))
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 14)
@@ -285,18 +283,18 @@ func _contracts(profile: Dictionary) -> void:
 			var unit := "move" if spec.collection_bay.has_area() else "swing"
 			var mark_suffix := "  ·  ◆ King's Mark" if bool(record.get("mark", false)) else ""
 			_label(copy, "Best  %d%% demolition  ·  %d %s%s" % [int(record.score), swings,
-				unit if swings == 1 else unit + "s", mark_suffix], 22, Color("#efc774"))
+				unit if swings == 1 else unit + "s", mark_suffix], 23, Color("#efc774"))
 		var side := VBoxContainer.new()
-		side.add_theme_constant_override("separation", 2)
+		side.add_theme_constant_override("separation", 4)
 		side.alignment = BoxContainer.ALIGNMENT_CENTER
 		row.add_child(side)
 		_chip(side, "%d–%d coins" % [Rules.reward(1, best), Rules.reward(3, best)], Color("#ffd43b"))
 		_chip(side, "%d–%d XP" % [Progress.xp_grant(1, best), Progress.xp_grant(3, best)], Color("#46a5ff"))
 		var inspect := Button.new()
 		inspect.text = "Play free" if Save.sandbox else ("Replay" if best > 0 else "Play")
-		inspect.custom_minimum_size = Vector2(168, 110)
+		inspect.custom_minimum_size = Vector2(176, 112)
 		inspect.theme_type_variation = &"PrimaryButton"
-		inspect.add_theme_font_size_override("font_size", 27)
+		inspect.add_theme_font_size_override("font_size", 29)
 		side.add_child(inspect)
 		inspect.pressed.connect(show_briefing.bind(index))
 	if ordered.size() <= _page_size:
@@ -371,13 +369,7 @@ func _free_demolition(profile: Dictionary) -> void:
 		var index: int = sites[row_index]
 		var spec := Catalog.SPECS[index]
 		var row := _row()
-		var thumb := TextureRect.new()
-		thumb.texture = _thumbnail(spec.id)
-		thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		thumb.custom_minimum_size = Vector2(176, 99)
-		thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(thumb)
+		row.add_child(_thumb_rect(spec.id, Vector2(224, 126)))
 		var copy := _copy(row)
 		_label(copy, "%02d    %s" % [Catalog.ORDER.find(index) + 1, spec.title], 33).theme_type_variation = &"Display"
 		var facts := "%s   /   %s   ·   %d%% target" % [spec.district, spec.category_name(), spec.target_percent]
@@ -416,11 +408,50 @@ func _thumbnail(id: String) -> Texture2D:
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
 
-func _district_card(parent: Control, district: String, art: String) -> void:
+## Fixed-aspect framed render. The frame never stretches with the row, so
+## the artwork stays a clean landscape crop instead of a tall squeezed card.
+func _thumb_rect(id: String, size: Vector2) -> PanelContainer:
+	var frame := PanelContainer.new()
+	frame.custom_minimum_size = size
+	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("#0e1a23")
+	style.border_color = Color("#40566b")
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(10)
+	style.content_margin_left = 0
+	style.content_margin_right = 0
+	style.content_margin_top = 0
+	style.content_margin_bottom = 0
+	frame.add_theme_stylebox_override("panel", style)
+	var thumb := TextureRect.new()
+	thumb.texture = _thumbnail(id)
+	thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	thumb.custom_minimum_size = size
+	thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(thumb)
+	return frame
+
+
+func _district_detail(district: String) -> String:
+	var stars := 0
+	var count := 0
+	for index: int in Catalog.ORDER:
+		var spec := Catalog.SPECS[index]
+		if district.is_empty() or spec.district == district:
+			count += 1
+			stars += _save.best(spec.id)
+	return "%d sites   ·   %d stars" % [count, stars]
+
+
+func _district_card(parent: Control, district: String, art: String, detail := "") -> void:
 	var selected := district == _district
 	var card := Button.new()
 	card.theme_type_variation = &"PrimaryButton" if selected else &"GameButtonSecondary"
-	card.custom_minimum_size = Vector2(0, 152)
+	card.custom_minimum_size = Vector2(0, 196)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.clip_contents = true
 	parent.add_child(card)
@@ -436,7 +467,7 @@ func _district_card(parent: Control, district: String, art: String) -> void:
 	image.texture = _thumbnail(art)
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	image.custom_minimum_size.y = 96
+	image.custom_minimum_size.y = 102
 	image.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(image)
@@ -447,6 +478,14 @@ func _district_card(parent: Control, district: String, art: String) -> void:
 	title.add_theme_color_override("font_color", Color("#182129") if selected else Color("#fff5df"))
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(title)
+	if not detail.is_empty():
+		var sub := Label.new()
+		sub.text = detail
+		sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		sub.add_theme_font_size_override("font_size", 18)
+		sub.add_theme_color_override("font_color", Color("#5c4300") if selected else Color("#c0cbd1"))
+		sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(sub)
 	card.pressed.connect(_open_district.bind(district))
 
 
@@ -501,7 +540,7 @@ func _difficulty_bars(level: int) -> HBoxContainer:
 	bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for index in range(3):
 		var bar := ColorRect.new()
-		bar.custom_minimum_size = Vector2(26, 10)
+		bar.custom_minimum_size = Vector2(30, 11)
 		bar.color = Color("#ffd43b") if index < level else Color("#4a5864")
 		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		bars.add_child(bar)
@@ -513,14 +552,14 @@ func _star_row(earned: int) -> HBoxContainer:
 	stars.add_theme_constant_override("separation", 2)
 	stars.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for star in range(3):
-		stars.add_child(_texture(ON if star < earned else OFF, Vector2(38, 38)))
+		stars.add_child(_texture(ON if star < earned else OFF, Vector2(42, 42)))
 	return stars
 
 
 func _chip(parent: Control, text: String, tint: Color) -> Label:
 	var chip := Label.new()
 	chip.text = text
-	chip.add_theme_font_size_override("font_size", 22)
+	chip.add_theme_font_size_override("font_size", 24)
 	chip.add_theme_color_override("font_color", tint)
 	chip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -610,7 +649,7 @@ func _trophies(profile: Dictionary) -> void:
 	var summary := HBoxContainer.new()
 	summary.add_theme_constant_override("separation", 16)
 	plate.add_child(summary)
-	var emblem := _texture(ART[featured.tier], Vector2(160, 160))
+	var emblem := _texture(ART[featured.tier], Vector2(190, 190))
 	emblem.modulate = Color.WHITE if profile.earned.has(featured.id) else Color("#929699")
 	summary.add_child(emblem)
 	var copy := _copy(summary)
@@ -665,7 +704,7 @@ func _close_trophy() -> void:
 func _trophy_card(parent: Control, medal: Dictionary, profile: Dictionary) -> void:
 	var earned: String = profile.earned.get(medal.id, "")
 	var card := Button.new()
-	card.custom_minimum_size = Vector2(0, 172)
+	card.custom_minimum_size = Vector2(0, 184)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.clip_contents = true
 	var plaque := StyleBoxFlat.new()
@@ -695,7 +734,7 @@ func _trophy_card(parent: Control, medal: Dictionary, profile: Dictionary) -> vo
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 10)
 	box.add_child(top)
-	var emblem := _texture(ART[medal.tier], Vector2(64, 64))
+	var emblem := _texture(ART[medal.tier], Vector2(74, 74))
 	emblem.modulate = Color.WHITE if not earned.is_empty() else Color("#929699")
 	top.add_child(emblem)
 	var copy := VBoxContainer.new()
@@ -966,7 +1005,7 @@ func _garage(profile: Dictionary) -> void:
 	var dozing := xp >= Progress.DOZER_XP and preferences.bulldozer
 	var coastal := preferences.coastal and _save.tier("coast") > 0
 	var machine := SitePreview.new()
-	machine.custom_minimum_size.y = 365
+	machine.custom_minimum_size.y = 470
 	_list.add_child(machine)
 	machine.present_machine(xp >= Progress.PAINT_XP and preferences.foundry_gold, selected, dozing)
 	if coastal:
@@ -1112,31 +1151,31 @@ func _settings_display() -> void:
 	_choice("Frame limit", ["By graphics", "30 FPS", "60 FPS"], preferences.frame_limit,
 		func(index: int) -> void: preferences.frame_limit = index)
 	_label(_list, "Automatic uses Low on devices up to 4 GB. Low targets 30 FPS with lighter effects and no sun shadows. Medium targets 60 FPS.", 24, Color("#97a8b5"))
-	_option(_list, "Larger objectives and stronger controls", preferences.large_hud,
+	_setting_option("Larger objectives and stronger controls", preferences.large_hud,
 		func(value: bool) -> void: preferences.large_hud = value)
 
 
 func _settings_audio() -> void:
 	_section("Audio")
-	_option(_list, "Master audio", preferences.audio, func(value: bool) -> void: preferences.audio = value)
-	_option(_list, "Music", preferences.music, func(value: bool) -> void: preferences.music = value)
+	_setting_option("Master audio", preferences.audio, func(value: bool) -> void: preferences.audio = value)
+	_setting_option("Music", preferences.music, func(value: bool) -> void: preferences.music = value)
 	_volume("Music volume", preferences.music_volume, func(value: float) -> void: preferences.music_volume = value)
-	_option(_list, "Sound effects", preferences.sound_effects, func(value: bool) -> void: preferences.sound_effects = value)
+	_setting_option("Sound effects", preferences.sound_effects, func(value: bool) -> void: preferences.sound_effects = value)
 	_volume("Sound effects volume", preferences.sfx_volume, func(value: float) -> void: preferences.sfx_volume = value)
 	_button(_list, "Test sound", _test_sound)
 
 
 func _settings_feedback() -> void:
 	_section("Feedback")
-	_option(_list, "Reduce motion", preferences.reduced, func(value: bool) -> void: preferences.reduced = value)
+	_setting_option("Reduce motion", preferences.reduced, func(value: bool) -> void: preferences.reduced = value)
 	_choice("Vibration", ["Off", "Low", "Standard"], preferences.haptic_intensity,
 		func(index: int) -> void: preferences.set_vibration_level(index))
-	_option(_list, "Camera shake", preferences.camera_shake, func(value: bool) -> void: preferences.camera_shake = value)
+	_setting_option("Camera shake", preferences.camera_shake, func(value: bool) -> void: preferences.camera_shake = value)
 
 
 func _settings_controls() -> void:
 	_section("Controls")
-	_option(_list, "Left-handed layout", preferences.left_handed,
+	_setting_option("Left-handed layout", preferences.left_handed,
 		func(value: bool) -> void: preferences.left_handed = value)
 	var sliders := GestureSettings.new()
 	_list.add_child(sliders)
@@ -1254,6 +1293,11 @@ func _option(row: BoxContainer, title: String, enabled: bool, apply: Callable) -
 		preferences.save_settings()
 		settings_changed.emit())
 	return toggle
+
+
+## Settings toggles sit on their own surface card instead of bare list rows.
+func _setting_option(title: String, enabled: bool, apply: Callable) -> CheckButton:
+	return _option(_copy(_row()), title, enabled, apply)
 
 
 func _button(parent: Control, title: String, action: Callable, primary := false) -> Button:

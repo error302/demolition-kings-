@@ -57,6 +57,7 @@ func _ready() -> void:
 func present(spec: Spec, bulldozer := false) -> void:
 	_world.add_child(STREET.instantiate())
 	Materials.valley(_world)
+	Materials.dress(_world)
 	_world.add_child(BAY.instantiate())
 	var ground := Graybox.box(_world, Vector3(0, -0.125, 0), Vector3(12, 0.25, 14), spec.ground)
 	ground.material_override = Materials.ground(spec.ground)
@@ -94,16 +95,63 @@ func present(spec: Spec, bulldozer := false) -> void:
 	_frame()
 
 
+## Indoor workshop dressing for machine previews: a raised platform, paneled
+## walls, cabinets, crates and a gantry. Meshes only, no colliders.
+func _workshop() -> void:
+	var floor := Graybox.box(_world, Vector3(0, -0.095, 2.0), Vector3(24.0, 0.18, 24.0), Color("#46545a"))
+	floor.material_override = Materials.ground(Color("#74838a"))
+	# Raised display platform with gold edge strips on the camera side.
+	Graybox.box(_world, Vector3(0, 0.06, 3.0), Vector3(6.4, 0.24, 6.4), Color("#2f3f49"))
+	Graybox.box(_world, Vector3(-3.18, 0.20, 3.0), Vector3(0.08, 0.05, 6.4), Color("#ffd43b"))
+	Graybox.box(_world, Vector3(0, 0.20, -0.16), Vector3(6.4, 0.05, 0.08), Color("#ffd43b"))
+	# Corner walls behind the machine (camera looks toward +X/+Z).
+	Graybox.box(_world, Vector3(6.0, 3.5, 0.0), Vector3(0.35, 7.0, 20.0), Color("#315264"))
+	Graybox.box(_world, Vector3(1.2, 3.5, 6.9), Vector3(20.0, 7.0, 0.35), Color("#284757"))
+	for z in [-6.0, -3.0, 0.5, 3.0, 5.5]:
+		Graybox.box(_world, Vector3(5.80, 3.5, z), Vector3(0.06, 7.0, 0.12), Color("#1d3342"))
+	for x in [-6.0, -3.5, -1.0, 1.5, 4.0, 6.5]:
+		Graybox.box(_world, Vector3(x, 3.5, 6.70), Vector3(0.12, 7.0, 0.06), Color("#1d3342"))
+	Graybox.box(_world, Vector3(5.79, 5.3, 0.0), Vector3(0.06, 0.35, 20.0), Color("#ffd43b"))
+	Graybox.box(_world, Vector3(1.2, 5.3, 6.69), Vector3(20.0, 0.35, 0.06), Color("#ffd43b"))
+	for x in [-2.4, 0.2, 2.8]:
+		Graybox.box(_world, Vector3(x, 4.4, 6.70), Vector3(1.7, 0.8, 0.06), Color("#9fc9d8"))
+	# Cabinets along the back wall.
+	var cabinet_colors := [Color("#8f3b34"), Color("#205f6b"), Color("#39434c")]
+	for i in range(cabinet_colors.size()):
+		var x := -2.4 + float(i) * 1.35
+		Graybox.box(_world, Vector3(x, 1.05, 6.25), Vector3(1.15, 2.1, 0.75), cabinet_colors[i])
+		Graybox.box(_world, Vector3(x, 1.55, 5.84), Vector3(0.7, 0.08, 0.06), Color("#ffd43b"))
+	# Crates and containers along the side wall.
+	Graybox.box(_world, Vector3(5.35, 0.55, -0.6), Vector3(1.0, 1.1, 1.6), Color("#7a5a35"))
+	Graybox.box(_world, Vector3(5.35, 1.65, -0.6), Vector3(1.0, 1.1, 1.6), Color("#33566b"))
+	Graybox.box(_world, Vector3(5.35, 0.45, 1.5), Vector3(1.0, 0.9, 1.2), Color("#4c5e67"))
+	# Gantry frame behind the platform.
+	Graybox.box(_world, Vector3(-4.4, 2.5, 6.3), Vector3(0.35, 5.0, 0.35), Color("#e8a81c"))
+	Graybox.box(_world, Vector3(4.4, 2.5, 6.3), Vector3(0.35, 5.0, 0.35), Color("#e8a81c"))
+	Graybox.box(_world, Vector3(0, 5.05, 6.3), Vector3(9.2, 0.4, 0.4), Color("#2b3942"))
+	Graybox.box(_world, Vector3(0, 4.5, 6.3), Vector3(0.16, 0.7, 0.16), Color("#182129"))
+	# Floodlight masts in the far corners.
+	for mast in [Vector3(-5.4, 0, -1.6), Vector3(5.3, 0, 6.1)]:
+		Graybox.box(_world, mast + Vector3(0, 1.9, 0), Vector3(0.14, 3.8, 0.14), Color("#39434c"))
+		Graybox.box(_world, mast + Vector3(0, 3.9, 0), Vector3(0.7, 0.3, 0.25), Color("#ffe9a8"))
+	# Barrels.
+	for barrel_at in [Vector3(-3.6, 0.45, 4.6), Vector3(-3.0, 0.45, 5.1), Vector3(4.8, 0.45, 3.4)]:
+		var barrel := CylinderMesh.new()
+		barrel.top_radius = 0.32
+		barrel.bottom_radius = 0.32
+		barrel.height = 0.9
+		barrel.radial_segments = 14
+		Graybox.solid(_world, barrel, barrel_at, Color("#8f3b34"))
+
+
 func present_machine(gold: bool, excavator := false, bulldozer := false) -> void:
 	_garage = true
 	_yaw = -1.96
 	_elevation = 0.24
-	_site_target = Vector3(0, 1.75, 2.55) if excavator else Vector3(0, 2.30, 2.0)
-	_site_distance = 7.0 if excavator else 8.7
+	_site_target = Vector3(0, 1.9, 3.0) if excavator else Vector3(0, 2.2, 3.0)
+	_site_distance = 6.4 if excavator else 7.2
 	_refresh_garage.call_deferred()
-	_world.add_child(STREET.instantiate())
-	Materials.valley(_world)
-	Graybox.box(_world, Vector3(0, -0.095, 0.0), Vector3(12.0, 0.18, 14.0), Color("#2b393c"))
+	_workshop()
 	var chassis := Crane.CHASSIS.instantiate()
 	_world.add_child(chassis)
 	var tracks := Crane.CrawlerTracks.new()
@@ -115,9 +163,9 @@ func present_machine(gold: bool, excavator := false, bulldozer := false) -> void
 		_machine = dozer
 		_machine.position.z = Crane.BASE.z
 		_world.add_child(_machine)
-		_site_target = Vector3(0, 1.2, 2.7)
+		_site_target = Vector3(0, 1.4, 3.0)
 		_yaw = -2.30
-		_site_distance = 7.1
+		_site_distance = 6.8
 		set_finish(gold)
 		return
 	if excavator:

@@ -1,5 +1,9 @@
 # Testing
 
+## 0.23.0 visual-audit fixes (second pass) · 2026-12-14
+
+Targeted verification before the full run: `menu_flow_smoke` 54, `display_smoke` 16, `landscape_gesture_smoke` 16, `portrait_contract_controls_smoke` 6 — all PASS. Visual recaptures (`build/m7/portrait.gd`, windowed) regenerated `live-main_menu/contracts/garage/trophy_room/settings/career/road.png`: single-row hub tabs, unclipped district detail lines, clean landscape thumbnails without HUD artifacts, workshop garage scene, transparent logo. Full standard runner: **STANDARD TESTS PASS** (24 fixtures + `check_loop_seams`); slowest campaign 292.76s, excavator 164.70s, final contracts 78.32s. Not verified: on-device visual acceptance (phone capture used for the contracts screen only).
+
 ## 0.23.0 visual-audit response · 2026-12-14
 
 Audit source: `build/m7/visual-audit.html` (rendered from `6536038` with fresh desktop captures). Changes: larger raised touch controls, white-keyed logo shaders and a lighter menu wash, sub-tabbed Settings, larger trophy emblems/plaques, larger contract thumbnails/titles, and catalog-derived garage counts. Verified by `menu_flow_smoke` (54), `display_smoke` (16), `landscape_gesture_smoke` (16; its full-throw drag now matches the 96 px joystick radius) and `portrait_contract_controls_smoke` (6). Full standard runner: **STANDARD TESTS PASS** (24 fixtures + `check_loop_seams`) on a loaded machine (campaign 610.82s, bulldozer 347.10s, pendulum comparison 349.70s; timings are not meaningful under load). Not verified: on-device visual acceptance.
