@@ -76,6 +76,23 @@ func _run() -> void:
 	save.open()
 	_check(save.coins() == coins0 and int(save._data.issued) == issued0,
 		"Save still untouched after limit abuse")
+	var hub := (load("res://scenes/contracts/hub_contracts.tscn") as PackedScene).instantiate()
+	get_root().add_child(hub)
+	await process_frame
+	await process_frame
+	var board = hub.get("_board")
+	_check(board != null, "Free play opens the career board")
+	if board != null:
+		var labels: Array = board._list.find_children("*", "Label", true, false)
+		_check(labels.any(func(l: Label) -> bool: return l.text == "Free Demolition"),
+			"Free play shows its own selection page")
+		var buttons: Array = board.find_children("*", "Button", true, false)
+		_check(buttons.any(func(b: Button) -> bool: return b.text == "Exit free play"),
+			"Free play offers an exit")
+		_check(buttons.filter(func(b: Button) -> bool: return b.text == "Play free").size() >= 2,
+			"Free play lists sites with a play action")
+	hub.queue_free()
+	await process_frame
 	Save.sandbox = false
 	Save.remove_files(_path)
 	DirAccess.remove_absolute(Pref.override_path)

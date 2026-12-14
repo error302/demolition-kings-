@@ -17,6 +17,7 @@ const Rules := preload("res://scripts/gameplay/contract_rules.gd")
 const DailyJob := preload("res://scripts/gameplay/daily_job.gd")
 const Save := preload("res://scripts/gameplay/contract_save.gd")
 const Preferences := preload("res://scripts/ui/reward_preferences.gd")
+const Loc := preload("res://scripts/ui/localization.gd")
 var _headline: Label
 var _missing := false
 var _garage_view := 0
@@ -233,6 +234,9 @@ func _district_sites() -> Array:
 
 
 func _contracts(profile: Dictionary) -> void:
+	if Save.sandbox:
+		_free_demolition(profile)
+		return
 	var sites := _district_sites()
 	var ordered: Array[int] = []
 	for index: int in sites:
@@ -306,6 +310,104 @@ func _contracts(profile: Dictionary) -> void:
 	range_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	range_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_page_button(pages, "More contracts", _contract_page + 1, last < ordered.size())
+
+
+## Free Demolition selector: the sandbox never settles, so it shows no
+## stars, rewards or records - only what the site contains and a way in.
+func _free_demolition(profile: Dictionary) -> void:
+	var plate := PanelContainer.new()
+	plate.add_theme_stylebox_override("panel", _surface("#174666", "#28879a", 18))
+	_list.add_child(plate)
+	var head := VBoxContainer.new()
+	head.add_theme_constant_override("separation", 6)
+	plate.add_child(head)
+	_label(head, Loc.text("free.title"), 46, Color("#ffd43b")).theme_type_variation = &"Display"
+	_label(head, Loc.text("free.note"), 24, Color("#c0cbd1"))
+	var leave := _button(head, Loc.text("free.exit"), _leave_free_demolition)
+	leave.custom_minimum_size.y = 84
+	var xp := int(profile.xp)
+	var preview := SitePreview.new()
+	preview.custom_minimum_size.y = 300
+	_list.add_child(preview)
+	preview.present_machine(xp >= Progress.PAINT_XP and preferences.foundry_gold, false, false)
+	var coastal := preferences.coastal and _save.tier("coast") > 0
+	if coastal:
+		preview.set_finish(false, true)
+	_section(Loc.text("free.machine"))
+	var cards := GridContainer.new()
+	cards.columns = 3
+	cards.add_theme_constant_override("h_separation", 8)
+	_list.add_child(cards)
+	var arm_sites := Catalog.SPECS.filter(func(s) -> bool: return s.allows_excavator).size()
+	var dozer_sites := Catalog.SPECS.filter(func(s) -> bool: return s.collection_bay.has_area()).size()
+	_machine_card(cards, "Crane", Loc.format("free.sites", [Catalog.SPECS.size()]),
+		Loc.text("free.ready"), Color("#ffd43b"))
+	_machine_card(cards, "Excavator", Loc.format("free.sites", [arm_sites]),
+		Loc.text("free.career_only"), Color("#8a97a1"))
+	_machine_card(cards, "Bulldozer", Loc.format("free.sites", [dozer_sites]),
+		Loc.text("free.career_only"), Color("#8a97a1"))
+	_label(_list, Loc.text("free.crane_note"), 21, Color("#8a97a1"))
+	_section(Loc.text("free.finish"))
+	var finish := Loc.text("free.foundry") if preferences.foundry_gold and xp >= Progress.PAINT_XP \
+		else Loc.text("free.standard")
+	if coastal:
+		finish = Loc.text("free.coastal")
+	_label(_list, finish, 24, Color("#c0cbd1"))
+	var districts := HFlowContainer.new()
+	districts.add_theme_constant_override("h_separation", 8)
+	districts.add_theme_constant_override("v_separation", 8)
+	_list.add_child(districts)
+	for district: String in ["", "Residential", "Commercial", "Industrial"]:
+		var chip := _button(districts, Loc.text("free.all_districts") if district.is_empty() else district,
+			_open_district.bind(district), district == _district)
+		chip.custom_minimum_size.y = 76
+		chip.add_theme_font_size_override("font_size", 22)
+	var sites := _district_sites()
+	_contract_page = clampi(_contract_page, 0, maxi(0, ceili(float(sites.size()) / _page_size) - 1))
+	var first := _contract_page * _page_size
+	var last := mini(first + _page_size, sites.size())
+	for row_index in range(first, last):
+		var index: int = sites[row_index]
+		var spec := Catalog.SPECS[index]
+		var row := _row()
+		var thumb := TextureRect.new()
+		thumb.texture = _thumbnail(spec.id)
+		thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		thumb.custom_minimum_size = Vector2(176, 99)
+		thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(thumb)
+		var copy := _copy(row)
+		_label(copy, "%02d    %s" % [Catalog.ORDER.find(index) + 1, spec.title], 33).theme_type_variation = &"Display"
+		var facts := "%s   /   %s   ·   %d%% target" % [spec.district, spec.category_name(), spec.target_percent]
+		if not spec.protected_objects.is_empty():
+			facts += "   ·   %d protected" % spec.protected_objects.size()
+		_label(copy, facts, 23, Color("#b9c6ce"))
+		var go := Button.new()
+		go.text = Loc.text("free.play")
+		go.theme_type_variation = &"PrimaryButton"
+		go.custom_minimum_size = Vector2(168, 105)
+		go.add_theme_font_size_override("font_size", 26)
+		go.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(go)
+		go.pressed.connect(show_briefing.bind(index))
+	if sites.size() <= _page_size:
+		return
+	var pages := HBoxContainer.new()
+	pages.add_theme_constant_override("separation", 12)
+	_pager = pages
+	_catalog.add_child(pages)
+	_page_button(pages, "Previous", _contract_page - 1, first > 0)
+	var range_label := _label(pages, "%d–%d of %d" % [first + 1, last, sites.size()], 23)
+	range_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	range_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	range_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_page_button(pages, "More contracts", _contract_page + 1, last < sites.size())
+
+
+func _leave_free_demolition() -> void:
+	Save.sandbox = false
+	closed.emit()
 
 
 func _thumbnail(id: String) -> Texture2D:

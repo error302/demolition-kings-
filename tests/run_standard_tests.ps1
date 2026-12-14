@@ -109,7 +109,7 @@ $expectedChecks = @{
     'mark_smoke' = 30
     'daily_smoke' = 21
     'yard_smoke' = 17
-    'sandbox_smoke' = 14
+    'sandbox_smoke' = 18
 }
 
 # Extra command line args per test.
