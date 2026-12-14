@@ -9,9 +9,8 @@ const Tracks := preload("res://scripts/machines/crawler_tracks.gd")
 const Graybox := preload("res://scripts/gameplay/graybox.gd")
 const Materials := preload("res://scripts/gameplay/site_materials.gd")
 const SKY := preload("res://assets/environment/daylight_sky.tres")
-const BAY := preload("res://assets/models/environment/reclamation.glb")
-const STREET := preload("res://assets/models/environment/worksite_street.glb")
-const BACKDROP := preload("res://assets/models/environment/final_shift.glb")
+const YARD := preload("res://assets/models/environment/sunworks.glb")
+const VIEW_ANGLE := 1.05
 
 var low := false
 var coastal := false
@@ -46,7 +45,6 @@ var _clock := 0.0
 func _ready() -> void:
 	_build_environment()
 	_build_ground()
-	_build_site()
 	_build_yard()
 	_build_crane()
 	if coastal:
@@ -62,14 +60,14 @@ func _build_environment() -> void:
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = SKY
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(1, 0.94, 0.84)
-	environment.ambient_light_energy = 0.55
+	environment.ambient_light_color = Color("#d0e5ff")
+	environment.ambient_light_energy = 0.62
 	world.environment = environment
 	add_child(world)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-54, -30, 0)
-	sun.light_color = Color(1, 0.9, 0.74)
-	sun.light_energy = 0.83
+	sun.rotation_degrees = Vector3(-46, 19, 0)
+	sun.light_color = Color("#ffebd3")
+	sun.light_energy = 0.78
 	sun.shadow_enabled = not low
 	sun.directional_shadow_max_distance = 24.0
 	sun.shadow_bias = 0.04
@@ -77,53 +75,25 @@ func _build_environment() -> void:
 
 
 func _build_ground() -> void:
-	var ground := StaticBody3D.new()
-	ground.collision_layer = 0
-	ground.collision_mask = 0
-	ground.position = Vector3(0, -0.18, 0)
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(14.0, 0.4, 16.0)
-	shape.shape = box
-	ground.add_child(shape)
-	add_child(ground)
-	var visual := Graybox.box(ground, Vector3.ZERO, box.size, Color.WHITE)
-	visual.material_override = Materials.ground(Color("#c09262"))
-	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(STREET.instantiate())
-	Materials.valley(self)
-	add_child(BAY.instantiate())
-	var backdrop := BACKDROP.instantiate()
-	backdrop.position.z = -0.25
-	add_child(backdrop)
+	var yard := YARD.instantiate() as Node3D
+	yard.position.z = Crane.BASE.z
+	yard.rotation.y = VIEW_ANGLE
+	add_child(yard)
+	var slab := Graybox.box(self, Vector3(0,-0.1,0), Vector3(45,0.2,45), Color.WHITE)
+	var concrete := Materials.ground(Color("#ac804b"))
+	concrete.albedo_color = Color("#c9a982")
+	slab.material_override = concrete
+	Materials.track_shade(self, 0.012)
+	slab.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-func _build_site() -> void:
-	# A small condemned frontage gives the crane something to stand beside.
-	var wall := Node3D.new()
-	add_child(wall)
-	Graybox.box(wall, Vector3(-1.72, 0.92, -1.32), Vector3(1.10, 1.84, 0.52), Color("#c7a784"))
-	Graybox.box(wall, Vector3(-0.60, 0.48, -1.32), Vector3(1.10, 0.96, 0.52), Color("#d7bf9d"))
-	Graybox.box(wall, Vector3(0.52, 0.70, -1.32), Vector3(1.10, 1.40, 0.52), Color("#bf9c79"))
-	Graybox.box(wall, Vector3(1.64, 0.31, -1.32), Vector3(1.10, 0.62, 0.52), Color("#cfb08d"))
-	# Broken pieces and a settled rubble pile read as the aftermath.
-	Graybox.box(wall, Vector3(0.20, 0.16, -0.66), Vector3(0.62, 0.30, 0.52), Color("#a58b6e"))
-	Graybox.box(wall, Vector3(-0.52, 0.13, -0.44), Vector3(0.46, 0.24, 0.40), Color("#96795d"))
-	Graybox.box(wall, Vector3(0.92, 0.10, -0.40), Vector3(0.34, 0.18, 0.30), Color("#b49a7c"))
-	Graybox.box(wall, Vector3(-2.62, 0.24, -1.52), Vector3(0.52, 0.46, 0.46), Color("#8d9a94"))
-	for index in range(6):
-		var strip := Graybox.box(wall, Vector3(-2.36 + index * 0.94, 0.022, -0.02),
-			Vector3(0.42, 0.03, 0.42), Color("#e7b64a"))
-		strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-
-## Career yard dressing, revealed by stars (banner/sign/fleet) and King's
-## Marks (gold capstones). Pure decor: plain boxes, no shadows on small parts.
 func _build_yard() -> void:
 	_yard_banner = Node3D.new()
 	_yard_banner.name = "YardBanner"
-	_yard_banner.position = Vector3(-3.1, 0, -2.0)
+	_yard_banner.position = Vector3(-4.2, 0, 4.6)
+	_yard_banner.rotation.y = VIEW_ANGLE
 	add_child(_yard_banner)
+	_sign_text(_yard_banner, "SUNWORKS", 1.35, 0.08)
 	for side in [-0.9, 0.9]:
 		var post := Graybox.box(_yard_banner, Vector3(side, 0.75, 0), Vector3(0.12, 1.5, 0.12), Color("#394754"))
 		post.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -133,44 +103,29 @@ func _build_yard() -> void:
 	trim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_yard_sign = Node3D.new()
 	_yard_sign.name = "YardSign"
-	_yard_sign.position = Vector3(2.9, 0, -0.6)
-	_yard_sign.rotation.y = -0.4
+	_yard_sign.position = Vector3(-0.6, 0, -2.15)
+	_yard_sign.rotation.y = VIEW_ANGLE
+	_sign_text(_yard_sign, "BAY 02", 1.0, 0.08)
 	add_child(_yard_sign)
 	var sign_post := Graybox.box(_yard_sign, Vector3(0, 0.55, 0), Vector3(0.12, 1.1, 0.12), Color("#394754"))
 	sign_post.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var sign := Graybox.box(_yard_sign, Vector3(0, 1.0, 0), Vector3(1.3, 0.7, 0.07), Color("#e97625"))
 	sign.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for index in range(3):
-		var cone := Graybox.box(_yard_sign, Vector3(-0.8 + index * 0.45, 0.25, 0.55), Vector3(0.22, 0.5, 0.22), Color("#e97625"))
-		cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var barrel := Graybox.box(_yard_sign, Vector3(0.85, 0.3, 0.5), Vector3(0.34, 0.6, 0.34), Color("#28618f"))
-	barrel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_yard_fleet = Node3D.new()
 	_yard_fleet.name = "YardFleet"
-	_yard_fleet.position = Vector3(3.0, 0, 1.9)
+	_yard_fleet.position = Vector3(-4.7, 0, 1.3)
 	_yard_fleet.rotation.y = 0.5
 	add_child(_yard_fleet)
-	# Parked dozer silhouette beside the crane.
-	var dozer := Node3D.new()
-	_yard_fleet.add_child(dozer)
-	var dozer_body := Graybox.box(dozer, Vector3(0, 0.45, 0), Vector3(1.5, 0.5, 0.8), Color("#e8a51c"))
-	dozer_body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var dozer_cab := Graybox.box(dozer, Vector3(-0.2, 0.95, 0), Vector3(0.6, 0.55, 0.6), Color("#394754"))
-	dozer_cab.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var blade := Graybox.box(dozer, Vector3(0, 0.35, -0.85), Vector3(0.15, 0.55, 1.1), Color("#9aa7ad"))
-	blade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# Parked excavator silhouette with a raised arm.
-	var digger := Node3D.new()
-	digger.position = Vector3(-1.9, 0, 0.7)
-	digger.rotation.y = -0.7
-	_yard_fleet.add_child(digger)
-	var digger_base := Graybox.box(digger, Vector3(0, 0.35, 0), Vector3(1.4, 0.4, 0.9), Color("#394754"))
-	digger_base.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var digger_cab := Graybox.box(digger, Vector3(0, 0.8, 0.1), Vector3(0.7, 0.6, 0.7), Color("#e8a51c"))
-	digger_cab.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var boom := Graybox.box(digger, Vector3(0, 1.35, -0.55), Vector3(0.22, 1.3, 0.22), Color("#e8a51c"))
-	boom.rotation.x = 0.7
-	boom.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Reuse the real blade, body and tracks, without physics or gameplay scripts.
+	_yard_fleet.scale = Vector3.ONE * 0.76
+	var shell := Crane.CHASSIS.instantiate() as Node3D
+	shell.position.z = -Crane.BASE.z
+	_yard_fleet.add_child(shell)
+	_yard_fleet.add_child(Tracks.new())
+	_yard_fleet.add_child(Crane.Bulldozer.BODY.instantiate())
+	var blade := Crane.Bulldozer.BLADE.instantiate() as Node3D
+	blade.position.z = -Crane.Bulldozer.REACH
+	_yard_fleet.add_child(blade)
 	for index in range(3):
 		var stone := Node3D.new()
 		stone.name = "MarkStone%d" % index
@@ -182,6 +137,16 @@ func _build_yard() -> void:
 		cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_mark_stones.append(stone)
 	set_yard(0, 0)
+
+
+func _sign_text(parent: Node3D, title: String, y: float, z: float) -> void:
+	var label := Label3D.new()
+	label.text = title
+	label.font = preload("res://assets/fonts/BarlowCondensed-Bold.ttf")
+	label.font_size = 68
+	label.pixel_size = 0.005
+	label.position = Vector3(0, y, z)
+	parent.add_child(label)
 
 
 func set_yard(stars: int, marks: int) -> void:
@@ -276,7 +241,7 @@ func _process(delta: float) -> void:
 
 
 func _swing(time: float) -> void:
-	var angle := 0.26 + 0.20 * sin(time * 0.62)
+	var angle := 0.16 + 0.12 * sin(time * 0.62)
 	_turret.rotation.y = -0.14 * sin(time * 0.19 + 0.6)
 	var pivot := _turret.transform * Crane.BOOM_TIP
 	var direction := Vector3(sin(angle), -cos(angle), 0.12 * sin(angle)).normalized()
@@ -290,10 +255,10 @@ func _swing(time: float) -> void:
 
 
 func _frame_camera(time: float) -> void:
-	var focus := Vector3(0.40, 1.60, 0.15)
-	var angle := 0.42 + 0.075 * sin(time * 0.11)
-	var distance := 10.6
-	var height := 3.60 + 0.28 * sin(time * 0.17)
+	var focus := Vector3(0, 2.15, 2.63)
+	var angle := VIEW_ANGLE + 0.045 * sin(time * 0.11)
+	var distance := 10.0
+	var height := 1.86 + 0.14 * sin(time * 0.17)
 	_camera.position = focus + Vector3(sin(angle) * distance, height, cos(angle) * distance)
 	_camera.look_at(focus + Vector3(0, 0.15, 0), Vector3.UP)
 
@@ -303,6 +268,6 @@ func compose(portrait: bool) -> void:
 	var viewport := get_viewport().get_visible_rect().size
 	var aspect := viewport.x / maxf(1.0, viewport.y)
 	var compact := clampf((aspect - 0.51) / 0.24, 0.0, 1.0) if portrait else 0.0
-	_camera.fov = 42.0 + compact * 22.0
-	_camera.v_offset = -2.65 - compact * 1.8 if portrait else -0.12
-	_camera.h_offset = -1.42 if portrait else -clampf(aspect * 2.15, 2.6, 4.15)
+	_camera.fov = 42.0 + compact * 26.0 if portrait else 38.0
+	_camera.v_offset = -1.95 - compact * 2.1 if portrait else 0.05
+	_camera.h_offset = 0.0 if portrait else -3.05

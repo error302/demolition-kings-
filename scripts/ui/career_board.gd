@@ -1,5 +1,6 @@
 extends PanelContainer
 
+const Foundry := preload("res://scripts/ui/components/foundry.gd")
 const GestureSettings := preload("res://scripts/ui/gesture_settings.gd")
 var pause_controls: GestureSettings
 
@@ -22,6 +23,13 @@ var _headline: Label
 var _missing := false
 var _garage_view := 0
 var _settings_view := 0
+var _inspection := ""
+var _shown_machine := ""
+const FLEET := {
+	"Crane": preload("res://assets/ui/foundry/crane.png"),
+	"Excavator": preload("res://assets/ui/foundry/excavator.png"),
+	"Bulldozer": preload("res://assets/ui/foundry/bulldozer.png"),
+}
 var _trophy_tier := ""
 var _trophy_detail := ""
 var _offer_id := ""
@@ -67,7 +75,11 @@ const VIEWS := {"contracts": 0, "trophies": 1, "career": 2, "garage": 3, "settin
 
 
 func _ready() -> void:
-	_catalog_style = _surface("#103451", "#ad863c", 30)
+	_catalog_style = _surface("#111e30ee", "#ffbd37", 26)
+	_catalog_style.set_border_width_all(3)
+	_catalog_style.set_corner_radius_all(30)
+	_catalog_style.shadow_size = 14
+	_catalog_style.shadow_color = Color("#0a182777")
 	add_theme_stylebox_override("panel", _catalog_style)
 	var column := VBoxContainer.new()
 	_catalog = column
@@ -77,6 +89,12 @@ func _ready() -> void:
 	header.add_theme_constant_override("separation", 20)
 	column.add_child(header)
 
+	var crest := TextureRect.new()
+	crest.name = "Crest"
+	crest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	crest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	crest.custom_minimum_size = Vector2(94, 94)
+	header.add_child(crest)
 	var headings := VBoxContainer.new()
 	headings.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(headings)
@@ -213,11 +231,15 @@ func _draw_tab(tab: int) -> void:
 	_close.show()
 	_close.text = close_label if exit_to_menu else ("Home" if return_to_home else "Back to site")
 	_selected_tab = tab
+	if tab != 3:
+		_inspection = ""
 	if tab != 1:
 		_trophy_detail = ""
 	_headline.text = TABS[tab].to_upper()
+	(_headline.get_parent().get_parent().get_node("Crest") as TextureRect).texture = Foundry.icon(TABS[tab])
 	for index in range(_tab_buttons.size()):
 		_tab_buttons[index].theme_type_variation = &"PrimaryButton" if index == tab else &"Button"
+		Foundry.style(_tab_buttons[index], index == tab)
 	add_theme_stylebox_override("panel", _catalog_style)
 	briefing_changed.emit()
 	_reset_list()
@@ -704,7 +726,7 @@ func _close_trophy() -> void:
 func _trophy_card(parent: Control, medal: Dictionary, profile: Dictionary) -> void:
 	var earned: String = profile.earned.get(medal.id, "")
 	var card := Button.new()
-	card.custom_minimum_size = Vector2(0, 184)
+	card.custom_minimum_size = Vector2(0, 222)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.clip_contents = true
 	var plaque := StyleBoxFlat.new()
@@ -728,20 +750,20 @@ func _trophy_card(parent: Control, medal: Dictionary, profile: Dictionary) -> vo
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	box.offset_left = 20
 	box.offset_right = -12
-	box.offset_top = 10
+	box.offset_top = 18
 	box.offset_bottom = -10
 	card.add_child(box)
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 10)
 	box.add_child(top)
-	var emblem := _texture(ART[medal.tier], Vector2(74, 74))
+	var emblem := _texture(ART[medal.tier], Vector2(118, 118))
 	emblem.modulate = Color.WHITE if not earned.is_empty() else Color("#929699")
 	top.add_child(emblem)
 	var copy := VBoxContainer.new()
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(copy)
-	_label(copy, medal.name, 25, TIER_TINT[medal.tier]).theme_type_variation = &"Display"
-	_label(copy, medal.tier, 19, TIER_TINT[medal.tier]).theme_type_variation = &"Stats"
+	_label(copy, medal.name, 33, TIER_TINT[medal.tier]).theme_type_variation = &"Display"
+	_label(copy, medal.tier, 24, TIER_TINT[medal.tier]).theme_type_variation = &"Stats"
 	var current := mini(int(profile[medal.metric]), int(medal.goal))
 	var bar := ProgressBar.new()
 	bar.max_value = maxi(int(medal.goal), 1)
@@ -749,7 +771,7 @@ func _trophy_card(parent: Control, medal: Dictionary, profile: Dictionary) -> vo
 	bar.show_percentage = false
 	bar.custom_minimum_size.y = 12
 	box.add_child(bar)
-	_label(box, ("Earned " + earned) if not earned.is_empty() else "%d / %d" % [current, medal.goal], 19,
+	_label(box, ("Earned " + earned) if not earned.is_empty() else "%d / %d" % [current, medal.goal], 24,
 		Color("#8fd8b0") if not earned.is_empty() else Color("#c0cbd1"))
 	# Let taps anywhere on the card reach the button itself.
 	for child in box.find_children("*", "Control", true, false):
@@ -1005,18 +1027,23 @@ func _garage(profile: Dictionary) -> void:
 	var dozing := xp >= Progress.DOZER_XP and preferences.bulldozer
 	var coastal := preferences.coastal and _save.tier("coast") > 0
 	var machine := SitePreview.new()
-	machine.custom_minimum_size.y = 470
+	machine.custom_minimum_size.y = 530
 	_list.add_child(machine)
-	machine.present_machine(xp >= Progress.PAINT_XP and preferences.foundry_gold, selected, dozing)
+	var equipped := "Bulldozer" if dozing else ("Excavator" if selected else "Crane")
+	var shown := _inspection if _garage_view == 0 and not _inspection.is_empty() else equipped
+	_shown_machine = shown
+	machine.present_machine(xp >= Progress.PAINT_XP and preferences.foundry_gold, shown == "Excavator", shown == "Bulldozer")
 	if coastal:
 		machine.set_finish(false, true)
-	_label(_list, "Bulldozer" if dozing else ("Excavator" if selected else "Crawler crane"), 39, Color("#ffd43b")).theme_type_variation = &"Display"
+	var caption := _label(_list, ("Crawler crane" if shown == "Crane" else shown) + ("   ·   Preview" if shown != equipped else ""), 40, Color("#ffd43b"))
+	caption.theme_type_variation = &"Display"
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var views := HBoxContainer.new()
 	views.add_theme_constant_override("separation", 10)
 	_list.add_child(views)
 	var names := ["Machinery", "Skins", "Upgrades"]
 	for index in range(names.size()):
-		_button(views, names[index], _open_garage.bind(index), index == _garage_view)
+		_button(views, names[index], _open_garage.bind(index), index == _garage_view).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	match _garage_view:
 		0: _garage_machines(xp, available, selected, dozing)
 		1: _garage_finishes(xp, coastal, machine)
@@ -1044,12 +1071,14 @@ func _garage_machines(xp: int, available: bool, selected: bool, dozing: bool) ->
 		Color("#ffd43b") if xp >= Progress.DOZER_XP else Color("#8a97a1"))
 	var picker := _option(_list, "Use excavator on compatible contracts", selected, func(value: bool) -> void:
 		preferences.excavator = value
+		_inspection = "Excavator" if value else ""
 		_draw_tab.call_deferred(3))
 	picker.disabled = not available
 	_label(_list, "%d excavator-compatible contracts" % arm_sites if available else
 		"Earn %d XP to unlock the excavator" % Progress.EXCAVATOR_XP, 24, Color("#97a8b5"))
 	var blade := _option(_list, "Use bulldozer for debris clearing", dozing, func(value: bool) -> void:
 		preferences.bulldozer = value
+		_inspection = "Bulldozer" if value else ""
 		_draw_tab.call_deferred(3))
 	blade.disabled = xp < Progress.DOZER_XP
 	_label(_list, "%d contracts with a push bay" % dozer_sites if not blade.disabled else
@@ -1062,15 +1091,30 @@ func _garage_machines(xp: int, available: bool, selected: bool, dozing: bool) ->
 
 
 func _machine_card(parent: Control, title: String, detail: String, state: String, tint: Color) -> void:
-	var plate := PanelContainer.new()
+	var plate := Button.new()
+	plate.name = title + "Preview"
+	plate.tooltip_text = "Inspect " + title.to_lower()
+	plate.custom_minimum_size = Vector2(0, 264)
 	plate.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	plate.add_theme_stylebox_override("panel", _surface("#1a2a36", "#40566b", 10))
+	Foundry.style(plate, false, title == _shown_machine)
 	parent.add_child(plate)
 	var copy := VBoxContainer.new()
 	plate.add_child(copy)
-	_label(copy, title, 22, Color("#fff5df")).theme_type_variation = &"Display"
-	_label(copy, detail, 18, Color("#a9b8c3")).theme_type_variation = &"Stats"
-	_label(copy, state, 16, tint)
+	copy.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	copy.alignment = BoxContainer.ALIGNMENT_CENTER
+	copy.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var art := _texture(FLEET[title], Vector2(0, 148))
+	copy.add_child(art)
+	var name_label := _label(copy, title, 34, Color("#fff5df"))
+	name_label.theme_type_variation = &"Display"
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var info := _label(copy, detail + "   ·   " + state, 24, tint)
+	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.pressed.connect(func() -> void:
+		_inspection = title
+		_draw_tab.call_deferred(3))
 
 
 func _garage_finishes(xp: int, coastal: bool, machine: SitePreview) -> void:
@@ -1121,21 +1165,24 @@ func _choice(title: String, items: Array[String], selected: int, change: Callabl
 
 
 func _settings() -> void:
-	var views := HFlowContainer.new()
-	views.add_theme_constant_override("h_separation", 8)
-	views.add_theme_constant_override("v_separation", 8)
+	var views := HBoxContainer.new()
+	views.add_theme_constant_override("separation", 8)
 	_list.add_child(views)
-	var names := ["Display", "Audio", "Feedback", "Controls", "General"]
+	var names := ["Overview", "Audio", "Feedback", "Controls", "General"]
 	for index in range(names.size()):
 		var chip := _button(views, names[index], _open_settings.bind(index), index == _settings_view)
-		chip.custom_minimum_size.y = 76
-		chip.add_theme_font_size_override("font_size", 22)
+		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		chip.custom_minimum_size.y = 96
+		chip.add_theme_font_size_override("font_size", 26)
 	match _settings_view:
 		1: _settings_audio()
 		2: _settings_feedback()
 		3: _settings_controls()
 		4: _settings_general()
-		_: _settings_display()
+		_:
+			_settings_display()
+			_settings_audio()
+			_settings_feedback()
 
 
 func _open_settings(view: int) -> void:
@@ -1239,7 +1286,9 @@ func _section(title: String) -> void:
 	label.text = title.to_upper()
 	label.theme_type_variation = &"Stats"
 	label.add_theme_font_size_override("font_size", 32)
-	label.add_theme_color_override("font_color", Color("#ffd43b"))
+	label.add_theme_color_override("font_color", Color("#14223a"))
+	label.add_theme_stylebox_override("normal", Foundry.frame(Foundry.GOLD))
+	label.text = "   " + label.text + "     "
 	row.add_child(label)
 	var rule := ColorRect.new()
 	rule.color = Color("#40566b")
@@ -1303,6 +1352,7 @@ func _setting_option(title: String, enabled: bool, apply: Callable) -> CheckButt
 func _button(parent: Control, title: String, action: Callable, primary := false) -> Button:
 	var button := Button.new()
 	button.text = title
+	Foundry.style(button, primary)
 	button.custom_minimum_size.y = 110
 	button.add_theme_font_size_override("font_size", 29)
 	if primary:
@@ -1353,9 +1403,9 @@ func _texture(asset: Texture2D, size: Vector2) -> TextureRect:
 
 func _surface(bg: String, edge: String, padding: int) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(bg)
-	style.border_color = Color(edge)
-	style.border_width_top = 2
+	style.bg_color = Color("#263950") if bg == "#174666" else Color(bg)
+	style.border_color = Color("#617791") if edge == "#28879a" else Color(edge)
+	style.set_border_width_all(2)
 	style.set_corner_radius_all(18)
 	style.content_margin_left = padding
 	style.content_margin_right = padding

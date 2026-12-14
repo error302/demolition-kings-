@@ -23,75 +23,33 @@ static func valley(parent: Node3D) -> void:
 ## Perimeter dressing shared by live sites and briefing previews. Everything
 ## sits outside the work area and has no collider, so routes are unchanged.
 static func dress(parent: Node3D) -> void:
-	var greens := [Color("#4da34e"), Color("#67b856"), Color("#3d8b4f")]
-	var tree_spots: Array[Vector3] = [Vector3(-10, 0, -7), Vector3(-8, 0, -9.5), Vector3(9, 0, -8), Vector3(11.5, 0, -5),
-		Vector3(-11.5, 0, 2), Vector3(12.5, 0, 3), Vector3(-9.5, 0, 8.5), Vector3(10.5, 0, 9.5)]
-	for i in range(8):
-		var at: Vector3 = tree_spots[i]
-		var trunk := CylinderMesh.new()
-		trunk.top_radius = 0.13
-		trunk.bottom_radius = 0.18
-		trunk.height = 1.3
-		trunk.radial_segments = 8
-		_mesh(parent, trunk, at + Vector3(0, 0.65, 0), Color("#7a5230"))
-		var crown := SphereMesh.new()
-		crown.radius = 1.15
-		crown.height = 2.3
-		crown.radial_segments = 12
-		crown.rings = 8
-		var leaves := _mesh(parent, crown, at + Vector3(0, 2.2, 0), greens[i % greens.size()])
-		leaves.scale = Vector3(1.15, 1.35, 1.15)
-	var house_spots: Array[Vector3] = [Vector3(-14, 0, -12), Vector3(0, 0, -15), Vector3(13, 0, -11.5),
-		Vector3(-15.5, 0, 5), Vector3(15.5, 0, 6)]
-	for i in range(5):
-		var at: Vector3 = house_spots[i]
-		var tints := [Color("#e8b4a0"), Color("#f2d8a7"), Color("#bcd3e8"), Color("#d9c8e8"), Color("#b7ddb0")]
-		_mesh(parent, _box(Vector3(3.2, 2.2, 2.6)), at + Vector3(0, 1.1, 0), tints[i])
-		var roof_left := _mesh(parent, _box(Vector3(2.1, 0.18, 3.0)), at + Vector3(-0.88, 2.78, 0), Color("#b35a44"))
-		roof_left.rotation.z = 0.72
-		var roof_right := _mesh(parent, _box(Vector3(2.1, 0.18, 3.0)), at + Vector3(0.88, 2.78, 0), Color("#b35a44"))
-		roof_right.rotation.z = -0.72
-		_mesh(parent, _box(Vector3(0.7, 1.2, 0.1)), at + Vector3(-0.6, 0.6, -1.32), Color("#5b4636"))
-	var rock_spots: Array[Vector3] = [Vector3(-7.5, 0.35, -6.5), Vector3(8, 0.3, -6), Vector3(-8, 0.3, 7), Vector3(8.5, 0.4, 7.5)]
-	for at: Vector3 in rock_spots:
-		var rock := SphereMesh.new()
-		rock.radius = 0.8
-		rock.height = 1.6
-		rock.radial_segments = 10
-		rock.rings = 6
-		var stone := _mesh(parent, rock, at, Color("#8d979c"))
-		stone.scale = Vector3(1.2, 0.7, 1.0)
-		stone.rotation.y = at.x
-	for x in range(-8, 9, 2):
-		_mesh(parent, _box(Vector3(0.18, 1.1, 0.18)), Vector3(x, 0.55, -7.4), Color("#6e4a2f"))
-	_mesh(parent, _box(Vector3(17.0, 0.14, 0.12)), Vector3(0, 0.95, -7.4), Color("#8a623f"))
-	for i in range(6):
-		var at := Vector3(-6.5 if i % 2 == 0 else 6.5, 0.3, -5.0 + float(i) * 2.4)
-		var cone := CylinderMesh.new()
-		cone.top_radius = 0.06
-		cone.bottom_radius = 0.24
-		cone.height = 0.6
-		cone.radial_segments = 10
-		_mesh(parent, cone, at, Color("#ff7a3c"))
+	var trim := preload("res://assets/models/environment/valley_trim.glb").instantiate()
+	parent.add_child(trim)
+	for mesh: MeshInstance3D in trim.find_children("*", "MeshInstance3D", true, false):
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-static func _box(size: Vector3) -> BoxMesh:
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	return mesh
-
-
-static func _mesh(parent: Node3D, mesh: Mesh, at: Vector3, color: Color) -> MeshInstance3D:
-	var visual := MeshInstance3D.new()
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.9
-	visual.material_override = material
-	visual.mesh = mesh
-	visual.position = at
-	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(visual)
-	return visual
+# A soft footprint under the stationary showroom machines. No light or collider.
+static func track_shade(parent: Node3D, height: float) -> void:
+	var mask := GradientTexture2D.new()
+	mask.fill = GradientTexture2D.FILL_RADIAL
+	mask.fill_from = Vector2(0.5, 0.5)
+	mask.fill_to = Vector2(1, 0.5)
+	mask.gradient = Gradient.new()
+	mask.gradient.offsets = PackedFloat32Array([0, 0.54, 1])
+	mask.gradient.colors = PackedColorArray([Color("#201529d9"), Color("#23153291"), Color("#23153200")])
+	var shade := StandardMaterial3D.new()
+	shade.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	shade.albedo_texture = mask
+	shade.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var shape := PlaneMesh.new()
+	shape.size = Vector2(4.3, 5.4)
+	var decal := MeshInstance3D.new()
+	decal.mesh = shape
+	decal.material_override = shade
+	decal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	decal.position = Vector3(0, height, 3.16)
+	parent.add_child(decal)
 
 
 static func coastal(model: Node3D) -> void:

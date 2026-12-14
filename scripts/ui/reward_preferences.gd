@@ -105,6 +105,8 @@ func apply_graphics(viewport: Viewport) -> void:
 	low = use_low(quality, int(OS.get_memory_info().get("physical", 0)))
 	if DisplayServer.get_name() != "headless":
 		viewport.scaling_3d_scale = 0.75 if low else 1.0
+		if OS.has_feature("pc"):
+			viewport.msaa_3d = Viewport.MSAA_DISABLED if low else Viewport.MSAA_2X
 		Engine.max_fps = FPS[frame_limit] if frame_limit else (30 if low else 60)
 
 

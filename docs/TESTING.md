@@ -1,5 +1,9 @@
 # Testing
 
+## 2026-12-14 · Foundry PC renders
+
+24 standard fixtures plus audio seams passed during this pass, including 30/30 three-star campaign routes. After final preview and lighting changes, targeted reruns passed menu flow (54), display (16), yard (17) and economy (140). Desktop capture script under ignored build/m7/look.gd used a fixture career, portrait 540×960, landscape 960×540, additional 410×889 and 920×420 completed-career layouts and 950×535 First Swing. Captured each machine and simulated a half-turn. No Android measurements. The final desktop medium preset uses 2× MSAA, so earlier performance measurements do not establish current frame rates.
+
 ## 0.23.0 visual-audit fixes (second pass) · 2026-12-14
 
 Targeted verification before the full run: `menu_flow_smoke` 54, `display_smoke` 16, `landscape_gesture_smoke` 16, `portrait_contract_controls_smoke` 6 — all PASS. Visual recaptures (`build/m7/portrait.gd`, windowed) regenerated `live-main_menu/contracts/garage/trophy_room/settings/career/road.png`: single-row hub tabs, unclipped district detail lines, clean landscape thumbnails without HUD artifacts, workshop garage scene, transparent logo. Full standard runner: **STANDARD TESTS PASS** (24 fixtures + `check_loop_seams`); slowest campaign 292.76s, excavator 164.70s, final contracts 78.32s. Not verified: on-device visual acceptance (phone capture used for the contracts screen only).

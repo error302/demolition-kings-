@@ -1,6 +1,10 @@
 # Demolition King current status
 
-Updated 2026-12-13 against Godot 4.7.2. Desktop source 0.23.0 (33). The S22 remains on 0.21.0 (31).
+## 2026-12-14 · Foundry yard and interface
+
+Godot 4.7.2 desktop source 0.23.0 (33). New Blender yard, workshop, shared street façades, illustrated navigation, updated hub screens and inspectable fleet. The S22 was left alone. No APK or release claim for this pass. See [portrait](docs/screenshots/foundry/foundry-main_menu.png), [landscape](docs/screenshots/foundry/wide-main_menu.png), [garage](docs/screenshots/foundry/foundry-garage.png) and [First Swing](docs/screenshots/foundry/foundry-first.png). All 24 standard fixtures and loop seams passed during development. Final targeted reruns are recorded in TESTING.md.
+
+Historical checkpoints follow.
 
 ## 0.23.0 excavator fleet expansion and impact feel
 

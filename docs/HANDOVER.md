@@ -1,5 +1,11 @@
 # Handover
 
+## 2026-12-14 · Foundry PC pass
+
+Latest captures live under docs/screenshots/foundry. Launch Play Demolition King.cmd and use Play as guest. Machine cards rotate the real model in a fixed workshop. Selecting a preview leaves equipment preferences alone. The toggles still govern deployment. No save or progression changes. Keep Tier 2. No device operations this pass.
+
+Blender 5.3 source_art/build_foundry.py generates sunworks, motor_hall and valley_trim. These are decorative batches in camera-local or street coordinates. Keep the street trim aligned with build_sun_valley.py and build_industrial_streets.py. Reimport with Godot before running source_art/render_fleet.gd to refresh transparent machine art. Inspect cold load, draw calls, readable HUD contrast, both orientations, rotation gestures and sustained thermals on hardware when the owner makes it available. The older audit HTML and live-* files predate this pass. Release work remains open.
+
 The project is connected to the owner’s GitHub repository at `origin`. The canonical design lives in the master plan.
 
 ## 2026-12-14 · 0.23.0 visual-audit fixes (second pass)

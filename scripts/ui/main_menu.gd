@@ -4,6 +4,7 @@ extends Node3D
 # the same offline career save as the contracts and only offers implemented
 # destinations.
 
+const Foundry := preload("res://scripts/ui/components/foundry.gd")
 const Rules := preload("res://scripts/gameplay/contract_rules.gd")
 const World := preload("res://scripts/ui/menu_world.gd")
 const Save := preload("res://scripts/gameplay/contract_save.gd")
@@ -36,6 +37,10 @@ var _dispatch: Label
 var _xp: Label
 var _track := ProgressBar.new()
 var _stack: VBoxContainer
+var _rank_strip := PanelContainer.new()
+var _featured := PanelContainer.new()
+var _extras := HBoxContainer.new()
+var _destinations := GridContainer.new()
 var _logo: TextureRect
 var _rank: Label
 var _counters: PanelContainer
@@ -92,7 +97,7 @@ func _build_ui() -> void:
 	_wash.gradient.offsets = PackedFloat32Array([0.0, 0.58, 0.76, 1.0])
 	# Lighter than before above the sheet: the crane is the hero and should
 	# not sit under an almost opaque wash.
-	_wash.gradient.colors = PackedColorArray([Color("#082d59f2"), Color("#0a4162a6"), Color("#123d5b66"), Color("#123d5b00")])
+	_wash.gradient.colors = PackedColorArray([Color("#081a34c9"), Color("#0e284559"), Color("#123d5b00"), Color("#123d5b00")])
 	_shade.texture = _wash
 	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.add_child(_shade)
@@ -101,7 +106,16 @@ func _build_ui() -> void:
 	_overlay.add_child(_stack)
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 28)
-	_stack.add_child(header)
+	_stack.add_child(_rank_strip)
+	_rank_strip.add_child(header)
+	var strip := StyleBoxFlat.new()
+	strip.bg_color = Color("#111f32ef")
+	strip.border_color = Color("#ffd458")
+	strip.set_border_width_all(3)
+	strip.set_corner_radius_all(22)
+	strip.set_content_margin_all(12)
+	strip.content_margin_right = 24
+	_rank_strip.add_theme_stylebox_override("panel", strip)
 	var plate := PanelContainer.new()
 	var enamel := StyleBoxFlat.new()
 	enamel.bg_color = Color(0, 0, 0, 0)
@@ -113,25 +127,15 @@ func _build_ui() -> void:
 	header.add_child(plate)
 	_logo = TextureRect.new()
 	_logo.texture = BRAND
-	var mask := ShaderMaterial.new()
-	mask.shader = Shader.new()
-	mask.shader.code = """shader_type canvas_item;
-	void fragment() {
-		vec2 p = UV - vec2(0.5);
-		vec4 tex = texture(TEXTURE, UV);
-		float alpha = tex.a * (1.0 - smoothstep(0.485, 0.495, length(p)));
-		COLOR = vec4(tex.rgb, alpha);
-	}"""
-	_logo.material = mask
 	_logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_logo.custom_minimum_size = Vector2(176, 176)
+	_logo.custom_minimum_size = Vector2(96, 96)
 	plate.add_child(_logo)
 	var identity := VBoxContainer.new()
 	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	identity.alignment = BoxContainer.ALIGNMENT_CENTER
-	identity.add_theme_constant_override("separation", 9)
+	identity.add_theme_constant_override("separation", 3)
 	header.add_child(identity)
 	_rank = _profile_label(identity, HORIZONTAL_ALIGNMENT_LEFT)
 	_rank.theme_type_variation = &"Display"
@@ -139,7 +143,9 @@ func _build_ui() -> void:
 	_track.show_percentage = false
 	_track.custom_minimum_size.y = 10
 	identity.add_child(_track)
-	_xp = _profile_label(identity, HORIZONTAL_ALIGNMENT_LEFT)
+	_xp = _profile_label(header, HORIZONTAL_ALIGNMENT_RIGHT)
+	_xp.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_xp.custom_minimum_size.x = 166
 	_counters = PanelContainer.new()
 	var counter_style := StyleBoxFlat.new()
 	counter_style.bg_color = Color("#202b38d9")
@@ -164,27 +170,17 @@ func _build_ui() -> void:
 	_xp_counter.reduced = _preferences.reduced
 	counter_box.add_child(_xp_counter)
 	_hero_logo = TextureRect.new()
-	_hero_logo.texture = BRAND
-	var hero_mask := ShaderMaterial.new()
-	hero_mask.shader = Shader.new()
-	hero_mask.shader.code = """shader_type canvas_item;
-	void fragment() {
-		vec2 p = UV - vec2(0.5);
-		vec4 tex = texture(TEXTURE, UV);
-		float alpha = tex.a * (1.0 - smoothstep(0.485, 0.495, length(p)));
-		COLOR = vec4(tex.rgb, alpha);
-	}"""
-	_hero_logo.material = hero_mask
+	var crop := AtlasTexture.new()
+	crop.atlas = BRAND
+	crop.region = Rect2(BRAND.get_size() * 0.125, BRAND.get_size() * 0.75)
+	_hero_logo.texture = crop
 	_hero_logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_hero_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_hero_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_hero_logo.custom_minimum_size = Vector2(340, 340)
+	_hero_logo.custom_minimum_size = Vector2(232, 232)
 	_hero_logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.add_child(_hero_logo)
-	var gap := Control.new()
-	gap.custom_minimum_size.y = 12
-	_stack.add_child(gap)
-	var featured := PanelContainer.new()
+	var featured := _featured
 	var featured_style := StyleBoxFlat.new()
 	featured_style.bg_color = Color("#202b38e6")
 	featured_style.border_color = Color("#ffd43b")
@@ -210,15 +206,21 @@ func _build_ui() -> void:
 	_next_detail = _label("", 31, Color("#cad8df"), featured_box)
 	_next_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_primary = _action(_stack, "Continue career", _open.bind("briefing"), true)
-	_daily_button = _action(_stack, "Daily job", _open_daily)
+	_extras.add_theme_constant_override("separation", 14)
+	_stack.add_child(_extras)
+	_daily_button = _action(_extras, "Daily job", _open_daily)
 	_daily_button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_daily_button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
-	_daily_button.add_theme_constant_override("icon_max_width", 190)
-	_free_button = _action(_stack, "Free demolition", _open_free)
+	_daily_button.add_theme_constant_override("icon_max_width", 110)
+	_free_button = _action(_extras, "Free demolition", _open_free)
 	_free_button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_free_button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
-	_free_button.add_theme_constant_override("icon_max_width", 72)
-	var destinations := GridContainer.new()
+	_free_button.add_theme_constant_override("icon_max_width", 62)
+	_daily_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_daily_button.add_theme_font_size_override("font_size", 26)
+	_daily_button.size_flags_stretch_ratio = 1.55
+	_free_button.add_theme_font_size_override("font_size", 28)
+	var destinations := _destinations
 	destinations.columns = 3
 	destinations.add_theme_constant_override("h_separation", 16)
 	destinations.add_theme_constant_override("v_separation", 9)
@@ -231,7 +233,8 @@ func _build_ui() -> void:
 	_action(destinations, "Settings", _open.bind("settings"))
 	_switch = _action(_overlay, "Back to my career" if Save.guest else "Play as guest", _switch_profile)
 	_switch.size_flags_horizontal = Control.SIZE_SHRINK_END
-	_switch.custom_minimum_size = Vector2(350, 112)
+	_switch.custom_minimum_size = Vector2(292, 106)
+	_switch.add_theme_font_size_override("font_size", 28)
 	_fade = ColorRect.new()
 	_fade.color = Color("#0d171f")
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -276,7 +279,7 @@ func _action(parent: Control, title: String, action: Callable, primary := false)
 	button.text = title
 	var key := "play" if primary else title.get_slice(" ", 0).to_lower()
 	if parent != _overlay:
-		button.icon = load("res://assets/ui/menu/%s.svg" % key)
+		button.icon = load("res://assets/ui/menu/%s.svg" % key) if primary or key == "daily" else Foundry.icon(title)
 		button.add_theme_constant_override("h_separation", 10)
 		button.add_theme_constant_override("icon_max_width", 72)
 		button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT if primary else HORIZONTAL_ALIGNMENT_CENTER
@@ -290,6 +293,7 @@ func _action(parent: Control, title: String, action: Callable, primary := false)
 		button.theme_type_variation = &"PrimaryButton"
 	elif parent != _overlay:
 		button.theme_type_variation = &"GameButtonSecondary"
+	Foundry.style(button, primary, parent == _destinations)
 	parent.add_child(button)
 	button.pressed.connect(action)
 	if primary:
@@ -326,6 +330,11 @@ func _refresh() -> void:
 	if not _save.error.is_empty():
 		_next_title.text = "Career unavailable"
 		_next_detail.text = _save.error
+	if _save.error.is_empty():
+		_xp.text = _next_title.text
+		_xp.custom_minimum_size.x = 326
+		_xp.add_theme_color_override("font_color", Color("#ffd453"))
+		_xp.add_theme_font_size_override("font_size", 29)
 	var stars_total := 0
 	for value: Variant in _save.best_all().values():
 		stars_total += int(value)
@@ -377,12 +386,22 @@ func _layout() -> void:
 	_switch.position = Vector2(_safe.end.x - _switch.size.x - 36, _safe.position.y + 32)
 	_counters.reset_size()
 	_counters.position = _safe.position + Vector2(36, 32)
-	_hero_logo.position = Vector2(_safe.get_center().x - 170, _safe.position.y + 12)
-	_logo.visible = portrait
+	var logo_size := 346.0 if portrait else 212.0
+	_hero_logo.custom_minimum_size = Vector2.ONE * logo_size
+	_hero_logo.size = _hero_logo.custom_minimum_size
+	_hero_logo.position = Vector2(_safe.get_center().x - logo_size * 0.5 if portrait else _safe.position.x + 330, _safe.position.y - 4)
+	if not portrait:
+		_switch.position.x = _safe.position.x + 590
 	_world.compose(_portrait)
-	var width := minf(_safe.size.x - 96.0, 940.0 if portrait else 720.0)
-	_stack.size.x = width
-	_stack.add_theme_constant_override("separation", 24 if portrait else 16)
+	_stack.size.x = minf(_safe.size.x - 88, 986 if portrait else 858)
+	_stack.add_theme_constant_override("separation", 16 if portrait else 12)
+	_featured.visible = not _save.error.is_empty()
+	_primary.custom_minimum_size.y = 152 if portrait else 128
+	_primary.add_theme_font_size_override("font_size", 56 if portrait else 48)
+	for action: Button in _destinations.get_children():
+		action.custom_minimum_size.y = 185 if portrait else 152
+		action.add_theme_constant_override("icon_max_width", 96 if portrait else 78)
+		action.add_theme_font_size_override("font_size", 36 if portrait else 32)
 	_wash.fill_from = Vector2(0, 1) if portrait else Vector2.ZERO
 	_wash.fill_to = Vector2.ZERO if portrait else Vector2.RIGHT
 	_fit_stack.call_deferred()
@@ -390,13 +409,16 @@ func _layout() -> void:
 
 func _fit_stack() -> void:
 	var height := _stack.get_combined_minimum_size().y
+	var room := _safe.size.y - (560.0 if _portrait else 214.0)
+	var fit := clampf(room / maxf(height, 1.0), 0.72, 1.0)
+	_stack.scale = Vector2.ONE * fit
 	_stack.size.y = height
 	if _portrait:
-		_stack.position = Vector2(_safe.get_center().x - _stack.size.x * 0.5, _safe.end.y - height - 58)
-		_shade.position = Vector2(0, _stack.position.y - 360)
+		_stack.position = Vector2(_safe.get_center().x - _stack.size.x * fit * 0.5, _safe.end.y - height * fit - 40)
+		_shade.position = Vector2(0, _stack.position.y - 105)
 		_shade.size = Vector2(_last_size.x, _last_size.y - _shade.position.y)
 	else:
-		_stack.position = Vector2(_safe.position.x + 70, _safe.get_center().y - height * 0.5)
+		_stack.position = Vector2(_safe.position.x + 52, _safe.get_center().y - height * fit * 0.5 + 84)
 		_shade.position = Vector2.ZERO
 		_shade.size = Vector2(_stack.position.x + _stack.size.x + 330, _last_size.y)
 
