@@ -62,6 +62,20 @@ static func coastal(model: Node3D) -> void:
 				mesh.set_surface_override_material(index, paint)
 
 
+# Only fade distant houses. The wall, crane and flight path stay in clear air.
+static func orchard_light(sun: DirectionalLight3D, sky: Environment, preview := false) -> void:
+	sun.light_energy = 0.62
+	sun.rotation_degrees = Vector3(-48, -39, 0)
+	sky.ambient_light_energy = 0.49
+	sky.fog_enabled = true
+	sky.fog_mode = Environment.FOG_MODE_DEPTH
+	sky.fog_light_color = Color("#aedcef")
+	sky.fog_light_energy = 0.72
+	sky.fog_density = 0.48
+	sky.fog_depth_begin = 10.0 if preview else 16.0
+	sky.fog_depth_end = 30.0 if preview else 36.0
+
+
 static func ground(tint: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_texture = CONCRETE_COLOR

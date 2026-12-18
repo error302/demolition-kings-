@@ -109,8 +109,8 @@ func _build_ui() -> void:
 	_stack.add_child(_rank_strip)
 	_rank_strip.add_child(header)
 	var strip := StyleBoxFlat.new()
-	strip.bg_color = Color("#111f32ef")
-	strip.border_color = Color("#ffd458")
+	strip.bg_color = Color("#1B3A5CF2")
+	strip.border_color = Color("#7FB8E0")
 	strip.set_border_width_all(3)
 	strip.set_corner_radius_all(22)
 	strip.set_content_margin_all(12)
@@ -148,8 +148,8 @@ func _build_ui() -> void:
 	_xp.custom_minimum_size.x = 166
 	_counters = PanelContainer.new()
 	var counter_style := StyleBoxFlat.new()
-	counter_style.bg_color = Color("#202b38d9")
-	counter_style.border_color = Color("#ffd43b")
+	counter_style.bg_color = Color("#1B3A5CE6")
+	counter_style.border_color = Color("#7FB8E0")
 	counter_style.set_border_width_all(2)
 	counter_style.set_corner_radius_all(16)
 	counter_style.content_margin_left = 18
@@ -182,8 +182,8 @@ func _build_ui() -> void:
 	_overlay.add_child(_hero_logo)
 	var featured := _featured
 	var featured_style := StyleBoxFlat.new()
-	featured_style.bg_color = Color("#202b38e6")
-	featured_style.border_color = Color("#ffd43b")
+	featured_style.bg_color = Color("#1B3A5CF0")
+	featured_style.border_color = Color("#7FB8E0")
 	featured_style.set_border_width_all(2)
 	featured_style.set_corner_radius_all(18)
 	featured_style.shadow_color = Color("#00000059")
@@ -330,11 +330,6 @@ func _refresh() -> void:
 	if not _save.error.is_empty():
 		_next_title.text = "Career unavailable"
 		_next_detail.text = _save.error
-	if _save.error.is_empty():
-		_xp.text = _next_title.text
-		_xp.custom_minimum_size.x = 326
-		_xp.add_theme_color_override("font_color", Color("#ffd453"))
-		_xp.add_theme_font_size_override("font_size", 29)
 	var stars_total := 0
 	for value: Variant in _save.best_all().values():
 		stars_total += int(value)
@@ -395,7 +390,7 @@ func _layout() -> void:
 	_world.compose(_portrait)
 	_stack.size.x = minf(_safe.size.x - 88, 986 if portrait else 858)
 	_stack.add_theme_constant_override("separation", 16 if portrait else 12)
-	_featured.visible = not _save.error.is_empty()
+	_featured.visible = true
 	_primary.custom_minimum_size.y = 152 if portrait else 128
 	_primary.add_theme_font_size_override("font_size", 56 if portrait else 48)
 	for action: Button in _destinations.get_children():

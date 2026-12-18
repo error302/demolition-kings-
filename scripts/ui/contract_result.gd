@@ -40,10 +40,10 @@ var _xp := 0
 
 func _ready() -> void:
 	var panel := StyleBoxFlat.new()
-	panel.bg_color = Color("#182129f7")
+	panel.bg_color = Color("#1B3A5CF7")
 	panel.border_width_left = 1
 	panel.border_width_right = 1
-	panel.border_color = Color("#eab83f")
+	panel.border_color = Color("#7FB8E0")
 	panel.border_width_top = 4
 	panel.border_width_bottom = 2
 	panel.set_corner_radius_all(34)
@@ -67,7 +67,7 @@ func _ready() -> void:
 	_title.theme_type_variation = &"Display"
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.add_theme_font_size_override("font_size", 58)
-	_title.add_theme_color_override("font_color", Color("#eab83f"))
+	_title.add_theme_color_override("font_color", Color("#ffd43b"))
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	masthead.add_child(_title)
 	_skip = Button.new()

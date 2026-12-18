@@ -41,6 +41,7 @@ func _ready() -> void:
 	environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.environment.ambient_light_color = Color(0.81, 0.89, 1)
 	environment.environment.ambient_light_energy = 0.55
+	environment.name = "Day"
 	_view.add_child(environment)
 	var light := DirectionalLight3D.new()
 	light.rotation_degrees = Vector3(-54, -30, 0)
@@ -49,6 +50,7 @@ func _ready() -> void:
 	light.shadow_enabled = true
 	light.directional_shadow_max_distance = 24.0
 	light.shadow_bias = 0.04
+	light.name = "Sun"
 	_view.add_child(light)
 	_view.add_child(_camera)
 	_view.size_changed.connect(_refresh_after_resize)
@@ -56,6 +58,11 @@ func _ready() -> void:
 
 
 func present(spec: Spec, bulldozer := false) -> void:
+	if spec.id == "first_swing":
+		if OS.has_feature("pc"):
+			stretch_shrink = 1
+			_view.msaa_3d = Viewport.MSAA_2X
+		Materials.orchard_light(_view.get_node("Sun"), _view.get_node("Day").environment, true)
 	_world.add_child(STREET.instantiate())
 	Materials.valley(_world)
 	Materials.dress(_world)

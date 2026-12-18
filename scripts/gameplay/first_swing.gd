@@ -1,4 +1,4 @@
-extends Node3D
+﻿extends Node3D
 
 const Graybox := preload("res://scripts/gameplay/graybox.gd")
 const Crane := preload("res://scripts/machines/crane.gd")
@@ -26,18 +26,6 @@ const SKY := preload("res://assets/environment/daylight_sky.tres")
 const BAY := preload("res://assets/models/environment/reclamation.glb")
 const STREET := preload("res://assets/models/environment/worksite_street.glb")
 const MENU := "res://scenes/ui/main_menu.tscn"
-# Vibrant benchmark dressing for the first contract. Visual only, and only
-# for First Swing; every other site keeps its authored look. These boxes
-# are plain meshes with no colliders, so physics and scoring cannot change.
-const BENCHMARK_TINTS := {
-	"ground": Color("#f3cf95"),
-	"grass": Color("#55814a"),
-	"sand": Color("#f3cf95"),
-	"hedge": Color("#58b368"),
-	"flower": Color("#ff852b"),
-	"flower2": Color("#ffd700"),
-	"path": Color("#b69c7d"),
-}
 
 @export var site := 0
 @export var brief_on_open := false
@@ -95,6 +83,7 @@ var _coach: Label
 var _coach_motion: Tween
 var _result_scrim: ColorRect
 var _showcase: Tween
+var _flash: ColorRect
 var _pause_sheet: PanelContainer
 var _pause_actions: VBoxContainer
 var _pause_scrim: ColorRect
@@ -119,6 +108,9 @@ func _ready() -> void:
 	wall.process_mode = Node.PROCESS_MODE_PAUSABLE
 	var spec := Catalog.SPECS[site]
 	$Environment.environment.background_mode = Environment.BG_SKY
+	if spec.id == "first_swing":
+		$Environment.environment = $Environment.environment.duplicate()
+		Materials.orchard_light($Sun, $Environment.environment)
 	$Environment.environment.sky = SKY
 	$Site.add_child(STREET.instantiate())
 	Materials.valley($Site)
@@ -138,8 +130,6 @@ func _ready() -> void:
 	var ground := _site_box(Vector3(0, -0.25, 0), Vector3(12, 0.5, 14), spec.ground)
 	if ground:
 		ground.material_override = Materials.ground(spec.ground)
-	if site == 0:
-		_apply_benchmark_look()
 	for side: float in [-1.0, 1.0]:
 		_site_box(Vector3(side * 5.9, 0.17, 0), Vector3(0.2, 0.34, 14), Color.TRANSPARENT)
 		_site_box(Vector3(0, 0.17, side * 6.9), Vector3(12, 0.34, 0.2), Color.TRANSPARENT)
@@ -153,8 +143,8 @@ func _ready() -> void:
 	_objectives.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.add_child(_objectives)
 	var hud_style := StyleBoxFlat.new()
-	hud_style.bg_color = Color("#17232ce0")
-	hud_style.border_color = Color("#40566b")
+	hud_style.bg_color = Color("#1B3A5CE0")
+	hud_style.border_color = Color("#7FB8E0")
 	hud_style.set_border_width_all(1)
 	hud_style.set_corner_radius_all(12)
 	hud_style.content_margin_left = 14
@@ -201,6 +191,17 @@ func _ready() -> void:
 	_limits.add_theme_color_override("font_color", Color("#f2efe6"))
 	_limits.add_theme_color_override("font_outline_color", Color("#182129"))
 	_limits.add_theme_constant_override("outline_size", 8)
+	# Dark plate behind the counters so they stay readable over bright scenery.
+	var limits_plate := StyleBoxFlat.new()
+	limits_plate.bg_color = Color("#1B3A5CD9")
+	limits_plate.border_color = Color("#7FB8E0")
+	limits_plate.set_border_width_all(1)
+	limits_plate.set_corner_radius_all(12)
+	limits_plate.content_margin_left = 14
+	limits_plate.content_margin_right = 14
+	limits_plate.content_margin_top = 6
+	limits_plate.content_margin_bottom = 6
+	_limits.add_theme_stylebox_override("normal", limits_plate)
 	_coach = _label(overlay, "", 29)
 	_coach.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_coach.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -210,7 +211,7 @@ func _ready() -> void:
 	_coach.add_theme_constant_override("outline_size", 8)
 	_coach.hide()
 	_pause_scrim = ColorRect.new()
-	_pause_scrim.color = Color("#121d2699")
+	_pause_scrim.color = Color("#0E1E3399")
 	overlay.add_child(_pause_scrim)
 	_pause_scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_pause_scrim.hide()
@@ -267,6 +268,13 @@ func _ready() -> void:
 	overlay.add_child(_result_scrim)
 	_result_scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_result_scrim.hide()
+	# Brief full-screen flash on a big hit / collapse for candy-crush pop.
+	_flash = ColorRect.new()
+	_flash.color = Color(1, 1, 1, 0)
+	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flash.hide()
+	overlay.add_child(_flash)
+	_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_result = ContractResult.new()
 	overlay.add_child(_result)
 	overlay.move_child(_career_button, _result.get_index() + 1)
@@ -346,30 +354,6 @@ func _ready() -> void:
 	else:
 		DailyJob.pending_site = -1
 		_begin_attempt()
-
-
-func _apply_benchmark_look() -> void:
-	# The shared sky already carries the benchmark palette, so this site only
-	# adds its yard dressing. Warm sandy yard under the crane, green strips at
-	# the edges, and bright flowers along the path. Visual meshes only.
-	var dress := Node3D.new()
-	$Site.add_child(dress)
-	var yard := Graybox.box(dress, Vector3(0, -0.009, 0.0), Vector3(11.6, 0.024, 13.6), BENCHMARK_TINTS.ground)
-	yard.material_override = Materials.ground(Color("#936537"))
-	yard.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	Graybox.box(dress, Vector3(-5.68, 0.009, -2.5), Vector3(0.38, 0.012, 9.0), BENCHMARK_TINTS.grass).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	Graybox.box(dress, Vector3(5.68, 0.009, -2.5), Vector3(0.38, 0.012, 9.0), BENCHMARK_TINTS.grass).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	Graybox.box(dress, Vector3(0, 0.09, -6.4), Vector3(11.8, 0.06, 1.0), BENCHMARK_TINTS.grass).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	Graybox.box(dress, Vector3(0, 0.005, 2.2), Vector3(2.2, 0.004, 7.0), BENCHMARK_TINTS.path).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for x: float in [-4.6, -3.4, 3.4, 4.6]:
-		Graybox.box(dress, Vector3(x, 0.16, -5.9), Vector3(0.9, 0.32, 0.5), BENCHMARK_TINTS.hedge)
-	for i: int in range(14):
-		var x := -5.0 + float(i) * 0.77
-		var tint: Color = BENCHMARK_TINTS.flower if i % 2 == 0 else BENCHMARK_TINTS.flower2
-		Graybox.box(dress, Vector3(x, 0.10, -5.35), Vector3(0.22, 0.20, 0.22), tint).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for side: float in [-1.0, 1.0]:
-		Graybox.box(dress, Vector3(side * 3.1, 0.22, -2.3), Vector3(0.28, 0.44, 0.28), BENCHMARK_TINTS.flower)
-		Graybox.box(dress, Vector3(side * 3.1, 0.44, -2.3), Vector3(0.34, 0.10, 0.34), BENCHMARK_TINTS.path)
 
 
 func _record_swing() -> void:
@@ -552,7 +536,7 @@ func _layout_hud() -> void:
 		_place(_board, Vector2((start.x + end.x - board_width) * 0.5, start.y + 12), board_size)
 		_board.layout_catalog(board_size)
 	_place(_banner, Vector2((start.x + end.x - 670.0) * 0.5, start.y + (270.0 if portrait else 10.0)),
-		Vector2(670.0, 85.0))
+		Vector2(640.0, 112.0))
 	_diagnostics.position = start + Vector2(0, 170)
 	var pause_width := minf(590.0, end.x - start.x)
 	_place(_pause_sheet, Vector2(start.x if left_handed else end.x - pause_width, start.y + 120), Vector2(pause_width, 0))
@@ -697,7 +681,7 @@ func _score_feedback(id: StringName, direct: bool) -> void:
 		_combo = _combo + 1 if now - _latest_hit <= 2200 else 1
 		_latest_hit = now
 		if _combo in [3, 5, 8, 12, 17, 25]:
-			_banner.announce("COMBO ×%d" % _combo, "Consecutive direct strikes", 3)
+			_banner.announce("COMBO Ã—%d" % _combo, "Consecutive direct strikes", 3)
 		elif _attempt.swings != _perfect_swing and (ContractRules.precise(site, wall.direct_hits) \
 				or (site == 1 and id in [&"LeftSupport", &"RightSupport"])):
 			_perfect_swing = _attempt.swings
@@ -718,7 +702,21 @@ func _score_feedback(id: StringName, direct: bool) -> void:
 		if released and released.get("surface") != null:
 			surface = StringName(released.get("surface"))
 		_effects.major_collapse(released.global_position, surface)
+		_flash_impact(1.0)
 		_banner.announce("MAJOR COLLAPSE!", "Ten connected sections released", 5)
+
+
+func _flash_impact(strength: float) -> void:
+	if _result.preferences.reduced:
+		return
+	if not is_instance_valid(_flash):
+		return
+	_flash.show()
+	var alpha := clampf(0.35 * strength, 0.12, 0.55)
+	_flash.modulate = Color(1, 0.92, 0.55, alpha)
+	var t := create_tween()
+	t.tween_property(_flash, "modulate:a", 0.0, 0.14).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	t.tween_callback(_flash.hide)
 
 
 func _input(event: InputEvent) -> void:
@@ -1108,7 +1106,7 @@ func _update_readout(_detached: int) -> void:
 	# fixed footprint, so extra facts share a row instead of stacking.
 	var safety := PackedStringArray()
 	if not spec.protected_objects.is_empty():
-		safety.append("◆%d %s" % [spec.protected_objects.size(),
+		safety.append("â—†%d %s" % [spec.protected_objects.size(),
 			"BROKEN" if wall.protected_damage else "safe"])
 	if not spec.salvage_piece.is_empty():
 		safety.append("Crate %s" % ("recovered" if wall.recovered else ("DAMAGED" if wall.salvage_damaged else "waiting")))
@@ -1170,3 +1168,5 @@ func _label(parent: Control, content: String, font_size: int) -> Label:
 	label.add_theme_color_override("font_color", Color("#182129"))
 	parent.add_child(label)
 	return label
+
+

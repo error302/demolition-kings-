@@ -86,7 +86,7 @@ $tests = @(
 
 # Exact check count each test must print in its TEST PASS line.
 $expectedChecks = @{
-    'validate_contract_content' = 1445
+    'validate_contract_content' = 1449
     'framing_capture' = 66
     'contract_campaign_smoke' = 30
     'first_swing_smoke' = 13

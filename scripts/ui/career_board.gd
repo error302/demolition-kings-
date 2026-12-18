@@ -1,4 +1,4 @@
-extends PanelContainer
+﻿extends PanelContainer
 
 const Foundry := preload("res://scripts/ui/components/foundry.gd")
 const GestureSettings := preload("res://scripts/ui/gesture_settings.gd")
@@ -303,7 +303,7 @@ func _contracts(profile: Dictionary) -> void:
 		if not record.is_empty():
 			var swings := int(record.swings)
 			var unit := "move" if spec.collection_bay.has_area() else "swing"
-			var mark_suffix := "  ·  ◆ King's Mark" if bool(record.get("mark", false)) else ""
+			var mark_suffix := "  ·  â—† King's Mark" if bool(record.get("mark", false)) else ""
 			_label(copy, "Best  %d%% demolition  ·  %d %s%s" % [int(record.score), swings,
 				unit if swings == 1 else unit + "s", mark_suffix], 23, Color("#efc774"))
 		var side := VBoxContainer.new()
@@ -337,7 +337,7 @@ func _contracts(profile: Dictionary) -> void:
 ## stars, rewards or records - only what the site contains and a way in.
 func _free_demolition(profile: Dictionary) -> void:
 	var plate := PanelContainer.new()
-	plate.add_theme_stylebox_override("panel", _surface("#174666", "#28879a", 18))
+	plate.add_theme_stylebox_override("panel", _surface("#1B3A5C", "#5A93C8", 18))
 	_list.add_child(plate)
 	var head := VBoxContainer.new()
 	head.add_theme_constant_override("separation", 6)
@@ -439,8 +439,8 @@ func _thumb_rect(id: String, size: Vector2) -> PanelContainer:
 	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#0e1a23")
-	style.border_color = Color("#40566b")
+	style.bg_color = Color("#1B3A5C")
+	style.border_color = Color("#5A93C8")
 	style.set_border_width_all(2)
 	style.set_corner_radius_all(10)
 	style.content_margin_left = 0
@@ -520,7 +520,7 @@ func _district_summary(sites: Array) -> void:
 		if stars > 0:
 			done += 1
 	var plate := PanelContainer.new()
-	plate.add_theme_stylebox_override("panel", _surface("#174666", "#28879a", 16))
+	plate.add_theme_stylebox_override("panel", _surface("#1B3A5C", "#5A93C8", 16))
 	_list.add_child(plate)
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", 14)
@@ -638,7 +638,7 @@ func show_briefing(index: int) -> void:
 		var unit := "move" if spec.collection_bay.has_area() else "swing"
 		record_text = "Best   %d / 3 stars   ·   %d%% demolition   ·   %d %s%s" % [
 			best, int(record.score), swings, unit if swings == 1 else unit + "s",
-			"   ·   ◆ Mark" if bool(record.get("mark", false)) else ""]
+			"   ·   â—† Mark" if bool(record.get("mark", false)) else ""]
 	var effective := DailyJob.effective_date(profile)
 	var daily_pick := DailyJob.pick(effective, DailyJob.eligible_sites(_save.best_all()))
 	if not daily_pick.is_empty() and int(daily_pick.site) == index \
@@ -666,7 +666,7 @@ func _trophies(profile: Dictionary) -> void:
 	if featured.is_empty():
 		featured = Progress.MEDALS[0]
 	var plate := PanelContainer.new()
-	plate.add_theme_stylebox_override("panel", _surface("#174666", "#28879a", 18))
+	plate.add_theme_stylebox_override("panel", _surface("#1B3A5C", "#5A93C8", 18))
 	_list.add_child(plate)
 	var summary := HBoxContainer.new()
 	summary.add_theme_constant_override("separation", 16)
@@ -730,7 +730,7 @@ func _trophy_card(parent: Control, medal: Dictionary, profile: Dictionary) -> vo
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.clip_contents = true
 	var plaque := StyleBoxFlat.new()
-	plaque.bg_color = Color("#16222ce6")
+	plaque.bg_color = Color("#1B3A5CE6")
 	plaque.border_color = Color(TIER_TINT[medal.tier], 0.55)
 	plaque.set_border_width_all(1)
 	plaque.border_width_left = 5
@@ -741,7 +741,7 @@ func _trophy_card(parent: Control, medal: Dictionary, profile: Dictionary) -> vo
 	plaque.content_margin_bottom = 10
 	card.add_theme_stylebox_override("normal", plaque)
 	var hot: StyleBoxFlat = plaque.duplicate()
-	hot.bg_color = Color("#1d2c38f2")
+	hot.bg_color = Color("#24486EF2")
 	hot.border_color = Color(TIER_TINT[medal.tier], 0.9)
 	card.add_theme_stylebox_override("hover", hot)
 	card.add_theme_stylebox_override("pressed", hot)
@@ -790,7 +790,7 @@ func _trophy_page(profile: Dictionary) -> void:
 	var earned: String = profile.earned.get(medal.id, "")
 	var tint: Color = TIER_TINT[medal.tier]
 	var plate := PanelContainer.new()
-	plate.add_theme_stylebox_override("panel", _surface("#174666", "#" + tint.to_html(false), 22))
+	plate.add_theme_stylebox_override("panel", _surface("#1B3A5C", "#" + tint.to_html(false), 22))
 	_list.add_child(plate)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)
@@ -830,7 +830,7 @@ func _career(profile: Dictionary) -> void:
 			break
 	# Rank header card.
 	var plate := PanelContainer.new()
-	plate.add_theme_stylebox_override("panel", _surface("#174666", "#28879a", 18))
+	plate.add_theme_stylebox_override("panel", _surface("#1B3A5C", "#5A93C8", 18))
 	_list.add_child(plate)
 	var head := VBoxContainer.new()
 	head.add_theme_constant_override("separation", 8)
@@ -909,7 +909,7 @@ func _career(profile: Dictionary) -> void:
 func _stat_tile(parent: Control, title: String, value: int) -> void:
 	var plate := PanelContainer.new()
 	plate.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	plate.add_theme_stylebox_override("panel", _surface("#1a2a36", "#40566b", 12))
+	plate.add_theme_stylebox_override("panel", _surface("#1B3A5C", "#5A93C8", 12))
 	parent.add_child(plate)
 	var copy := VBoxContainer.new()
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -946,7 +946,7 @@ func _store(profile: Dictionary, message := "") -> void:
 		elif id == "coast":
 			effect = "Teal enamel with a sand wave stripe. Cosmetic only."
 		elif price > 0:
-			effect += ("   →   +%d%%" if tier else " +%d%%") % [(tier+1)*int(item.step)]
+			effect += ("   â†’   +%d%%" if tier else " +%d%%") % [(tier+1)*int(item.step)]
 		_label(copy, effect, 26)
 		var available := int(profile.xp) >= int(item.xp)
 		if not available:
@@ -1291,7 +1291,7 @@ func _section(title: String) -> void:
 	label.text = "   " + label.text + "     "
 	row.add_child(label)
 	var rule := ColorRect.new()
-	rule.color = Color("#40566b")
+	rule.color = Color("#3E6E9E")
 	rule.custom_minimum_size = Vector2(0, 2)
 	rule.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1364,7 +1364,7 @@ func _button(parent: Control, title: String, action: Callable, primary := false)
 
 func _row() -> HBoxContainer:
 	var plate := PanelContainer.new()
-	plate.add_theme_stylebox_override("panel", _surface("#174666", "#28879a", 15))
+	plate.add_theme_stylebox_override("panel", _surface("#1B3A5C", "#5A93C8", 15))
 	plate.mouse_filter = Control.MOUSE_FILTER_PASS
 	_list.add_child(plate)
 	var row := HBoxContainer.new()
@@ -1403,8 +1403,8 @@ func _texture(asset: Texture2D, size: Vector2) -> TextureRect:
 
 func _surface(bg: String, edge: String, padding: int) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#263950") if bg == "#174666" else Color(bg)
-	style.border_color = Color("#617791") if edge == "#28879a" else Color(edge)
+	style.bg_color = Color("#24486E") if bg == "#1B3A5C" else Color(bg)
+	style.border_color = Color("#7FB8E0") if edge == "#5A93C8" else Color(edge)
 	style.set_border_width_all(2)
 	style.set_corner_radius_all(18)
 	style.content_margin_left = padding
@@ -1412,3 +1412,4 @@ func _surface(bg: String, edge: String, padding: int) -> StyleBoxFlat:
 	style.content_margin_top = padding
 	style.content_margin_bottom = padding
 	return style
+

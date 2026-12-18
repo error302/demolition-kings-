@@ -19,9 +19,9 @@ inventing local colour literals.
 | Construction Yellow | `#FFC107` | Primary-button pressed fill, slider fill |
 | Deep Amber | `#F59E0B` | Primary/special bottom bevel border, coin outline |
 | Impact Orange | `#FF7526` | `GameButtonSpecial` fill, default-button pressed border |
-| Industrial Charcoal | `#202B38` | Panel and secondary-button fill |
+| Deep Navy | `#1B3A5C` | Panel and secondary-button fill (replaced `#202B38` charcoal in the 0.24 polish pass) |
 | Midnight Blue | `#142334` | Pressed fills, progress-bar track, dark text on bright buttons |
-| Steel Blue | `#40566B` | Panel/button borders, slider rail, locked fills |
+| Sky Rim | `#7FB8E0` | Panel/button borders, hover rims, slider rail (replaced `#40566B` steel) |
 | Warm White | `#FFF5DF` | Primary text colour |
 | Success Green | `#35D98B` | Progress-bar fill, `GameButtonSuccess`, checked states |
 | Experience Blue | `#46A5FF` | XP icon/accents (currency counter hexagon) |
