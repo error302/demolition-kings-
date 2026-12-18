@@ -1,6 +1,9 @@
-[gd_resource type="Resource" script_class="Resource" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="Resource" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/contract_spec.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/facade_brick_wide.glb" id="FACADE_facade_brick_wide"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/facade_crate.glb" id="FACADE_facade_crate"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/facade_slab.glb" id="FACADE_facade_slab"]
 [ext_resource type="PackedScene" path="res://assets/models/environment/glass_annex.glb" id="2"]
 
 [resource]
@@ -23,11 +26,11 @@ ground = Color(0.35, 0.397, 0.42, 1)
 camera_focus = Vector3(0, 1.76, 0.44)
 camera_offset = Vector3(0, 0.23, 0.69)
 pieces = Array[Dictionary]([
-{"id": "GalleryHanger", "position": Vector3(0.36, 1.69, -1.26), "size": Vector3(1, 0.62, 0.63), "tint": "#c59c59", "weight": 5, "supports": [], "resistance": 3, "surface": "steel", "roll": 0},
-{"id": "GlazingRail", "position": Vector3(0.26, 2.04, -1.65), "size": Vector3(2.68, 0.17, 0.46), "tint": "#526870", "weight": 4, "supports": ["GalleryHanger"], "resistance": 2.45, "surface": "steel", "roll": 0},
-{"id": "WestPane", "position": Vector3(-0.65, 2.46, -1.75), "size": Vector3(0.81, 0.73, 0.13), "tint": "#508c9b", "weight": 2, "supports": ["GlazingRail"], "resistance": 1.65, "surface": "glass", "roll": 0},
-{"id": "CenterPane", "position": Vector3(0.24, 2.46, -1.75), "size": Vector3(0.81, 0.73, 0.13), "tint": "#649eac", "weight": 2, "supports": ["GlazingRail"], "resistance": 1.65, "surface": "glass", "roll": 0},
-{"id": "EastPane", "position": Vector3(1.13, 2.46, -1.75), "size": Vector3(0.81, 0.73, 0.13), "tint": "#538c9a", "weight": 2, "supports": ["GlazingRail"], "resistance": 1.65, "surface": "glass", "roll": 0},
-{"id": "TopRail", "position": Vector3(0.26, 2.88, -1.77), "size": Vector3(2.68, 0.15, 0.29), "tint": "#839799", "weight": 3, "supports": ["WestPane","CenterPane","EastPane"], "resistance": 2.45, "surface": "steel", "roll": 0},
-{"id": "CanopyReturn", "position": Vector3(0.26, 2.98, -2.14), "size": Vector3(2.72, 0.13, 0.74), "tint": "#5b808b", "weight": 3, "supports": ["TopRail"], "resistance": 1.65, "surface": "glass", "roll": 0},
+{"id": "GalleryHanger", "facade": ExtResource("FACADE_facade_brick_wide"), "position": Vector3(0.36, 1.69, -1.26), "size": Vector3(1, 0.62, 0.63), "tint": "#c59c59", "weight": 5, "supports": [], "resistance": 3, "surface": "steel", "roll": 0},
+{"id": "GlazingRail", "facade": ExtResource("FACADE_facade_slab"), "position": Vector3(0.26, 2.04, -1.65), "size": Vector3(2.68, 0.17, 0.46), "tint": "#526870", "weight": 4, "supports": ["GalleryHanger"], "resistance": 2.45, "surface": "steel", "roll": 0},
+{"id": "WestPane", "facade": ExtResource("FACADE_facade_crate"), "position": Vector3(-0.65, 2.46, -1.75), "size": Vector3(0.81, 0.73, 0.13), "tint": "#508c9b", "weight": 2, "supports": ["GlazingRail"], "resistance": 1.65, "surface": "glass", "roll": 0},
+{"id": "CenterPane", "facade": ExtResource("FACADE_facade_crate"), "position": Vector3(0.24, 2.46, -1.75), "size": Vector3(0.81, 0.73, 0.13), "tint": "#649eac", "weight": 2, "supports": ["GlazingRail"], "resistance": 1.65, "surface": "glass", "roll": 0},
+{"id": "EastPane", "facade": ExtResource("FACADE_facade_crate"), "position": Vector3(1.13, 2.46, -1.75), "size": Vector3(0.81, 0.73, 0.13), "tint": "#538c9a", "weight": 2, "supports": ["GlazingRail"], "resistance": 1.65, "surface": "glass", "roll": 0},
+{"id": "TopRail", "facade": ExtResource("FACADE_facade_slab"), "position": Vector3(0.26, 2.88, -1.77), "size": Vector3(2.68, 0.15, 0.29), "tint": "#839799", "weight": 3, "supports": ["WestPane","CenterPane","EastPane"], "resistance": 2.45, "surface": "steel", "roll": 0},
+{"id": "CanopyReturn", "facade": ExtResource("FACADE_facade_slab"), "position": Vector3(0.26, 2.98, -2.14), "size": Vector3(2.72, 0.13, 0.74), "tint": "#5b808b", "weight": 3, "supports": ["TopRail"], "resistance": 1.65, "surface": "glass", "roll": 0},
 ])

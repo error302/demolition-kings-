@@ -1,6 +1,8 @@
-[gd_resource type="Resource" script_class="Resource" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="Resource" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/contract_spec.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/facade_shop_small.glb" id="FACADE_facade_shop_small"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/facade_slab.glb" id="FACADE_facade_slab"]
 
 [resource]
 script = ExtResource("1")
@@ -19,7 +21,7 @@ protected_objects = [{"id": "UtilityCabinet", "position": Vector3(2.46, 0.65, -1
 restricted = Rect2(1.55, -0.7, 0.96, 1.81)
 ground = Color(0.3058823529411765, 0.3843137254901961, 0.403921568627451, 1)
 pieces = Array[Dictionary]([
-{"id": "BarrierKey", "position": Vector3(0.31, 0.69, -1.2), "size": Vector3(1.02, 1.35, 0.55), "tint": "#d79141", "weight": 5, "supports": [], "resistance": 2.3, "roll": 0},
-{"id": "LaneMarker", "position": Vector3(0.31, 1.47, -1.47), "size": Vector3(1.18, 0.18, 0.46), "tint": "#edd083", "weight": 2, "supports": ["BarrierKey"], "resistance": 2, "roll": 0},
-{"id": "LaneBlock", "position": Vector3(-0.67, 0.48, -1.71), "size": Vector3(0.7, 0.92, 0.66), "tint": "#b2a89a", "weight": 3, "supports": ["BarrierKey"], "resistance": 2.9, "roll": 0},
+{"id": "BarrierKey", "facade": ExtResource("FACADE_facade_shop_small"), "position": Vector3(0.31, 0.69, -1.2), "size": Vector3(1.02, 1.35, 0.55), "tint": "#d79141", "weight": 5, "supports": [], "resistance": 2.3, "roll": 0},
+{"id": "LaneMarker", "facade": ExtResource("FACADE_facade_slab"), "position": Vector3(0.31, 1.47, -1.47), "size": Vector3(1.18, 0.18, 0.46), "tint": "#edd083", "weight": 2, "supports": ["BarrierKey"], "resistance": 2, "roll": 0},
+{"id": "LaneBlock", "facade": ExtResource("FACADE_facade_shop_small"), "position": Vector3(-0.67, 0.48, -1.71), "size": Vector3(0.7, 0.92, 0.66), "tint": "#b2a89a", "weight": 3, "supports": ["BarrierKey"], "resistance": 2.9, "roll": 0},
 ])

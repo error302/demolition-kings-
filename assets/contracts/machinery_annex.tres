@@ -1,6 +1,10 @@
-[gd_resource type="Resource" script_class="Resource" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="Resource" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/contract_spec.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/facade_brick_wide.glb" id="FACADE_facade_brick_wide"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/facade_shop_small.glb" id="FACADE_facade_shop_small"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/facade_slab.glb" id="FACADE_facade_slab"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/facade_stone_large.glb" id="FACADE_facade_stone_large"]
 [ext_resource type="PackedScene" path="res://assets/models/environment/machinery_annex.glb" id="2"]
 
 [resource]
@@ -26,14 +30,14 @@ ground = Color(0.25, 0.29, 0.29, 1)
 camera_focus = Vector3(0, 1.82, 0.56)
 camera_offset = Vector3(0, 0.29, 0.67)
 pieces = Array[Dictionary]([
-{"id": "EastPier", "position": Vector3(0.46, 0.7, -1.14), "size": Vector3(0.86, 1.4, 0.66), "tint": "#bd8957", "weight": 8, "supports": [], "resistance": 3.14, "surface": "stone", "roll": 0},
-{"id": "WestBracket", "position": Vector3(-1.11, 1.69, -1.28), "size": Vector3(0.94, 0.67, 0.65), "tint": "#c89553", "weight": 7, "supports": [], "resistance": 2.85, "surface": "steel", "roll": 0},
-{"id": "ServiceDeck", "position": Vector3(-0.29, 2.08, -1.97), "size": Vector3(3.34, 0.24, 0.91), "tint": "#89948d", "weight": 9, "supports": ["EastPier","WestBracket"], "resistance": 2.7, "surface": "steel", "roll": 0},
-{"id": "DuctWest", "position": Vector3(-1.32, 2.48, -2.12), "size": Vector3(0.7, 0.53, 0.54), "tint": "#617e86", "weight": 5, "supports": ["ServiceDeck"], "resistance": 2.4, "surface": "steel", "roll": 0},
-{"id": "DuctMid", "position": Vector3(-0.37, 2.48, -2.12), "size": Vector3(0.83, 0.53, 0.54), "tint": "#718d90", "weight": 5, "supports": ["ServiceDeck"], "resistance": 2.4, "surface": "steel", "roll": 0},
-{"id": "DuctEast", "position": Vector3(0.68, 2.48, -2.12), "size": Vector3(0.81, 0.53, 0.54), "tint": "#617e86", "weight": 5, "supports": ["ServiceDeck"], "resistance": 2.4, "surface": "steel", "roll": 0},
-{"id": "WestReturn", "position": Vector3(-1.25, 2.88, -2.29), "size": Vector3(0.76, 0.24, 0.77), "tint": "#9c9c78", "weight": 4, "supports": ["DuctWest"], "resistance": 2.4, "surface": "steel", "roll": 0},
-{"id": "EastReturn", "position": Vector3(0.66, 2.88, -2.29), "size": Vector3(0.73, 0.24, 0.77), "tint": "#9c9c78", "weight": 4, "supports": ["DuctEast"], "resistance": 2.4, "surface": "steel", "roll": 0},
-{"id": "BridgeTray", "position": Vector3(-0.27, 3.08, -2.45), "size": Vector3(2.68, 0.14, 0.47), "tint": "#a09581", "weight": 4, "supports": ["WestReturn","EastReturn"], "resistance": 2.45, "surface": "steel", "roll": 0},
-{"id": "Skylight", "position": Vector3(-0.25, 3.25, -2.55), "size": Vector3(1.79, 0.18, 0.68), "tint": "#65969d", "weight": 3, "supports": ["BridgeTray"], "resistance": 1.85, "surface": "glass", "roll": 0},
+{"id": "EastPier", "facade": ExtResource("FACADE_facade_stone_large"), "position": Vector3(0.46, 0.7, -1.14), "size": Vector3(0.86, 1.4, 0.66), "tint": "#bd8957", "weight": 8, "supports": [], "resistance": 3.14, "surface": "stone", "roll": 0},
+{"id": "WestBracket", "facade": ExtResource("FACADE_facade_shop_small"), "position": Vector3(-1.11, 1.69, -1.28), "size": Vector3(0.94, 0.67, 0.65), "tint": "#c89553", "weight": 7, "supports": [], "resistance": 2.85, "surface": "steel", "roll": 0},
+{"id": "ServiceDeck", "facade": ExtResource("FACADE_facade_brick_wide"), "position": Vector3(-0.29, 2.08, -1.97), "size": Vector3(3.34, 0.24, 0.91), "tint": "#89948d", "weight": 9, "supports": ["EastPier","WestBracket"], "resistance": 2.7, "surface": "steel", "roll": 0},
+{"id": "DuctWest", "facade": ExtResource("FACADE_facade_shop_small"), "position": Vector3(-1.32, 2.48, -2.12), "size": Vector3(0.7, 0.53, 0.54), "tint": "#617e86", "weight": 5, "supports": ["ServiceDeck"], "resistance": 2.4, "surface": "steel", "roll": 0},
+{"id": "DuctMid", "facade": ExtResource("FACADE_facade_brick_wide"), "position": Vector3(-0.37, 2.48, -2.12), "size": Vector3(0.83, 0.53, 0.54), "tint": "#718d90", "weight": 5, "supports": ["ServiceDeck"], "resistance": 2.4, "surface": "steel", "roll": 0},
+{"id": "DuctEast", "facade": ExtResource("FACADE_facade_brick_wide"), "position": Vector3(0.68, 2.48, -2.12), "size": Vector3(0.81, 0.53, 0.54), "tint": "#617e86", "weight": 5, "supports": ["ServiceDeck"], "resistance": 2.4, "surface": "steel", "roll": 0},
+{"id": "WestReturn", "facade": ExtResource("FACADE_facade_brick_wide"), "position": Vector3(-1.25, 2.88, -2.29), "size": Vector3(0.76, 0.24, 0.77), "tint": "#9c9c78", "weight": 4, "supports": ["DuctWest"], "resistance": 2.4, "surface": "steel", "roll": 0},
+{"id": "EastReturn", "facade": ExtResource("FACADE_facade_brick_wide"), "position": Vector3(0.66, 2.88, -2.29), "size": Vector3(0.73, 0.24, 0.77), "tint": "#9c9c78", "weight": 4, "supports": ["DuctEast"], "resistance": 2.4, "surface": "steel", "roll": 0},
+{"id": "BridgeTray", "facade": ExtResource("FACADE_facade_slab"), "position": Vector3(-0.27, 3.08, -2.45), "size": Vector3(2.68, 0.14, 0.47), "tint": "#a09581", "weight": 4, "supports": ["WestReturn","EastReturn"], "resistance": 2.45, "surface": "steel", "roll": 0},
+{"id": "Skylight", "facade": ExtResource("FACADE_facade_slab"), "position": Vector3(-0.25, 3.25, -2.55), "size": Vector3(1.79, 0.18, 0.68), "tint": "#65969d", "weight": 3, "supports": ["BridgeTray"], "resistance": 1.85, "surface": "glass", "roll": 0},
 ])
