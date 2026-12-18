@@ -413,7 +413,7 @@ func _on_tnt_detonated(point: Vector3) -> void:
 	var spec := Catalog.SPECS[site]
 	_tnt_button.disabled = false
 	_tnt_button.text = "TNT  %d" % _tnt_left
-	_tnt_button.visible = _tnt_left > 0
+	_tnt_button.visible = _tnt_left > 0 and not get_tree().paused and not _board.visible
 	_effects.major_collapse(point, &"stone")
 	_flash_impact(1.0)
 	wall.blast(point, spec.tnt_radius, spec.tnt_power)
@@ -828,6 +828,11 @@ func _set_paused(value: bool) -> void:
 	_pause.visible = not _board.visible
 	_career_button.visible = value and not _board.visible
 	_limits.visible = not value and not _board.visible
+	# The charge button belongs to the live HUD: it must not sit under the
+	# pause sheet or the result panel.
+	_tnt_button.visible = not value and not _board.visible and _tnt_left > 0
+	if value and is_instance_valid(_tnt):
+		_tnt.aim_at(null)
 	if value:
 		_fade_coach()
 	can_abandon = can_abandon and not _board.visible
@@ -955,6 +960,7 @@ func _set_controls_visible(value: bool) -> void:
 	_career_button.hide()
 	_objectives.visible = value
 	_limits.visible = value
+	_tnt_button.visible = value and _tnt_left > 0
 	if not value:
 		_pause_scrim.hide()
 		_pause_sheet.hide()

@@ -1,20 +1,21 @@
-﻿# Demolition King current status
+# Demolition King current status
 
-## 2026-12-19 · Polish pass: contrast, bugs, orchard art
+## 2026-12-19 · Polish pass: contrast, bugs, orchard art, TNT
 
-Godot 4.7.2 desktop source 0.23.0. Visual polish plus four real fixes found while reviewing the built screens. All 24 standard fixtures and loop seams pass.
+Godot 4.7.2 desktop source 0.23.0. Visual polish plus real fixes found while reviewing the built screens. All 25 standard fixtures and loop seams pass.
 
 **Bugs fixed**
-- irst_swing.gd did not parse: a unc _flash_impact was nested inside _score_feedback, which broke the whole gameplay script. Moved to a top-level function.
-- The uncommitted slow-motion sting set Engine.time_scale = 0.4 on completion and never restored it, leaving the game in permanent slow motion and failing irst_swing_smoke. Removed; the result sheet already has its own camera showcase.
-- Main menu: the featured contract card was hidden unless the save had an error (_featured.visible = not _save.error.is_empty()), and the XP readout was overwritten with the contract title. Both corrected.
-- career_board.gd / irst_swing.gd carried double-encoded UTF-8 (en dashes, middle dots, ellipsis) that rendered as â€" in the contracts list. Repaired.
-- district_road.gd overlapped its stop thumbnails when a district had more than nine contracts (Commercial has 11). Stops now scale to fit the row.
+- `first_swing.gd` did not parse: a `func _flash_impact` was nested inside `_score_feedback`, which broke the whole gameplay script. Moved to a top-level function.
+- The uncommitted slow-motion sting set `Engine.time_scale = 0.4` on completion and never restored it, leaving the game in permanent slow motion and failing `first_swing_smoke`. Removed; the result sheet already has its own camera showcase.
+- Main menu: the featured contract card was hidden unless the save had an error (`_featured.visible = not _save.error.is_empty()`), and the XP readout was overwritten with the contract title. Both corrected.
+- `career_board.gd` / `first_swing.gd` carried double-encoded UTF-8 (en dashes, middle dots, ellipsis) that rendered as mojibake in the contracts list. Repaired.
+- `district_road.gd` overlapped its stop thumbnails when a district had more than nine contracts (Commercial has 11). Stops now scale to fit the row.
+- TNT: the charge button stayed visible under the pause sheet and the result panel, and the aim ghost stayed on screen while paused. Both now hide with the live HUD (`tests/tnt_smoke.gd`, 17 checks).
 
 **Colour**
-- UI chrome moved from near-black charcoal (#202B38) to deep navy (#1B3A5C) with sky rims (#7FB8E0), matching the bright low-poly world. Applied to the theme, foundry button frames, main menu panels, career board surfaces, trophy cards, result sheet and HUD plate.
+- UI chrome moved from near-black charcoal (`#202B38`) to deep navy (`#1B3A5C`) with sky rims (`#7FB8E0`), matching the bright low-poly world. Applied to the theme, foundry button frames, main menu panels, career board surfaces, trophy cards, result sheet and HUD plate.
 - Contrast re-checked for every text token against the new fill: warm white 10.7:1, gold 8.2:1, muted slate 5.7:1, mint 7.0:1. No token drops below 4.5:1.
-- docs/UI_DESIGN_SYSTEM.md token table updated.
+- `docs/UI_DESIGN_SYSTEM.md` token table updated.
 
 **Evidence**: `build/polish/` (menu wide + portrait, contracts, garage, store, trophies, settings, career road, briefing, gameplay, result).
 

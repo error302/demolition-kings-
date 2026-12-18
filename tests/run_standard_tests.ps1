@@ -81,7 +81,8 @@ $tests = @(
     'mark_smoke',
     'daily_smoke',
     'yard_smoke',
-    'sandbox_smoke'
+    'sandbox_smoke',
+    'tnt_smoke'
 )
 
 # Exact check count each test must print in its TEST PASS line.
@@ -110,6 +111,7 @@ $expectedChecks = @{
     'daily_smoke' = 21
     'yard_smoke' = 17
     'sandbox_smoke' = 18
+    'tnt_smoke' = 17
 }
 
 # Extra command line args per test.
