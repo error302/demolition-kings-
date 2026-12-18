@@ -373,6 +373,20 @@ func _ready() -> void:
 		_begin_attempt()
 
 
+func _update_tnt_aim() -> void:
+	if not is_instance_valid(_tnt) or _tnt_left <= 0 or _tnt.is_placed():
+		if is_instance_valid(_tnt):
+			_tnt.aim_at(null)
+		return
+	var anchor := wall.piece_under(crane.ball_position())
+	if anchor == null:
+		_tnt.aim_at(null)
+		return
+	# Sit the ghost on the front face of the module so it is never buried.
+	var face := anchor.global_position + Vector3(0, 0, 0.42)
+	_tnt.aim_at(face, Catalog.SPECS[site].tnt_radius)
+
+
 func _drop_tnt() -> void:
 	if not is_instance_valid(_tnt):
 		return
@@ -385,10 +399,10 @@ func _drop_tnt() -> void:
 		return
 	if _tnt_left <= 0:
 		return
-	# Stick the charge to the module nearest the ball, so it always lands on
-	# the structure rather than in the gap between the crane and the wall.
-	var anchor := wall.nearest_piece(crane.ball_position())
-	var point := anchor.global_position if anchor else crane.ball_position()
+	# The charge sticks to the module the crane is lined up with, so driving
+	# left or right is how the player chooses where the blast goes.
+	var anchor := wall.piece_under(crane.ball_position())
+	var point := anchor.global_position + Vector3(0, 0, 0.42) if anchor else crane.ball_position()
 	_tnt.place(point)
 	_tnt_left -= 1
 	_tnt_button.text = "LIGHT FUSE"
@@ -427,6 +441,7 @@ func _process(delta: float) -> void:
 		return
 	if is_instance_valid(_touch) and _touch.visible:
 		_touch.set_height(crane.hoist_fraction())
+	_update_tnt_aim()
 	var spec := Catalog.SPECS[site]
 	var offset := crane.travel_offset()
 	if not _restricted_breach and spec.restricted.has_point(Vector2(offset.x, offset.z)):

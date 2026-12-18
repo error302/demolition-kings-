@@ -304,6 +304,25 @@ func nearest_piece(point: Vector3) -> Node3D:
 	return best
 
 
+## The intact module the crane is lined up with: same lateral position, and
+## the lowest one at that column. Driving left or right therefore chooses
+## where a TNT charge lands.
+func piece_under(point: Vector3) -> Node3D:
+	var best: Node3D = null
+	var best_score := INF
+	for id in _pieces.keys():
+		var block := _pieces[id]
+		if not is_instance_valid(block) or block.collision_layer != Graybox.TARGET:
+			continue
+		var lateral := absf(block.global_position.x - point.x)
+		# Prefer the lowest module in the column so the blast starts at the base.
+		var score := lateral * 4.0 + block.global_position.y * 0.6
+		if score < best_score:
+			best_score = score
+			best = block
+	return best
+
+
 ## A TNT blast at `point`. Every intact module inside `radius` takes a radial
 ## impulse scaled by distance; modules outside it are untouched. Uses the same
 ## strike path as a ball hit, so physics, scoring and the structure graph all

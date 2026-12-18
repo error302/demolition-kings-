@@ -22,12 +22,56 @@ var _visual: MeshInstance3D
 var _light: OmniLight3D
 var _flash := 0.0
 var _blink := 0.0
+var _marker: MeshInstance3D
+var _ring: MeshInstance3D
 
 
 func _ready() -> void:
 	set_physics_process(true)
 	_sounds = SoundLibrary.new()
 	add_child(_sounds)
+	# A ghost charge that follows the crane's chosen column before placing.
+	_marker = MeshInstance3D.new()
+	var ghost := BoxMesh.new()
+	ghost.size = Vector3(RADIUS * 2.0, RADIUS * 1.7, RADIUS * 2.0)
+	_marker.mesh = ghost
+	var ghost_material := StandardMaterial3D.new()
+	ghost_material.albedo_color = Color("#ffd43b")
+	ghost_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ghost_material.albedo_color.a = 0.75
+	ghost_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_marker.material_override = ghost_material
+	_marker.visible = false
+	add_child(_marker)
+	# A ring on the ground showing the blast radius.
+	_ring = MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.94
+	torus.outer_radius = 1.0
+	torus.rings = 32
+	torus.ring_segments = 6
+	_ring.mesh = torus
+	var ring_material := StandardMaterial3D.new()
+	ring_material.albedo_color = Color("#ffd43b")
+	ring_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ring_material.albedo_color.a = 0.55
+	ring_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_ring.material_override = ring_material
+	_ring.visible = false
+	add_child(_ring)
+
+
+## Show where the charge would land, or hide the marker when there is none.
+func aim_at(point: Variant, radius := 2.4) -> void:
+	if _placed or point == null:
+		_marker.visible = false
+		_ring.visible = false
+		return
+	_marker.visible = true
+	_marker.global_position = point
+	_ring.visible = true
+	_ring.global_position = Vector3(point.x, 0.06, point.z)
+	_ring.scale = Vector3.ONE * radius
 
 
 func arm() -> void:
