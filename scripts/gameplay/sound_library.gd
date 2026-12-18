@@ -38,6 +38,9 @@ const GROUPS := {
 	"achievement_perfect": ["lib_achievement_perfect.wav"],
 	"achievement_chain": ["lib_achievement_chain.wav"],
 	"achievement_major": ["lib_achievement_major.wav"],
+	"tnt_blast": ["lib_tnt_blast_0.wav", "lib_tnt_blast_1.wav", "lib_tnt_blast_2.wav"],
+	"tnt_fuse": ["lib_tnt_fuse.wav"],
+	"tnt_arm": ["lib_tnt_arm.wav"],
 }
 var _streams: Dictionary = {}        # path -> AudioStreamWAV or null
 var _voices: Array[AudioStreamPlayer3D] = []
@@ -107,6 +110,8 @@ static func bus_for(group: String) -> StringName:
 			return &"Achievement"
 		"eng", "hyd", "cha", "cab", "sle", "bla", "rev":
 			return &"Machinery"
+		"tnt":
+			return &"Destruction"
 		"mus":
 			return &"Music"
 		"amb":

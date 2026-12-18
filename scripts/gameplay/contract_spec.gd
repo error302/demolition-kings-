@@ -48,6 +48,11 @@ const CATEGORIES := ["Standard demolition", "Precision", "Limited swings", "Time
 # clearance zone. A careless swing can knock them into the zone; while one
 # rests there the clearance stays blocked.
 @export var loose_rubble: Array[Dictionary] = []
+# TNT charges the player may place on this site. 0 means the site has none.
+@export_range(0, 3) var tnt_charges := 0
+# Blast radius in metres and impulse power for one charge.
+@export var tnt_radius := 2.4
+@export var tnt_power := 7.5
 @export var scenery: PackedScene
 @export var ground := Color("#555e62")
 @export var camera_focus := Vector3(0, 1.65, 0.7)

@@ -289,6 +289,57 @@ func _queue_landing(point: Vector3, strength: float, surface: StringName) -> voi
 		_landings[surface] = {"point": point, "strength": strength}
 
 
+## The intact module closest to `point`, or null when nothing is left standing.
+func nearest_piece(point: Vector3) -> Node3D:
+	var best: Node3D = null
+	var best_distance := INF
+	for id in _pieces.keys():
+		var block := _pieces[id]
+		if not is_instance_valid(block) or block.collision_layer != Graybox.TARGET:
+			continue
+		var distance := block.global_position.distance_squared_to(point)
+		if distance < best_distance:
+			best_distance = distance
+			best = block
+	return best
+
+
+## A TNT blast at `point`. Every intact module inside `radius` takes a radial
+## impulse scaled by distance; modules outside it are untouched. Uses the same
+## strike path as a ball hit, so physics, scoring and the structure graph all
+## behave exactly as they do for a normal blow.
+func blast(point: Vector3, radius: float, power: float) -> int:
+	var hit := 0
+	for id in _pieces.keys():
+		var block := _pieces[id]
+		if not is_instance_valid(block) or block.collision_layer != Graybox.TARGET:
+			continue
+		if braced_until.has(id):
+			brace_blocks += 1
+			brace_blocked.emit(id)
+			continue
+		var span := block.global_position - point
+		var distance := span.length()
+		if distance > radius:
+			continue
+		var falloff := 1.0 - distance / radius
+		var direction := span.normalized() if distance > 0.01 else Vector3.UP
+		# Bias upward so the blast lifts the stack instead of just shoving it.
+		var push := (direction + Vector3.UP * 0.45).normalized()
+		var strike := Strike.new()
+		strike.impulse = push * block.mass * power * (0.45 + 0.55 * falloff)
+		strike.offset = (point - block.global_position).limit_length(0.5)
+		strike.point = point
+		strike.direction = -direction
+		strike.intensity = minf(24.0, 12.0 * (0.5 + 0.5 * falloff))
+		_strikes[id] = strike
+		hit += 1
+	if hit > 0:
+		_structure_dirty = true
+		_cascade_delay = 0.075
+	return hit
+
+
 func push_barrier(target: Object, forward: Vector3, point: Vector3) -> void:
 	var body := target as DebrisPiece
 	if not collecting or not body or body.get_parent() != self or body.collision_layer != Graybox.TARGET:

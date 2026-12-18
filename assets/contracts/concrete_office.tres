@@ -7,6 +7,7 @@
 script = ExtResource("1")
 scenery = ExtResource("2")
 id = "concrete_office"
+tnt_charges = 1
 district = "Commercial"
 scene_path = "res://scenes/contracts/concrete_office.tscn"
 title = "Concrete Office"

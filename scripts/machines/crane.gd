@@ -300,6 +300,11 @@ func travel_offset() -> Vector3:
 	return _travel
 
 
+## Where the wrecking ball currently hangs. Used to place a TNT charge.
+func ball_position() -> Vector3:
+	return _ball.global_position if is_instance_valid(_ball) else global_position
+
+
 func _advance_tracks(drive: Vector2, delta: float) -> void:
 	if drive.is_zero_approx():
 		return

@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string] $Godot = '',
     [string] $Python = '',
     [int] $TestTimeoutSeconds = 600,
@@ -105,7 +105,7 @@ $expectedChecks = @{
     'bonus_smoke' = 24
     'final_contracts_smoke' = 34
     'portrait_contract_controls_smoke' = 6
-    'juice_tiers_smoke' = 47
+    'juice_tiers_smoke' = 50
     'mark_smoke' = 30
     'daily_smoke' = 21
     'yard_smoke' = 17
@@ -472,3 +472,4 @@ if ($failed) {
     exit 1
 }
 'STANDARD TESTS PASS'
+

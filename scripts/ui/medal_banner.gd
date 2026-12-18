@@ -83,9 +83,8 @@ func _ready() -> void:
 	# A clipped strip over the plate so the shine sweep never spills outside.
 	_shine.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shine.clip_contents = true
-	_shine.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_shine)
-	resized.connect(func() -> void: _shine.size = size)
+	resized.connect(_fit_shine)
 	_sweep.name = "Sweep"
 	_sweep.color = Color(1, 1, 1, 0.09)
 	_sweep.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -109,6 +108,12 @@ func _ready() -> void:
 	_sting.bus = &"Achievement"
 	add_child(_sting)
 	hide()
+
+
+func _fit_shine() -> void:
+	if is_instance_valid(_shine):
+		_shine.position = Vector2.ZERO
+		_shine.size = size
 
 
 func announce(title: String, details: String, priority: int, emblem: Texture2D = null) -> void:

@@ -96,6 +96,10 @@ var _safe_area_timer := 0.0
 var _metrics := CollapseMetrics.new()
 var _ambience: SoundLibrary
 var _effects: ImpactEffects
+var _tnt: Node3D
+var _tnt_button: Button
+var _tnt_left := 0
+var _tnt_aim := 0.0
 
 
 func _enter_tree() -> void:
@@ -185,6 +189,15 @@ func _ready() -> void:
 	_pause.add_theme_font_size_override("font_size", 29)
 	overlay.add_child(_pause)
 	_pause.pressed.connect(func() -> void: _set_paused(not get_tree().paused))
+	# TNT: only shown on sites that carry charges.
+	_tnt_left = spec.tnt_charges
+	_tnt_button = Button.new()
+	_tnt_button.text = "TNT  %d" % _tnt_left
+	_tnt_button.theme_type_variation = &"GameButtonSpecial"
+	_tnt_button.add_theme_font_size_override("font_size", 28)
+	_tnt_button.visible = _tnt_left > 0
+	overlay.add_child(_tnt_button)
+	_tnt_button.pressed.connect(_drop_tnt)
 	_limits = _label(overlay, "", 31)
 	_limits.theme_type_variation = &"Stats"
 	_limits.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -324,6 +337,10 @@ func _ready() -> void:
 	add_child(_ambience)
 	_ambience.play_loop("ambience", "lib_loop_ambience_loop.wav", &"Environment", -24.0)
 	_ambience.play_loop("music", "lib_loop_music_game.wav", &"Music", -20.0)
+	if spec.tnt_charges > 0:
+		_tnt = preload("res://scripts/gameplay/tnt_charge.gd").new()
+		add_child(_tnt)
+		_tnt.detonated.connect(_on_tnt_detonated)
 	crane.contact.connect(wall.receive_contact)
 	crane.swing_released.connect(_record_swing)
 	wall.progress_changed.connect(_update_readout)
@@ -354,6 +371,39 @@ func _ready() -> void:
 	else:
 		DailyJob.pending_site = -1
 		_begin_attempt()
+
+
+func _drop_tnt() -> void:
+	if not is_instance_valid(_tnt):
+		return
+	if _tnt.is_placed():
+		# Second press lights the fuse. This must run even when no charges
+		# remain, because the placed one still has to be detonated.
+		if _tnt.light_fuse():
+			_tnt_button.disabled = true
+			_tnt_button.text = "TNT  armed"
+		return
+	if _tnt_left <= 0:
+		return
+	# Stick the charge to the module nearest the ball, so it always lands on
+	# the structure rather than in the gap between the crane and the wall.
+	var anchor := wall.nearest_piece(crane.ball_position())
+	var point := anchor.global_position if anchor else crane.ball_position()
+	_tnt.place(point)
+	_tnt_left -= 1
+	_tnt_button.text = "LIGHT FUSE"
+	_banner.announce("TNT PLACED", "Press again to light the fuse", 2)
+
+
+func _on_tnt_detonated(point: Vector3) -> void:
+	var spec := Catalog.SPECS[site]
+	_tnt_button.disabled = false
+	_tnt_button.text = "TNT  %d" % _tnt_left
+	_tnt_button.visible = _tnt_left > 0
+	_effects.major_collapse(point, &"stone")
+	_flash_impact(1.0)
+	wall.blast(point, spec.tnt_radius, spec.tnt_power)
+	_banner.announce("BOOM!", "Charge detonated", 5)
 
 
 func _record_swing() -> void:
@@ -514,10 +564,12 @@ func _layout_hud() -> void:
 		_place(_pause, Vector2(start.x, start.y), Vector2(116, 110))
 		_place(_career_button, Vector2(start.x + 132, start.y), Vector2(146, 110))
 		_place(_limits, Vector2(start.x, start.y + 120), Vector2(313, 120))
+		_place(_tnt_button, Vector2(start.x, start.y + 250), Vector2(220, 96))
 	else:
 		_place(_pause, Vector2(end.x - 116, start.y), Vector2(116, 110))
 		_place(_career_button, Vector2(end.x - 278, start.y), Vector2(146, 110))
 		_place(_limits, Vector2(end.x - 313, start.y + 120), Vector2(313, 120))
+		_place(_tnt_button, Vector2(end.x - 220, start.y + 250), Vector2(220, 96))
 	var coach_width := minf(920.0, end.x - start.x - (0.0 if portrait else 500.0))
 	_coach.text = "Swipe on the left to swing  ·  Drag the right to orbit  ·  Pinch to zoom" if left_handed \
 		else "Swipe on the right to swing  ·  Drag the left to orbit  ·  Pinch to zoom"
