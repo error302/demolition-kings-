@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1")
 id = "salvage_bay"
+tnt_charges = 1
 title = "Salvage Bay"
 allows_excavator = true
 district = "Commercial"

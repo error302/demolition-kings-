@@ -11,6 +11,7 @@
 script = ExtResource("1")
 scenery = ExtResource("2")
 id = "brick_duplex"
+tnt_charges = 1
 title = "Brick Duplex"
 allows_excavator = true
 district = "Residential"

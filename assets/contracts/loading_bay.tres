@@ -9,6 +9,7 @@
 script = ExtResource("1")
 scenery = ExtResource("2")
 id = "loading_bay"
+tnt_charges = 1
 title = "Loading Bay"
 allows_excavator = true
 district = "Commercial"

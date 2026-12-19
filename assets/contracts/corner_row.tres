@@ -11,6 +11,7 @@
 script = ExtResource("1")
 scenery = ExtResource("2")
 id = "corner_row"
+tnt_charges = 1
 title = "Corner Row"
 allows_excavator = true
 district = "Residential"

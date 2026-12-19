@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1")
 id = "old_garden_wall"
+tnt_charges = 1
 title = "Old Garden Wall"
 allows_excavator = true
 district = "Residential"
