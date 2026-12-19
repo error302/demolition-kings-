@@ -1,13 +1,17 @@
-[gd_resource type="Resource" script_class="Resource" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="Resource" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/contract_spec.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/facade_crate.glb" id="FACADE_facade_crate"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/facade_slab.glb" id="FACADE_facade_slab"]
 [ext_resource type="PackedScene" path="res://assets/models/environment/warehouse_row.glb" id="2"]
 
 [resource]
 script = ExtResource("1")
 scenery = ExtResource("2")
 id = "warehouse_row"
+tnt_charges = 1
 title = "Warehouse Row"
+allows_excavator = true
 district = "Commercial"
 category = 4
 scene_path = "res://scenes/contracts/warehouse_row.tscn"
@@ -30,12 +34,12 @@ pieces = Array[Dictionary]([
 {"id": "HighRack", "position": Vector3(-0.3, 2.17, -2.01), "size": Vector3(1.58, 0.31, 0.62), "tint": "#a7ac9b", "weight": 4, "supports": ["PortalBeam"], "resistance": 2.45, "roll": 0, "surface": "steel"},
 {"id": "RoofEave", "position": Vector3(-0.3, 2.59, -1.84), "size": Vector3(3.86, 0.2, 0.3), "tint": "#607576", "weight": 4, "supports": ["PortalBeam"], "resistance": 2.45, "roll": 0, "surface": "steel"},
 {"id": "SignBand", "position": Vector3(-0.3, 1.99, -1.63), "size": Vector3(2.39, 0.21, 0.24), "tint": "#d3a45d", "weight": 2, "supports": ["PortalBeam"], "resistance": 2.45, "roll": 0, "surface": "steel"},
-{"id": "RoofSheet0", "position": Vector3(-1.59, 2.62, -2.15), "size": Vector3(0.82, 0.14, 1.12), "tint": "#738b8d", "weight": 3, "supports": ["RoofEave"], "resistance": 2.45, "roll": -0.065, "surface": "steel"},
-{"id": "UpperBay0", "position": Vector3(-1.59, 2.18, -1.87), "size": Vector3(0.76, 0.45, 0.34), "tint": "#9c9e87", "weight": 2, "supports": ["PortalBeam"], "resistance": 2.45, "roll": 0},
-{"id": "RoofSheet1", "position": Vector3(-0.7400000000000001, 2.62, -2.15), "size": Vector3(0.82, 0.14, 1.12), "tint": "#8e9f9e", "weight": 3, "supports": ["RoofEave"], "resistance": 2.45, "roll": 0.065, "surface": "steel"},
-{"id": "UpperBay1", "position": Vector3(-0.7400000000000001, 2.18, -1.87), "size": Vector3(0.76, 0.45, 0.34), "tint": "#9c9e87", "weight": 2, "supports": ["PortalBeam"], "resistance": 2.45, "roll": 0},
-{"id": "RoofSheet2", "position": Vector3(0.10999999999999988, 2.62, -2.15), "size": Vector3(0.82, 0.14, 1.12), "tint": "#738b8d", "weight": 3, "supports": ["RoofEave"], "resistance": 2.45, "roll": -0.065, "surface": "steel"},
-{"id": "UpperBay2", "position": Vector3(0.10999999999999988, 2.18, -1.87), "size": Vector3(0.76, 0.45, 0.34), "tint": "#9c9e87", "weight": 2, "supports": ["PortalBeam"], "resistance": 2.45, "roll": 0},
-{"id": "RoofSheet3", "position": Vector3(0.9599999999999997, 2.62, -2.15), "size": Vector3(0.82, 0.14, 1.12), "tint": "#8e9f9e", "weight": 3, "supports": ["RoofEave"], "resistance": 2.45, "roll": 0.065, "surface": "steel"},
-{"id": "UpperBay3", "position": Vector3(0.9599999999999997, 2.18, -1.87), "size": Vector3(0.76, 0.45, 0.34), "tint": "#9c9e87", "weight": 2, "supports": ["PortalBeam"], "resistance": 2.45, "roll": 0},
+{"id": "RoofSheet0", "facade": ExtResource("FACADE_facade_slab"), "position": Vector3(-1.59, 2.62, -2.15), "size": Vector3(0.82, 0.14, 1.12), "tint": "#738b8d", "weight": 3, "supports": ["RoofEave"], "resistance": 2.45, "roll": -0.065, "surface": "steel"},
+{"id": "UpperBay0", "facade": ExtResource("FACADE_facade_crate"), "position": Vector3(-1.59, 2.18, -1.87), "size": Vector3(0.76, 0.45, 0.34), "tint": "#9c9e87", "weight": 2, "supports": ["PortalBeam"], "resistance": 2.45, "roll": 0},
+{"id": "RoofSheet1", "facade": ExtResource("FACADE_facade_slab"), "position": Vector3(-0.7400000000000001, 2.62, -2.15), "size": Vector3(0.82, 0.14, 1.12), "tint": "#8e9f9e", "weight": 3, "supports": ["RoofEave"], "resistance": 2.45, "roll": 0.065, "surface": "steel"},
+{"id": "UpperBay1", "facade": ExtResource("FACADE_facade_crate"), "position": Vector3(-0.7400000000000001, 2.18, -1.87), "size": Vector3(0.76, 0.45, 0.34), "tint": "#9c9e87", "weight": 2, "supports": ["PortalBeam"], "resistance": 2.45, "roll": 0},
+{"id": "RoofSheet2", "facade": ExtResource("FACADE_facade_slab"), "position": Vector3(0.10999999999999988, 2.62, -2.15), "size": Vector3(0.82, 0.14, 1.12), "tint": "#738b8d", "weight": 3, "supports": ["RoofEave"], "resistance": 2.45, "roll": -0.065, "surface": "steel"},
+{"id": "UpperBay2", "facade": ExtResource("FACADE_facade_crate"), "position": Vector3(0.10999999999999988, 2.18, -1.87), "size": Vector3(0.76, 0.45, 0.34), "tint": "#9c9e87", "weight": 2, "supports": ["PortalBeam"], "resistance": 2.45, "roll": 0},
+{"id": "RoofSheet3", "facade": ExtResource("FACADE_facade_slab"), "position": Vector3(0.9599999999999997, 2.62, -2.15), "size": Vector3(0.82, 0.14, 1.12), "tint": "#8e9f9e", "weight": 3, "supports": ["RoofEave"], "resistance": 2.45, "roll": 0.065, "surface": "steel"},
+{"id": "UpperBay3", "facade": ExtResource("FACADE_facade_crate"), "position": Vector3(0.9599999999999997, 2.18, -1.87), "size": Vector3(0.76, 0.45, 0.34), "tint": "#9c9e87", "weight": 2, "supports": ["PortalBeam"], "resistance": 2.45, "roll": 0},
 ])

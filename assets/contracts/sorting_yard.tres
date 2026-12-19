@@ -1,6 +1,10 @@
-[gd_resource type="Resource" script_class="Resource" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="Resource" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/contract_spec.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/facade_brick_wide.glb" id="FACADE_facade_brick_wide"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/facade_lintel.glb" id="FACADE_facade_lintel"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/facade_shop_small.glb" id="FACADE_facade_shop_small"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/facade_stone_large.glb" id="FACADE_facade_stone_large"]
 [ext_resource type="PackedScene" path="res://assets/models/environment/sorting_yard.glb" id="2"]
 
 [resource]
@@ -8,6 +12,7 @@ script = ExtResource("1")
 scenery = ExtResource("2")
 id = "sorting_yard"
 title = "Sorting Yard"
+allows_excavator = true
 district = "Industrial"
 category = 5
 scene_path = "res://scenes/contracts/sorting_yard.tscn"
@@ -25,8 +30,8 @@ ground = Color(0.25, 0.29, 0.29, 1)
 camera_focus = Vector3(0, 1.82, 0.56)
 camera_offset = Vector3(0, 0.29, 0.67)
 pieces = Array[Dictionary]([
-{"id": "TippingStand", "position": Vector3(0.29, 0.68, -1.2), "size": Vector3(1.18, 1.34, 0.57), "tint": "#b68956", "weight": 6, "supports": [], "resistance": 2, "surface": "timber", "roll": 0},
-{"id": "SortingBin", "position": Vector3(0.36, 1.67, -1.62), "size": Vector3(1.04, 0.62, 0.64), "tint": "#63958a", "weight": 5, "supports": ["TippingStand"], "resistance": 4.5, "surface": "steel", "roll": 0},
-{"id": "ChuteReturn", "position": Vector3(-0.82, 0.51, -1.9), "size": Vector3(0.57, 1.02, 0.54), "tint": "#8e735a", "weight": 3, "supports": ["TippingStand"], "resistance": 2.35, "surface": "timber", "roll": 0},
-{"id": "ChuteGuard", "position": Vector3(-1.25, 1.12, -2.04), "size": Vector3(0.55, 0.21, 0.57), "tint": "#a49672", "weight": 2, "supports": ["ChuteReturn"], "resistance": 2.4, "surface": "steel", "roll": 0},
+{"id": "TippingStand", "facade": ExtResource("FACADE_facade_shop_small"), "position": Vector3(0.29, 0.68, -1.2), "size": Vector3(1.18, 1.34, 0.57), "tint": "#b68956", "weight": 6, "supports": [], "resistance": 2, "surface": "timber", "roll": 0},
+{"id": "SortingBin", "facade": ExtResource("FACADE_facade_brick_wide"), "position": Vector3(0.36, 1.67, -1.62), "size": Vector3(1.04, 0.62, 0.64), "tint": "#63958a", "weight": 5, "supports": ["TippingStand"], "resistance": 4.5, "surface": "steel", "roll": 0},
+{"id": "ChuteReturn", "facade": ExtResource("FACADE_facade_stone_large"), "position": Vector3(-0.82, 0.51, -1.9), "size": Vector3(0.57, 1.02, 0.54), "tint": "#8e735a", "weight": 3, "supports": ["TippingStand"], "resistance": 2.35, "surface": "timber", "roll": 0},
+{"id": "ChuteGuard", "facade": ExtResource("FACADE_facade_lintel"), "position": Vector3(-1.25, 1.12, -2.04), "size": Vector3(0.55, 0.21, 0.57), "tint": "#a49672", "weight": 2, "supports": ["ChuteReturn"], "resistance": 2.4, "surface": "steel", "roll": 0},
 ])

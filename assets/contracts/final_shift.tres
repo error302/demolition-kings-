@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="Resource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/contract_spec.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/final_shift.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/facade_forge_skin.glb" id="3"]
+
+[resource]
+script = ExtResource("1")
+scenery = ExtResource("2")
+id = "final_shift"
+district = "Industrial"
+scene_path = "res://scenes/contracts/final_shift.tscn"
+title = "Final Shift"
+category = 3
+primary = "Drop the charging gantry and the whole forge stack."
+efficiency = "Finish in three swings or fewer."
+mastery_label = "Use two swings to release a chain of at least fourteen pieces and keep the shift office intact."
+tutorial = "The steel charging hanger is braced until the concrete forge foot falls. Hit the foot at the starting height, drive left, lift the ball and release the freed hanger. The stack hangs on both supports."
+hud_hint = "Concrete pins steel: drop the forge foot before the charging hanger. Spare the shift office."
+par = 3
+mastery_par = 2
+time_limit = 30.0
+mastery = 1
+chain_goal = 14
+require_preservation = true
+protected_objects = [{"id": "ShiftOffice", "position": Vector3(2.86, 0.60, -0.10), "size": Vector3(0.66, 1.20, 0.60), "tint": "#5d9996", "details": [{"position": Vector3(0.09, 0.10, 0.32), "size": Vector3(0.34, 0.44, 0.03), "tint": "#c9c2a3"}]}]
+ground = Color(0.30, 0.31, 0.31, 1)
+camera_focus = Vector3(-0.52, 2.58, 0.52)
+camera_offset = Vector3(0, 0.22, 1.42)
+pieces = Array[Dictionary]([
+{"id": "ForgeFoot", "facade": ExtResource("3"), "position": Vector3(0.45, 0.78, -1.18), "size": Vector3(0.96, 1.56, 0.70), "tint": "#b4834f", "weight": 8, "supports": [], "resistance": 3.20, "surface": "stone", "roll": 0},
+{"id": "ChargingHanger", "position": Vector3(-1.12, 1.70, -1.30), "size": Vector3(0.98, 0.66, 0.66), "tint": "#c89553", "weight": 6, "supports": [], "resistance": 2.90, "surface": "steel", "roll": 0},
+{"id": "GantryBeam", "position": Vector3(-0.33, 2.10, -1.76), "size": Vector3(3.56, 0.26, 0.92), "tint": "#85908e", "weight": 9, "supports": ["ForgeFoot","ChargingHanger"], "resistance": 2.70, "surface": "steel", "roll": 0},
+{"id": "Stack00", "position": Vector3(-0.78, 2.52, -1.98), "size": Vector3(0.74, 0.58, 0.72), "tint": "#b3a382", "weight": 3, "supports": ["GantryBeam"], "resistance": 2.55, "surface": "stone", "roll": 0},
+{"id": "Stack01", "position": Vector3(0.04, 2.52, -1.98), "size": Vector3(0.74, 0.58, 0.72), "tint": "#b3a382", "weight": 3, "supports": ["GantryBeam"], "resistance": 2.55, "surface": "stone", "roll": 0},
+{"id": "Stack10", "position": Vector3(-0.78, 3.11, -1.98), "size": Vector3(0.74, 0.58, 0.72), "tint": "#a69474", "weight": 3, "supports": ["Stack00"], "resistance": 2.55, "surface": "stone", "roll": 0},
+{"id": "Stack11", "position": Vector3(0.04, 3.11, -1.98), "size": Vector3(0.74, 0.58, 0.72), "tint": "#a69474", "weight": 3, "supports": ["Stack01"], "resistance": 2.55, "surface": "stone", "roll": 0},
+{"id": "Stack20", "position": Vector3(-0.78, 3.70, -1.98), "size": Vector3(0.74, 0.58, 0.72), "tint": "#b3a382", "weight": 3, "supports": ["Stack10"], "resistance": 2.55, "surface": "stone", "roll": 0},
+{"id": "Stack21", "position": Vector3(0.04, 3.70, -1.98), "size": Vector3(0.74, 0.58, 0.72), "tint": "#b3a382", "weight": 3, "supports": ["Stack11"], "resistance": 2.55, "surface": "stone", "roll": 0},
+{"id": "StackCrown", "position": Vector3(-0.37, 4.12, -2.05), "size": Vector3(1.92, 0.26, 0.86), "tint": "#6d8085", "weight": 4, "supports": ["Stack20","Stack21"], "resistance": 2.60, "surface": "steel", "roll": 0},
+{"id": "FlueBase", "position": Vector3(-0.37, 4.42, -2.16), "size": Vector3(0.62, 0.34, 0.62), "tint": "#7c8a89", "weight": 3, "supports": ["StackCrown"], "resistance": 2.45, "surface": "steel", "roll": 0},
+{"id": "FlueRing", "position": Vector3(-0.37, 4.79, -2.20), "size": Vector3(0.78, 0.26, 0.58), "tint": "#9aa39a", "weight": 3, "supports": ["FlueBase"], "resistance": 2.40, "surface": "steel", "roll": 0},
+{"id": "FlueCap", "position": Vector3(-0.37, 5.07, -2.22), "size": Vector3(0.86, 0.18, 0.72), "tint": "#465c67", "weight": 2, "supports": ["FlueRing"], "resistance": 2.35, "surface": "steel", "roll": 0},
+{"id": "LadleShell", "position": Vector3(0.76, 2.62, -1.62), "size": Vector3(0.62, 0.58, 0.66), "tint": "#8a9487", "weight": 3, "supports": ["GantryBeam"], "resistance": 2.45, "surface": "steel", "roll": 0},
+{"id": "LadleLip", "position": Vector3(0.76, 3.02, -1.68), "size": Vector3(0.76, 0.16, 0.74), "tint": "#b0aa94", "weight": 2, "supports": ["LadleShell"], "resistance": 2.35, "surface": "steel", "roll": 0},
+{"id": "ScaffoldBeam", "position": Vector3(-1.66, 2.52, -1.66), "size": Vector3(0.72, 0.22, 0.66), "tint": "#a7895d", "weight": 3, "supports": ["GantryBeam"], "resistance": 2.20, "surface": "timber", "roll": 0},
+{"id": "ScaffoldDeck", "position": Vector3(-1.66, 2.80, -1.72), "size": Vector3(0.78, 0.20, 0.74), "tint": "#b79c6a", "weight": 2, "supports": ["ScaffoldBeam"], "resistance": 2.15, "surface": "timber", "roll": 0},
+{"id": "GaugeGlass", "position": Vector3(0.30, 3.46, -2.34), "size": Vector3(1.10, 0.34, 0.18), "tint": "#65969d", "weight": 2, "supports": ["StackCrown"], "resistance": 1.85, "surface": "glass", "roll": 0},
+])
+braced = Array[Dictionary]([{"id": "ChargingHanger", "requires": "ForgeFoot"}])

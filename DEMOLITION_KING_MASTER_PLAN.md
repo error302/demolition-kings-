@@ -1,7 +1,7 @@
 # DEMOLITION KING
 ## Canonical Game Design, Engineering and Commercial Release Master Plan
 
-**Studio:** Nurheli Solutions / Nurheli Game Studio (working studio label)
+**Studio:** Error302 Studios
 **Project:** Demolition King
 **Document version:** 1.2 — 11 December 2026
 **Status:** Canonical design and implementation specification. See STATUS.md for verified gates.
@@ -276,6 +276,8 @@ Tabbed earned cosmetics and optional premium purchases once implemented. Preview
 
 ### 4.9 Settings / support / accessibility
 
+The initial M7 automatic preset selects Low for reported physical memory up to 4 GiB, otherwise Medium. Manual Low and Medium override detection. Low requests 75% 3D render scale, reduced impact particles, no directional shadows and a 30 FPS cap. Medium requests native scale, full effects and a 60 FPS cap. Players can independently select either cap. Preserve full-resolution UI, input mapping, physics ticks, debris cap and scoring. Offer a larger objective readout and stronger control outlines. Validate presets on hardware before declaring supported tiers. After a successful purchase, separate the receipt from all price buttons and require a new quote before another purchase.
+
 Graphics presets (Low, Medium, High only if profiled), frame cap, music/SFX, haptics, camera shake/reduced motion, sensitivity, left-handed controls, language, privacy options (where required), support, legal/asset notices and build version. Reset progress requires explicit confirmation and must not erase paid ownership restoration. Include retry/recover path for damaged local save. Offline status visible only when optional online feature is used; do not show alarm banners for routine offline play. Settings persist independently of incomplete runs.
 
 ---
@@ -423,11 +425,12 @@ Jobs 14–22 complete the Commercial run with the base crawler crane.
 | 27 | Workshop Strip | Precision | Raise the ball to the hood hanger and leave the compressor and workbench intact. |
 | 28 | Clear Access | Site clearance | Remove the two delivery obstructions and wait for the marked emergency approach to clear. |
 
-Jobs 29–30 remain the authoring backlog. Advance the campaign with ordinary clears. Keep replay and mastery independent of premium purchases and advertising. Each district introduces a mechanism in a short, readable job before combining it with established rules.
+Jobs 29–30 complete the 30-contract campaign. Advance with ordinary clears. Keep replay and mastery independent of premium purchases and advertising. Each district introduces a mechanism in a short, readable job before combining it with established rules.
 
-| District | Remaining authored contract slots | Building and objective progression |
-|---|---|---|
-| Industrial | 29 Final Shift, 30 King's Contract | Combine the established timing, material, structural and clearance challenges using the earned tools the contracts have already taught. |
+| Order | Contract | Category | Distinct lesson |
+|---|---|---|---|
+| 29 | Final Shift | Timed job | A shared charging gantry rests on two different supports. Break the concrete forge foot at normal height, reposition, then lift the ball for the steel hanger. The stack falls only when both supports release. Mastery needs two swings, a chain of fourteen and an intact shift office. |
+| 30 | King's Contract | Site clearance | Both crown abutments hold the crown span. The marked ceremonial approach must stay clear after the collapse. Mastery needs two swings within sixteen active seconds and an intact foundation stone. |
 
 ### 6.4 Authoring tools and validation
 
@@ -456,6 +459,12 @@ The first playable career progression uses Apprentice, Heavy Operator, Site Fore
 | Premium-looking earned skin | 800–1,500 | Long-term optional goal |
 
 Tune a no-ad, ordinary-skill path: tutorial to excavator to bulldozer to finale. Simulate rewards and expenditures, then test with real players. The player must be able to complete all 30 jobs with free unlocks and baseline equipment. A normal player should have a meaningful upgrade choice after first few jobs, not before first interaction. Use bounded integer amounts, never negative balance, validated price and item ID from data, atomic transactions. Inventory and balances are local at launch, not a secure competitive economy; don't sell high-value consumable currency without validated entitlement and abuse handling.
+
+#### M6 playable economy · 0.20.0
+
+Keep all required routes free. Store purchases use earned coins, one explicit confirmation and persistent tiers. Quick winch costs 250 then 600 for +10% then +20% hoist speed. Rapid return costs 350 then 700 for +15% then +30% excavator retraction. Hydraulic lift costs 400 then 800 for +15% then +30% blade response. Percentages are total bonuses. Extra shift costs 500 for a permanent optional five seconds on timed primary deadlines only. Coastal Works costs 900 and changes paint only. Retain free XP unlocks and baseline settings. Balance target is a first purchase after two jobs and access to every item from first clears alone. Recheck these targets when adding items.
+
+The Career district roads show the real star record and open inspectable contract briefings. Keep the shared Sun Valley scenery bright and visually distinct from interactive targets. Layer district-specific landmarks over the shared terrain as mobile budgets allow. Use the yard and equipment previews to show what the player can earn.
 
 ### 7.3 Cosmetic art collections
 
@@ -487,7 +496,13 @@ Primary goal: optional rewarded advertising. Secondary: optional direct cosmetic
 
 No banners at launch; screen space is more valuable for control readability. No rewarded interstitial by default. Don't use an ad-close button as a fake reward completion. Never incentivize clicks or installs, only permitted rewarded-ad completion events. No owner/tester clicks on production ads. Use test ads in every development/internal QA configuration, including mediated network test mode.
 
+### First tester and offline profiles · 2026-12-13
+
+Preserve the miniature industrial yard as the main menu backdrop. Give the first contract one obvious gold action and a gesture demonstration that follows handedness and respects reduced motion. Keep the guest progression, upgrades and settings separate. Show only earned stars. The owner retains Tier 2. PC guest testing can proceed while M7 handset validation is paused.
+
 ### 8.2 Integration architecture
+
+0.22.0 implements the offline provider and a test-only 50-coin result offer after successful settlement. No live provider is configured. The initial transaction stores a single pending token per career, superseded by a later accepted offer. Resolve simultaneous delayed grants, provider lifetimes and consent before enabling a network provider.
 
 Godot `AdService` façade: `is_available(placement)`, `preload(placement)`, `request_rewarded(placement, attempt_id)`, signals for availability, reward, close and error. `NullAdProvider` for desktop/offline, deterministic `FakeAdProvider` for tests only, `AndroidAdProvider` through verified Android plugin or small maintained native Godot Android plugin bridge. Release builds must exclude fake reward path and test/debug shortcuts. Verify plugin license, Godot version, Gradle, target SDK, Android ABIs, Android SDK and GMA adapter dependency compatibility before committing. Avoid blindly mixing legacy and Next-Gen SDK generations. Use one compatible Android SDK stack and pinned adapter versions. Never claim an untested community plugin works.
 
@@ -872,6 +887,51 @@ References are starting points; agents must check documentation against installe
 
 ## 17. Handoff prompt — paste into any coding agent
 
-> You are the lead engineer for Demolition King, an offline-first, premium-feeling 3D mobile arcade demolition game by Nurheli Solutions. Read `DEMOLITION_KING_MASTER_PLAN.md` in full. It is the canonical product and engineering specification. Inspect the actual local project, Git status, Godot/Blender/Android tools, STATUS.md, decisions, tests and last handover before editing. Do not restart from scratch or discard working functionality. Determine the first incomplete milestone and implement the next smallest coherent task. Prioritize real satisfying demolition physics, mobile touch controls, support graph, performance, scoring and the offline contract loop before menus, ads or monetization. Use GDScript, original modular Blender assets and approved free tools. No paid services or production releases without owner approval. Run actual tests and Android device builds where possible; never invent success. Document changes, commands, measured results, remaining blockers and next task in STATUS and HANDOVER, keeping this specification aligned with any approved decisions. Work toward the final release by passing every milestone gate, not by pretending the entire game is complete. If no project exists, begin DK-001/M0. If one exists, continue from the first verified incomplete milestone.
+> You are the lead engineer for Demolition King, an offline-first, premium-feeling 3D mobile arcade demolition game by Error302 Studios. Read `DEMOLITION_KING_MASTER_PLAN.md` in full. It is the canonical product and engineering specification. Inspect the actual local project, Git status, Godot/Blender/Android tools, STATUS.md, decisions, tests and last handover before editing. Do not restart from scratch or discard working functionality. Determine the first incomplete milestone and implement the next smallest coherent task. Prioritize real satisfying demolition physics, mobile touch controls, support graph, performance, scoring and the offline contract loop before menus, ads or monetization. Use GDScript, original modular Blender assets and approved free tools. No paid services or production releases without owner approval. Run actual tests and Android device builds where possible; never invent success. Document changes, commands, measured results, remaining blockers and next task in STATUS and HANDOVER, keeping this specification aligned with any approved decisions. Work toward the final release by passing every milestone gate, not by pretending the entire game is complete. If no project exists, begin DK-001/M0. If one exists, continue from the first verified incomplete milestone.
 
 **END OF CANONICAL MASTER PLAN**
+
+## Executed in 0.17.0
+
+- Phase 1 (audit): the baseline is recorded in [STATUS.md](STATUS.md) and the new assessment.
+- Phase 4 (startup and menu): done as described above. Studio splash, threaded load, animated 3D menu, five implemented destinations, hub wrappers, portrait and landscape layouts.
+- Phases 2, 3, 5–10: still open. The physics defects listed in the reliability brief, the 80–120 sound library, the pooled VFX library, the premium pass on the first five contracts, device profiling and release preparation were not delivered in this build.
+
+## 18. Physics, destruction and visual quality overhaul
+
+The 2026-12-12 owner brief adds the following acceptance requirements to the existing milestones. Work in the current Godot project. Checkpoint verified work before a major change and preserve the 30 contracts, offline progression, saves, achievements and navigation. Use original or properly licensed assets and avoid paid or recurring dependencies.
+
+| Priority | Implement | Acceptance evidence |
+| --- | --- | --- |
+| P0 · Crane physics | Audit actual missed contacts. Keep a rigid-body pendulum with CCD, correct shapes and layers, a continuous cable, bounded tension/energy loss, believable rebound, configurable mass/cable length and collision-driven force transfer. Compare built-in Jolt with the existing backend before changing the shipping configuration. | Repeat thin-wall, glancing, high-speed and simultaneous debris contacts at multiple cadences and solver/tick candidates. Check cable error, transfer, consistent routes and sustained Android cost. Never animate the active ball along a preset transform path. |
+| P0 · Structural destruction | Use the existing support graph with authored foundations, columns, walls, beams, floors, roofs and breakable modular fracture pieces. Glass should shatter, timber splinter, brick crumble, concrete fracture with mass, and steel resist and bend. | Alternate support stays intact, loss of its last connection drops dependent pieces, material resistance changes the outcome, loose or escaped debris grants no repeat progress, and retry restores the site. |
+| P0 · Controls | Refine momentum, rotation, hoist and swipe smoothing. Preserve gesture ownership for camera orbit/zoom. Add a left-handed layout, adjustable sensitivity, optional vibration and contextual teaching in both orientations. | Physical touch runs verify targeting, responsiveness, touch interruption, camera isolation and safe areas in both orientations. |
+| P1 · Feedback | Route validated impacts into material audio variations, particles, bounded camera response and haptics. Use actual damage, score and combo events for feedback. Keep music, sound effects, shake and vibration independently adjustable. | Effects follow material, strength, position and direction. Use pooled budgets and distance/quality scaling for dust, brick chips, shards, splinters, sparks, ground impacts, airborne dust, hydraulic effects and celebrations. Optional slow motion belongs after completion. |
+| P2 · Production quality | Build colorful, readable industrial environments with modular art. Polish the splash, menu, contract selection, garage/upgrades, Trophy Room, statistics, settings, pause, success and failure/retry. Keep authored objectives, mastery, chain and preservation scoring, personal records, XP and medals tied to verified outcomes. | Inspect real gameplay captures. Pass representative puzzle routes, mastery losses and repeat-settlement checks. Progression remains available offline. |
+| P3 · Mobile release | Profile rigid-body and particle budgets, sleeping/retirement, collision proxies, instancing, compressed textures, distance/quality reduction and automatic presets. Validate signed Android exports and optional monetization. | Record before/after CPU and GPU frame times, memory, loading, thermal behavior and repeated retries. Aim for sustained 60 FPS on the S22 and a playable 30 FPS preset on low-end hardware. Ads are optional and never interrupt active demolition or gate earned completion. |
+
+Evaluate [Godot’s built-in Jolt](https://docs.godotengine.org/en/4.7/tutorials/physics/using_jolt_physics.html) and [Effekseer for Godot 4](https://github.com/effekseer/EffekseerForGodot4) against the installed Godot version, Android ARM64, the shipping Compatibility renderer and license notices. Verify the exported runtime before adopting a plugin. Native Godot particles are the supported fallback. Keep Terrain3D and Voxel Tools out of the dependency graph until a concrete gameplay feature requires them.
+
+Record source and scene changes, test commands and raw results, dependency verdicts, an Android artifact when available, and the remaining device gates in `STATUS.md`, `docs/HANDOVER.md` and `docs/TESTING.md`.
+
+- 0.17.1 adds an order-lock mechanic to Final Shift so the contract is not a second copy of the two-support pattern. The two-swing route and its three-star result stay intact.
+
+- 0.17.2 measured the King's Contract approach against careless routes. The lane stays a guarantee line outside the fall path, and the briefing now states that instead of implying a second task.
+
+### 18.1 Career navigation and mastery feedback
+
+Show the next job in authored order with the first-clear range calculated by the same rules as settlement. After all contracts are cleared, offer replay selection. District totals count each contract’s best stars once. Missing stars includes unplayed and partially mastered jobs. Keep swing par visually separate from hard limits, show chain or timed mastery progress where applicable and retain the actual settlement rules. Settings and pause share gesture sensitivities. Verify short tablet screens alongside phone orientations.
+
+## 19. Owner direction · playable game before campaign-wide polish
+
+The December 12 vibrant art and AAA-inspired briefs refine the presentation targets in sections 17–18. Keep Error302 Studios as the current identity. Prioritize reliable core play and the remaining fleet and progression milestones before the broad art pass. Keep the crane routes, existing saves and earned rewards working. Preserve offline play. Never represent a 90-star save as release readiness.
+
+First Swing is the benchmark for later visual rollout. Capture the same mobile views before and after. Build a colorful miniature place with warm sun, soft contact shadows, subtle reflections, beveled architecture, rich paint, a readable skyline and neutral negative space. Residential gardens and houses, commercial shopfronts and signage, and industrial container yards and factories need distinct silhouettes. Give targets, protected props, restricted lanes and salvage distinct symbols, shapes or patterns in addition to color. Use mobile presets and measure the cost. Retain the official logo, idle machinery and a prominent career action. Keep celebrations proportional to real accomplishments.
+
+| Palette | Colors |
+| --- | --- |
+| Brand | Machinery #FFC107, impact #FF852B, charcoal #202B38, warm white #FFF5DF |
+| Environment | Sky #54BDF5, grass #70C94B, sand #F3CF95, terracotta #E87960 |
+| Progression | Achievement #FFD700, success #35D98B, XP #46A5FF, rare #A66CFF |
+
+Before visual sign-off score machinery, gestures, physics, puzzles, environment, sound, HUD, navigation, rewards, progression, optimization and overall polish separately from 0–10 with evidence. Aim for 9+, leaving untested dimensions open. Review first impressions, color balance, hierarchy, accessibility, frame pacing, real-device recordings, headphone and phone speaker mixes. Require a five-contract review before applying the benchmark broadly. Verify licenses and record provenance before integrating external assets. Keep optional modes hidden until playable.

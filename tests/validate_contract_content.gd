@@ -5,6 +5,7 @@ const Spec := preload("res://scripts/gameplay/contract_spec.gd")
 const Graph := preload("res://scripts/destruction/structure_graph.gd")
 
 var errors := 0
+var _checks := 0
 
 
 func _initialize() -> void:
@@ -17,6 +18,7 @@ func _initialize() -> void:
 		_check(not spec.primary.is_empty() and not spec.efficiency.is_empty()
 			and not spec.mastery_label.is_empty() and not spec.tutorial.is_empty(), spec, "complete briefing")
 		_check(spec.target_percent in range(1, 101) and spec.mastery_par in range(1, spec.par + 1)
+			and spec.mark_percent in range(1, 101) and spec.mark_percent >= spec.target_percent
 			and (spec.swing_limit == 0 or spec.swing_limit >= spec.par), spec, "ordered, reachable limits")
 		var pieces: Dictionary = {}
 		var total := 0
@@ -27,7 +29,7 @@ func _initialize() -> void:
 			_check(piece.position.is_finite() and piece.size.is_finite() and piece.size.x >= 0.04
 				and piece.size.y >= 0.04 and piece.size.z >= 0.04 and piece.resistance >= 1.25
 				and piece.weight > 0, spec, "valid collision dimensions, resistance and weight")
-			_check(piece.get("surface", "stone") in ["stone", "timber", "steel", "glass"], spec, "known contact surface")
+			_check(piece.get("surface", "stone") in ["stone", "brick", "timber", "steel", "glass"], spec, "known contact surface")
 			if piece.has("facade"):
 				_check(_is_visual_skin(piece.facade as PackedScene), spec, "facade uses meshes without collision")
 			total += int(piece.weight)
@@ -39,6 +41,10 @@ func _initialize() -> void:
 				_check(support != piece.id and pieces.has(support), spec, "support exists")
 		for id in spec.required_hits:
 			_check(pieces.has(String(id)), spec, "mastery target exists")
+		for entry in spec.braced:
+			_check(pieces.has(String(entry.get("id", ""))) and pieces.has(String(entry.get("requires", "")))
+				and entry.get("id", "") != entry.get("requires", ""),
+				spec, "brace holds a scored module until its scored pin is released")
 		for item in spec.protected_objects:
 			_check(not pieces.has(item.id) and item.size.is_finite() and item.position.is_finite()
 				and item.size.x > 0.0 and item.size.y > 0.0 and item.size.z > 0.0,
@@ -47,9 +53,26 @@ func _initialize() -> void:
 			_check(not spec.protected_objects.is_empty() or spec.restricted.has_area(), spec, "authored preservation target")
 		_check(graph.unsupported().is_empty(), spec, "all modules start grounded")
 		_check(total > 0 and pieces.size() <= 64, spec, "scoring denominator and authored body budget")
+		if spec.collection_bay.has_area() or not spec.push_targets.is_empty() or not spec.dozer_hint.is_empty():
+			_check(spec.collection_bay.has_area() and spec.clearance_zone.has_area()
+				and not spec.collection_bay.intersects(spec.clearance_zone)
+				and not spec.dozer_hint.is_empty() and not spec.push_targets.is_empty()
+				and not spec.allows_excavator and spec.loose_rubble.is_empty()
+				and spec.mastery == Spec.Mastery.PRESERVE, spec, "valid dozer route")
+			for id in spec.push_targets:
+				_check(pieces.has(String(id)), spec, "blade contact target exists")
 		if spec.clearance_zone.has_area():
 			_check(spec.category == Spec.Category.CLEARANCE and spec.target_percent == 100,
 				spec, "physical clearance requires every target to detach")
+		_check(spec.loose_rubble.size() <= 12, spec, "loose rubble stays within the body budget")
+		for item in spec.loose_rubble:
+			var rubble_size: Vector3 = item.size
+			var rubble_rect := Rect2(Vector2(item.position.x, item.position.z) - Vector2(rubble_size.x, rubble_size.z) * 0.5,
+				Vector2(rubble_size.x, rubble_size.z))
+			_check(item.position.is_finite() and item.size.x >= 0.1 and item.size.y >= 0.1
+				and item.size.z >= 0.1, spec, "loose rubble placement is valid")
+			_check(not spec.clearance_zone.has_area() or not rubble_rect.intersects(spec.clearance_zone),
+				spec, "loose rubble starts outside the clearance zone")
 		if spec.category == Spec.Category.SALVAGE:
 			_check(pieces.has(String(spec.salvage_piece)) and spec.recovery_zone.has_area(), spec, "authored salvage and recovery zone")
 		if spec.category == Spec.Category.TIMED:
@@ -65,6 +88,10 @@ func _initialize() -> void:
 			errors += 1
 			push_error("Contract order is not a permutation")
 		order[index] = true
+	if errors == 0 and order.size() == Catalog.SPECS.size():
+		print("TEST PASS validate_contract_content checks=%d failures=0 contracts=%d" % [_checks, Catalog.SPECS.size()])
+	else:
+		print("TEST FAIL validate_contract_content checks=%d failures=%d contracts=%d" % [_checks, errors, Catalog.SPECS.size()])
 	quit(0 if errors == 0 and order.size() == Catalog.SPECS.size() else 1)
 
 
@@ -80,6 +107,7 @@ func _is_visual_skin(scene: PackedScene) -> bool:
 
 
 func _check(valid: bool, spec: Spec, assertion: String) -> void:
+	_checks += 1
 	if not valid:
 		errors += 1
 		push_error("%s: %s" % [spec.id, assertion])

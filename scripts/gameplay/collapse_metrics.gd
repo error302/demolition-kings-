@@ -10,9 +10,15 @@ var _physics_peak := 0.0
 var _pairs_peak := 0
 
 
-func start() -> void:
+var _low := false
+var _draw_peak := 0
+
+
+func start(low := false) -> void:
 	if _started != 0:
 		return
+	_low = low
+	_draw_peak = 0
 	_started = Time.get_ticks_usec()
 	_samples.clear()
 	_physics_peak = 0.0
@@ -31,6 +37,9 @@ func sample(site_name: String, wall) -> void:
 	if _previous > 0 and _samples.size() < MAX_SAMPLES:
 		_samples.append(float(now - _previous) / 1000.0)
 	_previous = now
+	if DisplayServer.get_name() != "headless":
+		var calls := wall.get_viewport().get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME) as int
+		_draw_peak = maxi(_draw_peak, calls)
 	_physics_peak = maxf(_physics_peak, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
 	_pairs_peak = maxi(_pairs_peak, int(Performance.get_monitor(Performance.PHYSICS_3D_COLLISION_PAIRS)))
 	if now - _started < WINDOW_USEC:
@@ -45,6 +54,7 @@ func finish(site_name: String, wall) -> void:
 	var now := Time.get_ticks_usec()
 	_samples.sort()
 	var result := {
+		"graphics": "low" if _low else "medium", "fps_cap": Engine.max_fps, "draw_peak": _draw_peak,
 		"site": site_name, "sample_count": _samples.size(), "window_ms": (now - _started) / 1000.0,
 		"p50_ms": _percentile(0.50), "p95_ms": _percentile(0.95),
 		"p99_ms": _percentile(0.99), "max_ms": snappedf(_samples[-1], 0.01),

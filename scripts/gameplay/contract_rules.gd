@@ -34,10 +34,28 @@ static func mastery_met(spec: Spec, swings: int, hits: Array, facts: Dictionary)
 	return false
 
 
+## King's Mark: the contract's full demolition mark, nothing protected
+## damaged or breached, inside the ordinary swing par. Orthogonal to stars:
+## it can be earned without mastery and missed while holding three stars.
+static func remaster_met(spec: Spec, facts: Dictionary) -> bool:
+	var swings := int(facts.get("swings", 0))
+	return swings > 0 and swings <= spec.par and bool(facts.get("clean", false)) \
+		and int(facts.get("progress", 0)) >= spec.mark_percent
+
+
 static func stars(site: int, swings: int, mastery := true) -> int:
 	if swings <= 0 or swings > Catalog.SPECS[site].par:
 		return 1
 	return 3 if mastery else 2
+
+
+## Coin bonus for the best direct-strike streak reached in one attempt.
+## A streak only pays from three hits up, and it is capped so a long chain
+## cannot out-earn the contract itself.
+static func combo_bonus(combo: int) -> int:
+	if combo < 3:
+		return 0
+	return mini(50, 5 * (combo - 2))
 
 
 static func reward(stars_earned: int, previous_best: int) -> int:

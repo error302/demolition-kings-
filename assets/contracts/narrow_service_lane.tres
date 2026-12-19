@@ -1,6 +1,8 @@
-[gd_resource type="Resource" script_class="Resource" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="Resource" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/contract_spec.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/facade_brick_wide.glb" id="FACADE_facade_brick_wide"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/facade_stone_large.glb" id="FACADE_facade_stone_large"]
 [ext_resource type="PackedScene" path="res://assets/models/environment/narrow_service_lane.glb" id="2"]
 
 [resource]
@@ -26,8 +28,8 @@ protected_objects = [{"id": "ServiceCabinet", "position": Vector3(2.56, 0.55, -0
 ground = Color(0.31, 0.35, 0.34, 1)
 camera_offset = Vector3(0, 0.22, 0.64)
 pieces = Array[Dictionary]([
-{"id": "AmberPost", "position": Vector3(0.38, 0.69, -0.93), "size": Vector3(0.88, 1.38, 0.58), "tint": "#bf7f48", "weight": 5, "supports": [], "resistance": 2.55, "surface": "stone", "roll": 0},
-{"id": "GateFoot", "position": Vector3(-1.1, 0.69, -1.03), "size": Vector3(0.82, 1.38, 0.55), "tint": "#a8774c", "weight": 5, "supports": [], "resistance": 2.25, "surface": "timber", "roll": 0},
-{"id": "BarrierBallast", "position": Vector3(0.41, 0.24, -1.62), "size": Vector3(0.85, 0.48, 0.60), "tint": "#d3ae62", "weight": 3, "supports": ["AmberPost"], "resistance": 2.35, "surface": "steel", "roll": 0},
-{"id": "GatePlanks", "position": Vector3(-1.23, 1.51, -1.86), "size": Vector3(0.79, 0.28, 0.50), "tint": "#a15d41", "weight": 3, "supports": ["GateFoot"], "resistance": 2.05, "surface": "timber", "roll": 0, "details": [{"position": Vector3(0.10, -0.11, 0.42), "size": Vector3(0.19, 0.12, 0.48), "tint": "#596b6e"}]},
+{"id": "AmberPost", "facade": ExtResource("FACADE_facade_stone_large"), "position": Vector3(0.38, 0.69, -0.93), "size": Vector3(0.88, 1.38, 0.58), "tint": "#bf7f48", "weight": 5, "supports": [], "resistance": 2.55, "surface": "stone", "roll": 0},
+{"id": "GateFoot", "facade": ExtResource("FACADE_facade_stone_large"), "position": Vector3(-1.1, 0.69, -1.03), "size": Vector3(0.82, 1.38, 0.55), "tint": "#a8774c", "weight": 5, "supports": [], "resistance": 2.25, "surface": "timber", "roll": 0},
+{"id": "BarrierBallast", "facade": ExtResource("FACADE_facade_brick_wide"), "position": Vector3(0.41, 0.24, -1.62), "size": Vector3(0.85, 0.48, 0.60), "tint": "#d3ae62", "weight": 3, "supports": ["AmberPost"], "resistance": 2.35, "surface": "steel", "roll": 0},
+{"id": "GatePlanks", "facade": ExtResource("FACADE_facade_brick_wide"), "position": Vector3(-1.23, 1.51, -1.86), "size": Vector3(0.79, 0.28, 0.50), "tint": "#a15d41", "weight": 3, "supports": ["GateFoot"], "resistance": 2.05, "surface": "timber", "roll": 0, "details": [{"position": Vector3(0.10, -0.11, 0.42), "size": Vector3(0.19, 0.12, 0.48), "tint": "#596b6e"}]},
 ])

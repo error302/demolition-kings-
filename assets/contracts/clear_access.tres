@@ -1,6 +1,8 @@
-[gd_resource type="Resource" script_class="Resource" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="Resource" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/contract_spec.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/facade_brick_wide.glb" id="FACADE_facade_brick_wide"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/facade_stone_large.glb" id="FACADE_facade_stone_large"]
 [ext_resource type="PackedScene" path="res://assets/models/environment/clear_access.glb" id="2"]
 
 [resource]
@@ -11,6 +13,10 @@ district = "Industrial"
 scene_path = "res://scenes/contracts/clear_access.tscn"
 title = "Clear Access"
 category = 6
+collection_bay = Rect2(-2.45, -5.1, 4.85, 3.7)
+push_targets = Array[StringName](["DeliveryBollard", "LaneBarrier"])
+dozer_heading_degrees = -18.0
+dozer_hint = "Turn left until the blade lines up with both barriers. Push low into the green bay."
 primary = "Remove the delivery obstructions and clear the painted emergency approach."
 efficiency = "Reopen access in three swings or fewer."
 mastery_label = "Use two swings and keep the exit cabinet and striped staging area intact."
@@ -26,8 +32,8 @@ protected_objects = [{"id": "ExitCabinet", "position": Vector3(2.80, 0.55, -0.15
 ground = Color(0.29, 0.33, 0.36, 1)
 camera_offset = Vector3(0, 0.22, 0.60)
 pieces = Array[Dictionary]([
-{"id": "DeliveryBollard", "position": Vector3(0.39, 0.69, -0.94), "size": Vector3(0.86, 1.38, 0.57), "tint": "#b77d48", "weight": 5, "supports": [], "resistance": 2.5, "surface": "stone", "roll": 0},
-{"id": "LaneBarrier", "position": Vector3(-1.12, 0.66, -1.07), "size": Vector3(0.81, 1.32, 0.54), "tint": "#a7895d", "weight": 5, "supports": [], "resistance": 2.25, "surface": "timber", "roll": 0},
-{"id": "BollardBallast", "position": Vector3(0.42, 0.23, -1.69), "size": Vector3(0.82, 0.46, 0.6), "tint": "#bfa269", "weight": 3, "supports": ["DeliveryBollard"], "resistance": 2.45, "surface": "steel", "roll": 0},
-{"id": "BarrierCap", "position": Vector3(-1.25, 1.46, -1.91), "size": Vector3(0.77, 0.28, 0.48), "tint": "#7c8579", "weight": 3, "supports": ["LaneBarrier"], "resistance": 2.25, "surface": "steel", "roll": 0},
+{"id": "DeliveryBollard", "facade": ExtResource("FACADE_facade_stone_large"), "position": Vector3(0.39, 0.69, -0.94), "size": Vector3(0.86, 1.38, 0.57), "tint": "#b77d48", "weight": 5, "supports": [], "resistance": 2.5, "surface": "stone", "roll": 0},
+{"id": "LaneBarrier", "facade": ExtResource("FACADE_facade_stone_large"), "position": Vector3(-1.12, 0.66, -1.07), "size": Vector3(0.81, 1.32, 0.54), "tint": "#a7895d", "weight": 5, "supports": [], "resistance": 2.25, "surface": "timber", "roll": 0},
+{"id": "BollardBallast", "facade": ExtResource("FACADE_facade_brick_wide"), "position": Vector3(0.42, 0.23, -1.69), "size": Vector3(0.82, 0.46, 0.6), "tint": "#bfa269", "weight": 3, "supports": ["DeliveryBollard"], "resistance": 2.45, "surface": "steel", "roll": 0},
+{"id": "BarrierCap", "facade": ExtResource("FACADE_facade_brick_wide"), "position": Vector3(-1.25, 1.46, -1.91), "size": Vector3(0.77, 0.28, 0.48), "tint": "#7c8579", "weight": 3, "supports": ["LaneBarrier"], "resistance": 2.25, "surface": "steel", "roll": 0},
 ])

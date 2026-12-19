@@ -4,13 +4,17 @@ const SITE := preload("res://scenes/contracts/first_swing.tscn")
 const Crane := preload("res://scripts/machines/crane.gd")
 const Wall := preload("res://scripts/destruction/target_wall.gd")
 const Graybox := preload("res://scripts/gameplay/graybox.gd")
+const Save := preload("res://scripts/gameplay/contract_save.gd")
 const TRIALS := 5
 const MAX_TICKS := 150
 
 var _failures := 0
+var _save_path := ""
 
 
 func _initialize() -> void:
+	_save_path = Save.fixture_path("pendulum")
+	Save.override_path = _save_path
 	_run.call_deferred()
 
 
@@ -18,6 +22,11 @@ func _run() -> void:
 	for trial in range(TRIALS):
 		await _trial(false, trial + 1)
 		await _trial(true, trial + 1)
+	Save.remove_files(_save_path)
+	if _failures == 0:
+		print("TEST PASS pendulum_comparison checks=%d failures=0" % (TRIALS * 2))
+	else:
+		print("TEST FAIL pendulum_comparison checks=%d failures=%d" % [TRIALS * 2, _failures])
 	quit(0 if _failures == 0 else 1)
 
 

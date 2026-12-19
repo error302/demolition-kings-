@@ -1,5 +1,128 @@
 # Testing
 
+## 2026-12-14 · Foundry PC renders
+
+24 standard fixtures plus audio seams passed during this pass, including 30/30 three-star campaign routes. After final preview and lighting changes, targeted reruns passed menu flow (54), display (16), yard (17) and economy (140). Desktop capture script under ignored build/m7/look.gd used a fixture career, portrait 540×960, landscape 960×540, additional 410×889 and 920×420 completed-career layouts and 950×535 First Swing. Captured each machine and simulated a half-turn. No Android measurements. The final desktop medium preset uses 2× MSAA, so earlier performance measurements do not establish current frame rates.
+
+## 0.23.0 visual-audit fixes (second pass) · 2026-12-14
+
+Targeted verification before the full run: `menu_flow_smoke` 54, `display_smoke` 16, `landscape_gesture_smoke` 16, `portrait_contract_controls_smoke` 6 — all PASS. Visual recaptures (`build/m7/portrait.gd`, windowed) regenerated `live-main_menu/contracts/garage/trophy_room/settings/career/road.png`: single-row hub tabs, unclipped district detail lines, clean landscape thumbnails without HUD artifacts, workshop garage scene, transparent logo. Full standard runner: **STANDARD TESTS PASS** (24 fixtures + `check_loop_seams`); slowest campaign 292.76s, excavator 164.70s, final contracts 78.32s. Not verified: on-device visual acceptance (phone capture used for the contracts screen only).
+
+## 0.23.0 visual-audit response · 2026-12-14
+
+Audit source: `build/m7/visual-audit.html` (rendered from `6536038` with fresh desktop captures). Changes: larger raised touch controls, white-keyed logo shaders and a lighter menu wash, sub-tabbed Settings, larger trophy emblems/plaques, larger contract thumbnails/titles, and catalog-derived garage counts. Verified by `menu_flow_smoke` (54), `display_smoke` (16), `landscape_gesture_smoke` (16; its full-throw drag now matches the 96 px joystick radius) and `portrait_contract_controls_smoke` (6). Full standard runner: **STANDARD TESTS PASS** (24 fixtures + `check_loop_seams`) on a loaded machine (campaign 610.82s, bulldozer 347.10s, pendulum comparison 349.70s; timings are not meaningful under load). Not verified: on-device visual acceptance.
+
+## 0.23.0 UI Phases 4–7 · 2026-12-14
+
+Contracts and Settings redesign verified by `menu_flow_smoke` (54 checks) and `display_smoke` (16 checks). Briefing polish verified by `framing_capture --all-sites` (66 checks, 30/30 sites, all layout tiers) and `menu_flow_smoke` (54). Garage showroom, Trophy Room and Career pages verified by `menu_flow_smoke` (54; every hub builds and closes). HUD/pause changes re-verified by `display_smoke` (16, including the real Stack Yard swing and settlement) and `menu_flow_smoke` (54); Store and Settings General changes by `menu_flow_smoke` and `economy_smoke`. The Free Demolition selector and localization seam are covered by `sandbox_smoke` (18: the board opens in sandbox, shows the selection page, an exit and Play free site actions, plus the pre-existing save-invariance checks). Final full runner on the finished code: **STANDARD TESTS PASS** — 24 fixtures (`run_standard_tests.ps1`, Jobs 3) plus `check_loop_seams`. Slowest: campaign 293.93s, excavator 167.93s, final contracts 82.75s. No device run for this slice; the new layouts were not re-captured on hardware.
+
+## 0.23.0 excavator fleet and juice tiers · 2026-12-13
+
+Desktop Godot 4.7.2 headless. Temporary probe fixtures (deleted after use, logs in `build/probe_excavator*.log`) tried aimed bucket strokes on 21 candidates with the arm manually equipped: default height, lowered, raised, and drive-left passes. Nine contracts cleared in one stroke at three stars, five two-root contracts completed, and the rest failed honestly (see HANDOVER). Probe round 2 exposed an aim bug in the probe itself — `swipe_swing` sideways is relative to current turret yaw — and a real geometry limit: from spawn, west-root strokes at default height do not contact, and raised hangers (y≈1.7) sit below the bucket's high-hoist tip arc, so strokes hit the dependent deck/hood instead. Round 3 with relative aim and drive-left cleared all five two-root contracts in two swings at three stars, Stack Yard in one patient swing (24-body queue drains before resolution), and Three Swings in three. Narrow Service Lane detached 4/4 but never resolved: rubble settled in the clearance lane and the bucket sweep (SITE|TARGET|PENDING) cannot move settled debris.
+
+Final routes live in `tests/excavator_smoke.gd` through the real gate. Results after the Slice-1 feel edits:
+
+| Fixture | Result |
+|---|---|
+| `juice_tiers_smoke` | PASS 47/47 (pure tier boundaries + all 26 sound groups exist and route to the right buses) |
+| `excavator_smoke` | PASS 69/69 (was 10; +17 routes) |
+| `contract_campaign_smoke` | PASS 30/30 three-star (crane routes unchanged) |
+| `pendulum_ccd_smoke` | PASS 120/120 |
+| `first_swing_smoke` | PASS 13/13 |
+| `menu_flow_smoke` | PASS 54/54 |
+| `validate_contract_content` | PASS 1,445 checks, 30 contracts |
+| `framing_capture --all-sites` | PASS 66/66, sites 30/30 (after briefing font-floor fix; narrow-portrait tiers 3–4 keep previous sizes so Final Shift fits at 360×640; Mark line hidden at tier 4) |
+| `mark_smoke` | PASS 30/30 (new; predicate truth table, settle/duplicate, v3→v4 migration) |
+| `m3_contract_smoke` | PASS 45/45 (7 medals incl. Full House and King's Mark) |
+| `economy_smoke` | PASS 140/140 (stacked-hoist check moved to Final Shift; Old Garden Wall equips the excavator) |
+| `bonus_smoke` | PASS 24/24 |
+| `daily_smoke` | PASS 21/21 (new; picker determinism/eligibility, bonus once, duplicate, rollback, forward date, migration refill) |
+| `yard_smoke` | PASS 17/17 (new; yard tiers, mark capstones, prop visibility) |
+| `menu_flow_smoke` | PASS 54/54 (destination list gained Daily job and Free demolition) |
+| `sandbox_smoke` | PASS 14/14 (new; real demolition, no resolution past limits, reset, save invariance) |
+
+King's Mark fairness: `contract_campaign_smoke` also asserts the Mark on every baseline route — 30/30 earn it, so only First Swing needed its authored `mark_percent = 25`.
+
+Accessibility re-audit fixes verified by `m2_sites_smoke` (87 checks, protected marker), `display_smoke`, `menu_flow_smoke` and `framing_capture` (66/66 incl. Final Shift at 360×640, 720×400 and 640×360 after the tier-4 compensation above).
+
+WO-01/WO-02 (lighting unification, palette tokens) verified by first_swing/menu_flow/display fixtures, framing 66/66, and the full standard suite below; windowed captures in `build/wo01/`. WO-03 Stack Yard scenery (`stack_yard.glb`, 1,212 tris / 7 materials parsed from the GLB header): content validator PASS (1,445), campaign PASS 30/30 with Stack Yard 37/37 chain 36 (no physics added), windowed captures in `build/wo03/`.
+
+## 0.23.0 S22 install checkpoint · 2026-12-13
+
+Device: Galaxy S22 SM-S901U, Android 15, USB (R5CT62RY8LJ). Battery warm (41–45 °C) with thermal status 3, so only an install-and-launch checkpoint ran:
+
+```powershell
+$env:APPDATA="$PWD\.godot\audit-roaming"; $env:LOCALAPPDATA="$PWD\.godot\audit-local"
+& $godot --headless --path . --export-debug "Android Debug" build/demolition-king-0.23.0.apk
+adb install -r build/demolition-king-0.23.0.apk
+adb shell am start -W -n com.nurheli.demolitionking.debug/com.godot.game.GodotAppLauncher
+```
+
+- APK SHA-256 `6EAA58B196348625331807878A07C530FBEA9AB2B91F1EFE38018286BE8B62A5`, 36.1 MB; dumpsys confirms versionCode 33, versionName 0.23.0, targetSdk 36, minSdk 24.
+- Cold launch Status ok, TotalTime 746 ms; screenshot `build/s22-023/menu-launch.png`.
+- Career via `run-as` (both slots): revision 164 (7,418 coins, winch Tier 2, spent 850) / 163, xp 6,535, 30 records, 30 bests, issued 98 — identical to the 0.21.0 records. No attempt or reward added. Schema v3 on disk; v4 fields appear at the next settlement.
+- The global Godot profile lacks templates/JDK; exports must use the project-local sandbox above.
+
+Not run (thermal gate): replays, King's Mark/Daily/Free Demolition touch checks, yard/banner verification, audio mix, haptics, collapse profiling, thermal soak. Requires battery ≤ ~35 °C and thermal status ≤ 2.
+
+Phase 3 menu slice verified by menu_flow (54) + display (16) and an on-device install/launch/screenshot round (S22, 0.23.0 reinstalls; screenshots `build/s22-023/menu-redesign{,2}.png`). The owner's own Old Garden Wall replay between installs (revision 166) incidentally verified v3→v4 migration and mark earning on hardware.
+
+Full standard run after all 0.23.0 work: **STANDARD TESTS PASS** — 24 fixtures (run_standard_tests.ps1, Jobs 3) plus `check_loop_seams` (70 fingerprints, 0 changed). Slowest: campaign 291.73s, excavator 164.16s (19 routes), final contracts 77.93s (timings vary with parallel load).
+
+Commands: `& $godot --headless --path . --script res://tests/<fixture>.gd` per fixture. The standard runner (`tests/run_standard_tests.ps1`) now lists 24 fixtures; the full run below supersedes the per-fixture checks. No device run: audio mix, haptic feel and frame times on the S22 remain unverified for 0.23.0.
+
+## 0.22.0 PC checkpoint · 2026-12-13
+
+The standard Godot 4.7.2 suite passed all 19 fixtures and the loop seam check. The campaign produced 30/30 three-star clears with baseline equipment. The new bonus smoke fixture passed 24 checks with isolated careers, including guest settings, wrong tokens and amounts, no grant on close, delayed and duplicated callbacks after reopening, both callback orders, and purchase reconciliation. The fake provider lives in tests only. The game uses the offline provider. There is no Android ad SDK or active placement.
+
+For a rendered guest check, run Godot with `--path . --resolution 1000x500 --audio-driver Dummy --script tests/device/desktop_guest.gd --quit-after 1000 -- --mouse-play`. Require DESKTOP GUEST PASS, since a frame timeout alone can return zero. Captures in build/m7 include guest8, guestTall8, brief8, guide8 and award8.
+
+For each rendered Stack Yard run use `--path . --resolution 1000x500 --audio-driver Dummy --script tests/device/desktop_collapse.gd --quit-after 12000 -- -- 1` and then replace 1 with 2. Save separate logs and run `python tests/device/collapse_report.py build/m7/solo1.log build/m7/solo2.log`. Require SOAK_COMPLETE and 10 complete windows per preset. Desktop may resume a focus pause and logs that event. Android aborts instead. Initial interrupted samples were excluded. Some desktop tests reported WAV playback objects at shutdown. Inspect verbose logs separately from gameplay frame statistics.
+
+The isolated desktop runs at 1000×500 used the AMD Radeon OpenGL compatibility renderer with dummy audio. All 20 clears earned three stars. Each detached and retired all 37 pieces with 24 active at peak, zero escapes and empty ending queues. Median p95 is the median of the ten individual window percentiles. FPS estimates use total frame samples divided by total measured seconds.
+
+| Preset | Target | Observed FPS | Median p95 | Worst frame | Peak draws |
+|---|---:|---:|---:|---:|---:|
+| Low | 30 | 30.19 | 36.00 ms | 117.64 ms | 76 |
+| Medium | 60 | 30.27 | 36.54 ms | 142.35 ms | 170 |
+
+Both worst frames were in the first run. The next nine per preset peaked at 42.49 and 45.15 ms. Medium missed the 60 FPS target. Keep the cold run in reports. No phone inference. The separate screenshot fixture passed a mouse-driven guest First Swing, showed 3 stars and 220 coins and switched back to the untouched fixture owner. It captures PNGs synchronously and had an 847 ms frame, so investigate first-use hitches separately without captures.
+
+A third run with the PC launcher flag `--disable-vsync` retained the 60 FPS engine limit on Medium. In build/m7/uncapped2.log all 10 additional windows passed, averaging 60.08 FPS with median p95 17.05 ms and peak draws 170. The first window still reached 149.41 ms. All subsequent windows stayed below 24 ms. The launcher uses this flag on desktop only. Check for tearing during human play.
+
+For a future S22 test only after owner clearance, run tests/device/build_thermal.py with Python, import build/m7/soak/project and export its Android Debug preset to build/m7/soak/profile.apk. Check the package is com.error302.demolitionking.profile before installing. Use `python tests/device/thermal_s22.py SERIAL ADB_PORT 1 2`. This separate app uses private test saves and a 50-second heartbeat watchdog. Each preset needs a cool baseline, 20 minutes of replays and a complete log. A severe thermal reading, battery at 43 °C, disconnect or loss of focus ends measurement. On this attempt Android reported status 3 and battery 42 °C while cooling, then disconnected before either run. No gameplay thermal conclusions are available.
+
+## 0.21.0 display and purchase isolation · 2026-12-13
+
+All 18 standard desktop fixtures passed, plus audio loop seams. tests/display_smoke.gd checks automatic selection, saved display options, unrelated settings retention, shadows, objective text size, drive cancellation on focus loss and a real Stack Yard swing at both quality settings. Headless ran 16 checks. The rendered 540x1080 desktop run passed 20 including scaling, particle amount and frame limits. Both routes earned three stars and detached 37/37 with peak 24, no escapes and no queued pieces left. Peak visible draws were 76 (Low) and 170 (Medium). A concurrent Android export distorted desktop timing, so do not use those timings for hardware acceptance. Store smoke now has 140 checks, including isolation of the next tier from the receipt.
+
+S22 USB install over 0.19.0 to 0.20.0 then 0.21.0. The 0.20.0 store session resulted in an unexpected extra tier. Owner retained Tier 2 as recorded in HANDOVER.md. On 0.21.0 confirmed app version, cold launch, menu, settings, larger controls switch and Low menu rendering, then restored display defaults and existing Portrait. Settings-screen PSS snapshot 365,926 kB. This is not peak gameplay memory. Captures under build/m7 include baseline, quote, paid, m7home, m7settings, m7low and m7restored. Device contract and soak runs pending.
+
+## 0.20.0 economy · 2026-12-13
+
+Godot 4.7.2 standard desktop run passed 17 fixtures and audio seams, including 30/30 three-star baseline routes, 1,445 content checks, and 54 startup/navigation checks. Additional purchase UI tests exposed a deferred refresh on a detached preview. Guarded tree access and verified 139 economy checks including migration, cancellation, duplicate quote, duplicate receipt after spending, insufficient funds, rejected write, full inventory, handling rates, timed bonus and return to baseline. Godot still reports some ObjectDB instances on exit.
+
+| Simulated stars on every first clear | Coins earned | All items | Left | XP |
+|---|---|---|---|---|
+| 1 | 4,800 | 4,500 | 300 | 4,800 |
+| 2 | 5,400 | 4,500 | 900 | 5,400 |
+| 3 | 6,600 | 4,500 | 2,100 | 6,000 |
+
+Simulations settle 30 different job IDs using an isolated career. They test earning and spending, not human difficulty. The separate campaign fixture plays through real physics. After the final splash change the 54 menu checks passed again. Desktop Godot captures in build/m6 include splash.png, widesplash.png, fresh.png, menu.png, site.png, shop.png, shopTall.png, career.png and paint.png. The previous 0.19.0 captures are in build/dozer. Physical Android checks for this version are pending.
+
+## 0.19.0 fleet · 2026-12-13
+
+Godot 4.7.2 standard runner with four workers passed all 16 fixtures plus check_loop_seams. The campaign returned 30/30 three-star results. Content validation passed 1,445 checks. The isolated bulldozer fixture passed 22 checks including locked fallback, one unlock crossing 650 XP, raised blade, reverse, pivot, partial progress, all pieces retired, saved results, duplicate settlement after reload and opting out. Some desktop processes still report ObjectDB warnings at exit.
+
+Galaxy S22 SM-S901U, signed debug update, Portrait, USB ADB touch input through the actual Garage, district selector and briefing. All four replays earned three stars, 64 coins and 40 XP each. Existing 90 stars survived the update. Both dozer windows measured with M2_METRICS in milliseconds.
+
+| Contract | Action | Parked | Peak bodies | p50 | p95 | Worst | Frames |
+|---|---|---|---|---|---|---|---|
+| Clear the Drive | Forward | 3/3 | 3 | 17.69 | 19.64 | 26.50 | 342 |
+| Clear Access | Left pivot then forward | 4/4 | 4 | 17.96 | 20.06 | 25.94 | 332 |
+
+Both ended with zero escaped, pending or active bodies. First Swing reached 25% in one bucket stroke. Loading Bay held at 16% after the right support and fell to 100% after driving left and extending again. Local captures under build/dozer include briefS22, driveS22, turnS22, accessS22, armresult, bridge, bridgeResult and savedGarage (-full.png). Raw timing excerpts in device-metrics.txt. Desktop captures include landscape and portrait with simulated touch UI. Physical fleet landscape, thermal soak, subjective audio and haptics remain unverified.
+
 ## Baseline
 
 Before implementation, this directory contained only the master plan. There was no existing game or test runner to execute. Godot CLI and MCP both reported `4.7.2.stable.official.ed1daf0bf`. Blender CLI reported 5.3.0. The installed SDK has platforms 31, 34, 35, 36 and 36.1. Godot used OpenJDK 21.0.13.1 and SDK Build Tools 36.0.0 for debug export.
@@ -250,3 +373,197 @@ An ADB touch driver exercised the live Android controls at 1080 × 2340 in Portr
 | Clear Access | Landscape | 2 | 4/4 | 2 | 13.81 ms | 16.08 ms | 6.00 s |
 
 No pieces escaped or waited for a debris slot. The largest release rate was four pieces per physics tick. Each Portrait completion awarded 220 coins and 200 XP. Each Landscape replay paid its 64-coin and 40-XP replay reward. The final save held 28 perfect contracts, 7,300 coins and 5,820 XP at revision 138. The cold launch added no attempt or reward, and the original in-game settings and Android Portrait lock were restored. The playtest logs and result screenshots are in `build/v015-s22`.
+
+## 0.16.0 campaign finale, desktop
+
+All results below are desktop runs of Godot 4.7.2 in Compatibility mode at the headless fixed step. No Android device or emulator ran this build. Commands:
+
+```sh
+GODOT="C:/Users/user/Desktop/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe"
+"$GODOT" --headless --path . --editor --import --quit
+"$GODOT" --headless --path . --script res://tests/validate_contract_content.gd
+"$GODOT" --headless --path . --script res://tests/final_contracts_smoke.gd
+"$GODOT" --headless --path . --script res://tests/contract_campaign_smoke.gd
+"$GODOT" --headless --path . --script res://tests/portrait_contract_controls_smoke.gd -- --finale
+"$GODOT" --headless --path . --script res://tests/portrait_contract_controls_smoke.gd -- --finale --landscape
+"$GODOT" --path . --script res://tests/framing_capture.gd -- --site=28 --mode=briefing --size=540x1170 --out=<file>
+```
+
+| Fixture | Result |
+|---|---|
+| Content validator | 30 contracts accepted. Final Shift 18 modules, King's Contract 15. |
+| Full campaign, real time | 30/30 at three stars, exit 0. |
+| Final Shift, golden route | 18/18, 100%, 2 swings, 3 stars, chain 16, 4.41 s active. |
+| King's Contract, golden route | 15/15, 100%, 2 swings, 3 stars, chain 13, 6.69 s active, approach clear. |
+| Final Shift, three swings | 2 stars and a reduced replay payout. |
+| King's Contract, idle | Timer expiry, zero stars, zero coins, best preserved. |
+| Settlement | First mastery 220 coins, duplicate settlement leaves 220, distinct two-star replay pays 56. |
+| Final result sheet | Shows "Campaign complete" and its primary action returns to First Swing. |
+| First Swing, structure graph, M2 sites | 13, 4 and 7 checks pass. |
+| M3 save and reward fixture | 43 checks pass. |
+| Gesture and field failures | 10 and 3 checks pass. |
+| CCD contacts at 20 and 60 fixed FPS | 120/120 impacts, zero pass-through, 0.027 m peak cable error. |
+
+Authored routes, from the real crane and the touch fixture:
+
+- Final Shift: a normal-height swing on the concrete `ForgeFoot`, a 72-tick left drive (about 1.42 m), a short upward hoist drag of 0.25, then a full swing on the steel `ChargingHanger`. The gantry stays up until both supports release.
+- King's Contract: a normal-height swing on `CrownAbutmentEast`, the same left drive, then a full swing on `CrownAbutmentWest`. The crown span and its frame fall as one chain and settle outside the marked approach.
+
+Collapse telemetry for the finale fixture, headless:
+
+| Contract | Peak active debris | Peak queued | Releases per tick | Retired | Escaped | p95 frame | Max frame |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Final Shift | 17 | 16 | 4 | 17 | 0 | 7.67 ms | 21.03 ms |
+| King's Contract | 14 | 13 | 4 | 13 | 0 | 7.71 ms | 21.09 ms |
+
+Campaign material landings were 113 stone, 26 timber, 85 steel and 6 glass contacts. The Final Shift window reported a 589 ms physics monitor peak in one portrait run while its worst frame was 21 ms, so that monitor value is treated as a headless artifact and needs a device measurement.
+
+The briefing and live-site captures in both orientations used `tests/framing_capture.gd` at 540 × 1170 and 1170 × 540. The breakable structures, protected props and the marked approach are inside the frame. The approach marking sits to the left of the crane because the crane body hides any marking placed directly under it.
+
+Scene fixtures no longer share a career. Each one sets `ContractSave.override_path` to a random `user://test-<name>-<id>` path before it loads a scene and removes its files at exit. Two fixtures can now run at the same time. The old shared-save failure (one false Clear Access result in a combined run) came from two writers on `user://career`; the override removes that cause.
+
+## 0.17.0 startup and menu
+
+```powershell
+& $godot --headless --path . --script res://tests/menu_flow_smoke.gd
+& $godot --path . --script res://tests/framing_capture.gd -- --mode=scene --scene=res://scenes/ui/main_menu.tscn --size=540x1170 --out=<file>.png
+```
+
+- `menu_flow_smoke.gd` passes 38 checks. It confirms the splash loads the main menu, the menu offers exactly the five implemented destinations, the primary action is Continue career or Start career, every hub opens its requested tab, the back label reads Main menu, and each hub returns to the menu.
+- Startup is covered end to end in headless mode only. The splash holds for at least 1.5 s while the menu scene loads on a worker thread.
+- Captures at 540 × 1170 and 1170 × 540 show the 3D site, the crane, the hanging ball, the sky and the textured ground with the menu panel. The panel no longer overflows the frame after the reference canvas was fixed to 1080 × 1600 and 1920 × 1080.
+- Regression fixtures still pass: first swing, structure graph, portrait contract controls, landscape gestures, content validator (30 resources).
+
+## 0.17.1 Final Shift brace
+
+```powershell
+& $godot --headless --path . --script res://tests/final_contracts_smoke.gd
+& $godot --headless --path . --script res://tests/validate_contract_content.gd
+```
+
+- The content validator now checks that every `braced` entry names two scored modules and that the held module is not its own pin. Final Shift validates with its new entry.
+- `final_contracts_smoke.gd` adds a blocked-first route. Driving left, hoisting and striking the hanger first spends one swing, records at least one brace block, keeps the hanger on the target layer and detaches nothing.
+- The same fixture confirms the golden route still clears 18/18 in two swings with a 16-piece chain and three stars, and that dropping the forge foot empties `braced_until`.
+- A close-up capture put a temporary camera next to the brace midpoint and showed the steel strut between the foot and the hanger. The temporary script was deleted.
+
+## 0.17.2 King's Contract approach measurement
+
+A temporary headless probe (deleted after the run) opened `kings_contract.tscn`, ran one route, waited 12 s for the debris to settle and printed every settled debris rectangle and the lane intersection count.
+
+| Route | Detached | Swings | Stars | Lane pieces |
+|---|---:|---:|---:|---:|
+| Authored: east, left drive, west | 15/15 | 2 | 3 | 0 |
+| Extra swing 1.4 s after the second | 15/15 | 3 | 2 | 0 |
+| Third swing after driving left / forward / into the pile | 15/15 | 3 | 2 | 0 |
+| Lower second strike | 15/15 | 2 | 3 | 0 |
+| Wide left drive | 14/15 | 2 | 0 | 0 |
+| Reversed order | 1/15 | 2 | 0 | 0 |
+| First strike on the span | 0/15 | 1 | 0 | 0 |
+
+The extra swings produced no new direct hit, so the ball never reached the rubble. A grid search of 1.6 × 1.2 m lanes over x −3.6..0.8 and z −2.6..2.6 found zero lanes that the authored route keeps clear and a careless route fouls with two or more pieces.
+
+`final_contracts_smoke.gd` keeps the authored route at three stars and now asserts that settled debris stays at least 0.5 m outside the lane. The measured gap is 0.87 m. Rerun the probe before changing the abutments, the span supports or the cascade drift.
+
+## 0.17.3 isolated test careers
+
+```powershell
+& $godot --headless --path . --script res://tests/contract_campaign_smoke.gd
+& $godot --headless --path . --script res://tests/final_contracts_smoke.gd
+& $godot --headless --path . --script res://tests/menu_flow_smoke.gd
+```
+
+- `tests/contract_campaign_smoke.gd`: 30/30 contracts at three stars, exit 0. Material contacts: 115 stone, 29 timber, 86 steel and 5 glass.
+- `tests/final_contracts_smoke.gd`: `FINALE FAILURES: 0`.
+- `tests/menu_flow_smoke.gd`: 38 checks pass. Because the fixture now starts with a new career, the first menu button is "Start career" rather than "Continue career".
+- `tests/first_swing_smoke.gd`: 13 checks pass. `tests/m2_sites_smoke.gd`: 7 checks pass. `tests/landscape_gesture_smoke.gd`: 10 checks pass.
+- Parallel check: First Swing and the M2 sites fixture ran at the same time. Both exited 0 and no `user://test-...` files remained afterwards.
+
+This change only affects test fixtures. The real game still writes to `user://career`.
+
+## Standard test run
+
+Run `tests/run_standard_tests.ps1` from the project root. It runs all 14 fixtures headless, each in its own process, and does not stop at the first failure. The briefing layout check runs for all 30 contracts at 1170x540 and 540x1170 (`framing_capture -- --all-sites`), and the portrait fixture runs with `--finale`. After the Godot tests it runs `tests/check_loop_seams.py`, which checks each sound loop for a click or silence at the seam. Logs are in `build/standard-tests/`.
+
+Each fixture prints one exact verdict line, `TEST PASS <fixture> checks=<n> failures=0`, and the runner passes a test only on exit 0 plus that line. Campaign also prints `contracts=<n> three_star=<n>` and framing prints `sites=<n>/<total>`; the runner checks those counts match. On failure the runner prints the last 20 lines of the test log. Each test has a time limit (`-TestTimeoutSeconds`, default 600); a hanging test is killed and counts as a failure, so it cannot block the run. Up to 3 tests run at the same time (`-Jobs`); each fixture uses its own save file. Set `-Jobs 1` to run one at a time.
+
+The runner also fails if a `.gd` test file in `tests/` is not in its list, so a new test cannot be forgotten. The run exits 1 if any fixture or the seam check fails.
+
+The standard run is headless only and draws no picture. For the windowed PNG path, run the slow check by hand: `tests/run_slow_capture.ps1`. It draws one briefing at 1170x540 in a real window and passes only if the PNG is written.
+
+## 0.17.5 review verification
+
+The full desktop campaign earned three stars on all 30 contracts. Final Shift released 18/18 modules in two swings with a 16-piece chain. King's Contract released 15/15 in two swings with a 13-piece chain. The 34-check finale fixture also verified an actual low strike can foul the lane. A separate controlled obstruction kept King's Contract active at 100% demolition with zero stars. The menu smoke checked the Error302 Studios splash and that a two-star clear advances Continue to the next uncleared briefing.
+
+The content validator accepted 30 contracts. The save, portrait and landscape gestures, CCD, debris budget and briefing layout fixtures passed. Layout checks covered all 30 briefings in both main orientations, plus six compact cases. Actual desktop renders of the menu and both finale briefings are in `build/review-menu-*` and `build/review-briefing-*` at 1170 × 540 and 540 × 1170. Six audio loop seams and 43 asset fingerprints passed the local Python check. The headless menu fixture passed but emitted ObjectDB warnings at exit. Device audio and sustained memory usage still need measurement.
+
+The standard runner passed all 14 Godot fixtures and its Python audio check. The Android export `build/demolition-king-0.17.5-review.apk` reports version 0.17.5 and code 23. Signed APK SHA-256 is `F26894235D1BEF14E7300EF0636C65E97E48194B95A0BB89E36A40F2D991E586`. The package and signing certificate match the 0.15.0 S22 build, and the only declared permission is vibration. Installation, Android safe-area behavior and frame times on the S22 remain pending.
+
+## 0.17.7 overhaul verification
+
+The 0.17.5 checkpoint is `7954507`. The desktop comparison used Godot 4.7.2, a temporary project override and the same authored scenes. The table records peak cable radial error at 30 fixed render FPS before the manifold change. Each cell represents 120 impacts with zero pass-through samples, and all 120 moving cases transferred momentum in each run.
+
+| Backend | Physics ticks per second | Solid targets | Moving debris |
+| --- | ---: | ---: | ---: |
+| Godot Physics | 60 | 27 mm | 4 mm |
+| Godot Physics | 120 | 13 mm | 1 mm |
+| Jolt | 60 | 16 mm | 3 mm |
+| Jolt | 120 | 7 mm | 1 mm |
+
+After the manifold change, both backends passed 120 solid, 120 oblique and 120 moving-target contacts at each of 20, 30 and 60 fixed render FPS with 60 physics ticks per second. The oblique test uses a 28° wall angle and a 24° swing angle in the opposite direction. It checks crossing in the panel's local frame and allows movement around the edge. Peak radial error in that fixture was 16 mm for Godot Physics and 11 mm for Jolt. The solid and moving-target 60 Hz peaks stayed at the corresponding table values. The initial oblique probe began partly inside thick targets and used an unrotated crossing plane. The reported results use the corrected geometry.
+
+Both backends passed the bridge support and Stack Yard body-budget tests. At fixed 60 render FPS, Godot Physics cleared 30/30 at three stars and Jolt cleared 26/30 at three stars. Jolt recorded zero stars on Three Swings and King's Contract, and two stars on Split-Level Store and Twin Towers after protected objects were breached. The shipping backend stays at Godot Physics 60 Hz. These fixtures provide no mobile CPU, GPU or thermal comparison.
+
+For repeatable coverage, run `tests/pendulum_ccd_smoke.gd` normally, with `-- --oblique` and with `-- --moving-debris`. For backend or tick comparisons, use an isolated `override.cfg` under `[physics]` with `3d/physics_engine="Jolt Physics"` or `"GodotPhysics3D"` and `common/physics_ticks_per_second=60` or `120`. Remove the local override before exporting. Raw comparisons and final results are under `build/overhaul/`.
+
+The final campaign passed 30/30 again with brick added to the physical material contact check. The validator accepted 30 contracts, the gesture fixture passed 16 checks, and the reward, finale, debounce, bridge, debris and menu checks passed. The left-handed tests cover tall Portrait and wide Landscape safe areas, swipe direction, hoist direction and pinch isolation. The desktop visual probe used a real Stack Yard strike and recorded a 36-piece chain, 37 total releases, peak shake of about 56 mm, and a return to zero. Disabling shake kept camera offset at zero through the second collapse. A separate render verified dust, brick chips, shards and sparks, and the isolated settings probe preserved legacy portrait/master-audio values and reloaded the new preferences. No Android device was online during this pass.
+
+Signed ARM64 debug build `build/demolition-king-0.17.7.apk` reports code 25 and declares only vibration permission. `apksigner` verified the same debug certificate as 0.17.5. APK SHA-256 is `1A4EC83BFC995E8AF69D9E6EE8D8FC290DB476A3C6E576027445B12962C218B1`. Physical installation, haptics, audio balance, thermal behavior and before/after device frame times remain open. The fixed-FPS desktop runs are functional evidence.
+
+## 0.17.8 desktop review · 2026-12-12
+
+Ran `./tests/run_standard_tests.ps1 -Jobs 3` with the Godot 4.7.2 console path and isolated user data. STANDARD TESTS PASS across 14 Godot fixtures and check_loop_seams. Campaign 30/30 three stars. Final Shift released 18/18 and King's Contract 15/15 in two swings each. Menu 42/42 including dispatch payout, partial and perfected replays. Briefings 66/66 after correcting two 640×360 clipping failures. Rechecked menu and captured both orientations after final slider styling.
+
+Desktop OpenGL captures in local `build/ui-review/` include 960×480 and 420×860 home, catalog, settings, briefing, King's Contract and Stack Yard. The before directory has the original four UI screens. Also reviewed 540×720 tablet framing. A separate isolated save with 30 perfect jobs and one replay showed 30 unique clears, direct replay navigation and a completed Commercial filter at 33/33. Reopening Settings restored 140% swipe and 70% camera. Godot still reported ObjectDB exit warnings in some test processes. A verbose menu run listed 12 RefCounted objects at exit. Device memory and touch behavior remain unverified.
+
+Android Debug export signed and verified. Version 0.17.8 code 26, ARM64, VIBRATE only, same certificate as 0.17.7. APK SHA-256 `9658A897F075FA2D500182B8EBE553EB4AFC88F6DFA531A424FFD169B380B162`. No device listed by `adb -P 5039 devices -l`.
+
+## 0.17.9 S22 tests · 2026-12-12
+
+APK SHA-256 B975E11B86750ED1E53BE74C5FB8C43B83478A595DE4A9B0327F691D2F6240B7. SM-S901U, code 27 confirmed via ADB. Three-star runs using Android touch input and the project S22Touch driver. Values in ms come from M2_METRICS and include only its strike windows.
+
+| Site | Orientation | Pieces | Swings | p95 | Worst | Peak active |
+| --- | --- | --- | --- | --- | --- | --- |
+| Final Shift | Portrait | 18/18 | 2 | 19.27 | 31.72 | 17 |
+| King's Contract | Portrait | 15/15 | 2 | 18.21 | 26.96 | 14 |
+| Final Shift | Landscape | 18/18 | 2 | 20.61 | 37.50 | 17 |
+| King's Contract | Landscape | 15/15 | 2 | 19.15 | 31.01 | 14 |
+| Stack Yard | Landscape | 37/37 | 1 | 20.93 | 31.55 | 24 |
+
+Earlier King runs included an interrupted one-star clear and a two-star clear with full demolition while waiting for lane settlement. Neither counts as a mastery pass. Replay improved the stored rating and the cold launch retained 30 perfect jobs and 7,820 coins. After the three landscape replays the latest receipt was revision 154 with 8,012 coins and 6,375 XP. Portrait restored in-game. No Android system setting change. Neither sustained 60 FPS nor the subjective audio/haptics review is signed off.
+
+Local captures and logs live in build/fracture, including before.png and after.png for the Final Shift briefing, portrait-forge.png, king-retry.png, wide-forge.png, wide-king.png and stack-live.png. The desktop standard suite passed all 14 fixtures, 30/30 three-star routes and the audio check. M2 now asserts 85 checks. Final lighting and facade cleanup received an additional rendered desktop check. The short capture helper reported resource warnings at exit.
+
+## 0.18.0 · 2026-12-13
+
+Standard runner passed 15 Godot fixtures plus the audio loop check. Crane campaign 30/30 three-star routes. The new excavator_smoke passed 10 checks with independent test preference and career paths. It verifies the XP gate, unlock, disabled crane ball, overlapping input rejection, one-hit wall, two-support bridge, saved results and fallback to crane. Desktop captures confirmed the garage initially rendered a blank swatch on selection. Refreshing after layout and a side camera fixed it. Reran 66 briefing checks, 10 excavator checks and 42 menu checks after that fix. Fast fixed-FPS startup originally exhausted the test's simulated frame limit before the real splash hold. The fixture now uses a real 12-second deadline and passed at normal speed and fixed FPS. Some Godot exit warnings persist.
+
+Signed build 28, arm64-v8a, VIBRATE only, unchanged package and signer. Final SHA-256 543D35330F20601051E49E3901A25B5DCD4BECAED74AF519AB7EDA00C6603188. Device tests still apply only to code 27.
+
+### Provisional owner-brief review
+
+Internal evidence scale from 0 (absent) through 5 (functional with evident gaps) to 9 (commercial target verified on the device matrix) and 10 (target exceeded). These are development judgments. The phone observations use 0.17.9 and the new fleet views are desktop-only.
+
+| Area | Score | Evidence and limitation |
+| --- | --- | --- |
+| Machinery | 6 | Both tracked models render and articulate. Bucket lacks full linkage and dozer is absent. |
+| Gestures | 7 | Both S22 finale routes passed in both layouts. Pager friction observed and fix awaits phone. |
+| Physics | 7 | CCD regression and 37-body collapse passed. Late settlement can cost timed mastery. |
+| Puzzle design | 7 | 30 perfect desktop routes and protected and blocked-lane negative tests. Independent difficulty tests pending. |
+| Environment | 4 | Stack Yard phone image shows sparse distant ground and repetitive neighbors. |
+| Audio | 5 | Loop checks pass. Headphone and phone mix comparisons pending. |
+| HUD | 6 | Counters visible with phone safe areas. Small briefing and reward copy. |
+| Navigation | 6 | 42 menu checks and cold launch passed. Actual S22 list navigation exposed a hidden pager. |
+| Rewards | 5 | Phone results show earned tiers and correct payouts. Boxed presentation and small objective rows persist. |
+| Progression | 6 | Persisted 90 stars on S22, verified excavator unlock on desktop. Fleet incomplete. |
+| Optimization | 5 | Debris budget held, measured landscape p95 19.15–20.93 ms misses 16.67 ms. |
+| Commercial finish | 4 | First Swing is still a work in progress. No wider visual approval or release readiness. |

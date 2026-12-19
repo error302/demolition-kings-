@@ -1,11 +1,14 @@
-[gd_resource type="Resource" script_class="Resource" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="Resource" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/contract_spec.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/facade_brick_wide.glb" id="FACADE_facade_brick_wide"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/facade_shop_small.glb" id="FACADE_facade_shop_small"]
 
 [resource]
 script = ExtResource("1")
 id = "keep_the_gate"
 title = "Keep the Gate"
+allows_excavator = true
 district = "Residential"
 category = 1
 scene_path = "res://scenes/contracts/keep_the_gate.tscn"
@@ -19,7 +22,7 @@ protected_objects = [{"id": "GatePost", "position": Vector3(2.0, 0.8, -1.5), "si
 restricted = Rect2(1.57, -0.64, 0.84, 1.7)
 ground = Color(0.38431, 0.44314, 0.41176, 1)
 pieces = Array[Dictionary]([
-{"id": "OrangePier", "position": Vector3(0.31, 0.71, -1.21), "size": Vector3(1.14, 1.39, 0.58), "tint": "#bc7f55", "weight": 6, "supports": [], "resistance": 2.6, "roll": 0},
-{"id": "Lintel", "position": Vector3(0.31, 1.57, -1.49), "size": Vector3(1.43, 0.23, 0.6), "tint": "#d6bb8e", "weight": 3, "supports": ["OrangePier"], "resistance": 2.45, "roll": 0},
-{"id": "GardenReturn", "position": Vector3(-0.79, 0.47, -1.75), "size": Vector3(1.05, 0.92, 0.45), "tint": "#a09178", "weight": 4, "supports": ["OrangePier"], "resistance": 2.45, "roll": 0},
+{"id": "OrangePier", "facade": ExtResource("FACADE_facade_shop_small"), "position": Vector3(0.31, 0.71, -1.21), "size": Vector3(1.14, 1.39, 0.58), "tint": "#bc7f55", "weight": 6, "supports": [], "resistance": 2.6, "roll": 0},
+{"id": "Lintel", "facade": ExtResource("FACADE_facade_brick_wide"), "position": Vector3(0.31, 1.57, -1.49), "size": Vector3(1.43, 0.23, 0.6), "tint": "#d6bb8e", "weight": 3, "supports": ["OrangePier"], "resistance": 2.45, "roll": 0},
+{"id": "GardenReturn", "facade": ExtResource("FACADE_facade_shop_small"), "position": Vector3(-0.79, 0.47, -1.75), "size": Vector3(1.05, 0.92, 0.45), "tint": "#a09178", "weight": 4, "supports": ["OrangePier"], "resistance": 2.45, "roll": 0},
 ])

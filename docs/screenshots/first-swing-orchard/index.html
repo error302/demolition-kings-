@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>First Swing · PC comparison</title>
+<style>
+body{margin:3vh auto;padding:0 3vw;max-width:min(1440px,132vh);background:#111c2a;color:#fff5df;font:16px system-ui}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(21px,4vw,32px)}
+button,a{font:inherit;color:#ffc842;background:none;border:none;padding:12px;cursor:pointer}
+button[aria-pressed=true]{background:#ffc842;color:#202b38;border-radius:8px;font-weight:bold}
+section{position:relative;margin:16px 0;aspect-ratio:16/9;overflow:hidden;border-radius:10px}
+img,input{position:absolute;width:100%;height:100%;margin:0}
+#original{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+i{position:absolute;height:100%;left:var(--split);border-left:3px solid #ffc842}
+input{opacity:0;cursor:ew-resize}
+section:focus-within{outline:3px solid #fff5df}
+</style>
+<header><h1>First Swing</h1><nav>
+<button data-frame="brief">Briefing</button>
+<button data-frame="play">Gameplay</button>
+<button data-frame="impact">Impact</button>
+<button data-frame="result">Results</button>
+</nav></header>
+<section style="--split:50%">
+<img id="updated" alt="New courtyard"><img id="original" alt="Original practice wall">
+<i></i><input type="range" aria-label="Percentage showing original screenshot" value="50">
+</section>
+<footer><a id="left">Before</a>Drag the divider or use arrow keys<a id="right">After</a></footer>
+<p>PC · Godot 4.7.2 · Medium · 1440 × 810 · Same camera and scripted swing</p>
+<script>
+const buttons = document.querySelectorAll("button")
+function show(button) {
+  for (const tab of buttons) tab.setAttribute("aria-pressed", tab === button)
+  const suffix = "-" + button.dataset.frame + ".png"
+  document.querySelector("#left").href = document.querySelector("#original").src = "before" + suffix
+  document.querySelector("#right").href = document.querySelector("#updated").src = "after" + suffix
+}
+for (const tab of buttons) tab.onclick = () => show(tab)
+document.querySelector("input").oninput = e => e.target.parentNode.style.setProperty("--split", e.target.value + "%")
+show(buttons[1])
+</script>
+</html>
