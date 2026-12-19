@@ -27,6 +27,7 @@ var orientation := 2
 var left_handed := false
 var foundry_gold := true
 var coastal := false
+var hazard := false
 var overtime := true
 var tuned := true
 var bulldozer := false
@@ -59,6 +60,7 @@ func load_settings() -> void:
 	camera_shake = config.get_value("feedback", "camera_shake", true) == true
 	foundry_gold = config.get_value("equipment", "foundry_gold", true) == true
 	coastal = config.get_value("equipment", "coastal", false) == true
+	hazard = config.get_value("equipment", "hazard", false) == true
 	overtime = config.get_value("equipment", "overtime", true) == true
 	tuned = config.get_value("equipment", "tuned", true) == true
 	bulldozer = config.get_value("equipment", "bulldozer", false) == true
@@ -88,6 +90,7 @@ func save_settings() -> void:
 	config.set_value("controls", "left_handed", left_handed)
 	config.set_value("equipment", "foundry_gold", foundry_gold)
 	config.set_value("equipment", "coastal", coastal)
+	config.set_value("equipment", "hazard", hazard)
 	config.set_value("equipment", "overtime", overtime)
 	config.set_value("equipment", "tuned", tuned)
 	config.set_value("equipment", "bulldozer", bulldozer)

@@ -11,6 +11,7 @@ const CONCRETE_NORMAL := preload("res://assets/textures/concrete/concrete_normal
 
 const VALLEY := preload("res://assets/models/environment/sun_valley.glb")
 const COAST := preload("res://assets/ui/coastal.gdshader")
+const HAZARD := preload("res://assets/ui/hazard.gdshader")
 
 
 static func valley(parent: Node3D) -> void:
@@ -53,8 +54,16 @@ static func track_shade(parent: Node3D, height: float) -> void:
 
 
 static func coastal(model: Node3D) -> void:
+	_apply_finish(model, COAST)
+
+
+static func hazard(model: Node3D) -> void:
+	_apply_finish(model, HAZARD)
+
+
+static func _apply_finish(model: Node3D, shader: Shader) -> void:
 	var paint := ShaderMaterial.new()
-	paint.shader = COAST
+	paint.shader = shader
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		for index in range(mesh.mesh.get_surface_count()):
 			var original := mesh.mesh.surface_get_material(index)

@@ -186,7 +186,7 @@ func _refresh_garage() -> void:
 		_frame()
 
 
-func set_finish(gold: bool, coastal := false) -> void:
+func set_finish(gold: bool, coastal := false, hazard := false) -> void:
 	_gold = gold
 	for mesh: MeshInstance3D in _machine.find_children("*", "MeshInstance3D", true, false):
 		for index in range(mesh.mesh.get_surface_count()):
@@ -199,7 +199,9 @@ func set_finish(gold: bool, coastal := false) -> void:
 					finish.metallic = 0.60
 					finish.roughness = 0.26
 				mesh.set_surface_override_material(index, finish)
-	if coastal:
+	if hazard:
+		Materials.hazard(_machine)
+	elif coastal:
 		Materials.coastal(_machine)
 	_frame()
 

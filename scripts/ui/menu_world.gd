@@ -14,6 +14,7 @@ const VIEW_ANGLE := 1.05
 
 var low := false
 var coastal := false
+var hazard := false
 var reduced := false
 var _yard_banner: Node3D
 var _yard_sign: Node3D
@@ -47,7 +48,9 @@ func _ready() -> void:
 	_build_ground()
 	_build_yard()
 	_build_crane()
-	if coastal:
+	if hazard:
+		Materials.hazard(_turret)
+	elif coastal:
 		Materials.coastal(_turret)
 	if not low and not reduced:
 		_build_dust()

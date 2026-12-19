@@ -144,6 +144,8 @@ func show_home(initial_site: int) -> void:
 	preview.custom_minimum_size = Vector2(300, 405)
 	_list.add_child(preview)
 	preview.present_machine(preferences.foundry_gold and int(_save.career().xp) >= Progress.PAINT_XP)
+	if int(_save.career().xp) >= Progress.HAZARD_XP and preferences.hazard:
+		preview.set_finish(false, false, true)
 	var title := _label(_list, Catalog.SPECS[resume].title, 48)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var district := _label(_list, Catalog.SPECS[resume].district + " district", 23, Color("#eab83f"))
@@ -352,7 +354,9 @@ func _free_demolition(profile: Dictionary) -> void:
 	_list.add_child(preview)
 	preview.present_machine(xp >= Progress.PAINT_XP and preferences.foundry_gold, false, false)
 	var coastal := preferences.coastal and _save.tier("coast") > 0
-	if coastal:
+	if xp >= Progress.HAZARD_XP and preferences.hazard:
+		preview.set_finish(false, false, true)
+	elif coastal:
 		preview.set_finish(false, true)
 	_section(Loc.text("free.machine"))
 	var cards := GridContainer.new()
@@ -371,7 +375,9 @@ func _free_demolition(profile: Dictionary) -> void:
 	_section(Loc.text("free.finish"))
 	var finish := Loc.text("free.foundry") if preferences.foundry_gold and xp >= Progress.PAINT_XP \
 		else Loc.text("free.standard")
-	if coastal:
+	if xp >= Progress.HAZARD_XP and preferences.hazard:
+		finish = Loc.text("free.hazard")
+	elif coastal:
 		finish = Loc.text("free.coastal")
 	_label(_list, finish, 24, Color("#c0cbd1"))
 	var districts := HFlowContainer.new()
@@ -1033,7 +1039,9 @@ func _garage(profile: Dictionary) -> void:
 	var shown := _inspection if _garage_view == 0 and not _inspection.is_empty() else equipped
 	_shown_machine = shown
 	machine.present_machine(xp >= Progress.PAINT_XP and preferences.foundry_gold, shown == "Excavator", shown == "Bulldozer")
-	if coastal:
+	if xp >= Progress.HAZARD_XP and preferences.hazard:
+		machine.set_finish(false, false, true)
+	elif coastal:
 		machine.set_finish(false, true)
 	var caption := _label(_list, ("Crawler crane" if shown == "Crane" else shown) + ("   ·   Preview" if shown != equipped else ""), 40, Color("#ffd43b"))
 	caption.theme_type_variation = &"Display"
@@ -1118,16 +1126,34 @@ func _machine_card(parent: Control, title: String, detail: String, state: String
 
 
 func _garage_finishes(xp: int, coastal: bool, machine: SitePreview) -> void:
+	# One finish at a time: turning one on clears the others, so the preview
+	# and the live site always agree on what is painted.
 	var finish := _copy(_row())
 	var paint := _option(finish, "Foundry Gold", xp >= Progress.PAINT_XP and preferences.foundry_gold,
 		func(value: bool) -> void:
 			preferences.foundry_gold = value
-			machine.set_finish(value, coastal))
+			if value:
+				preferences.hazard = false
+				preferences.coastal = false
+			machine.set_finish(value, false, false))
 	paint.disabled = coastal or xp < Progress.PAINT_XP
 	_label(finish, "Polished gold body finish  ·  %d XP" % Progress.PAINT_XP, 22, Color("#bac9ca"))
+	var hazard_row := _copy(_row())
+	var hazard := _option(hazard_row, "Hazard Stripe", xp >= Progress.HAZARD_XP and preferences.hazard,
+		func(value: bool) -> void:
+			preferences.hazard = value
+			if value:
+				preferences.foundry_gold = false
+				preferences.coastal = false
+			machine.set_finish(false, false, value))
+	hazard.disabled = coastal or xp < Progress.HAZARD_XP
+	_label(hazard_row, "Safety orange and charcoal warning bands  ·  %d XP" % Progress.HAZARD_XP, 22, Color("#bac9ca"))
 	if _save.tier("coast") > 0:
 		_option(_list, "Coastal Works finish", coastal, func(value: bool) -> void:
 			preferences.coastal = value
+			if value:
+				preferences.hazard = false
+				preferences.foundry_gold = false
 			_draw_tab.call_deferred(3))
 	else:
 		_label(_list, "Coastal Works finish unlocks in the Store.", 24, Color("#97a8b5"))

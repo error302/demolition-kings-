@@ -25,6 +25,7 @@ const DOZER_XP := 650
 const EXCAVATOR_XP := 180
 const HOIST_XP := 180
 const PAINT_XP := 360
+const HAZARD_XP := 650
 
 
 static func initial(best: Dictionary) -> Dictionary:
@@ -104,5 +105,7 @@ static func settle(profile: Dictionary, best: Dictionary, contract_id: String, s
 		equipment.append("Precision Hoist")
 	if old_xp < PAINT_XP and profile.xp >= PAINT_XP:
 		equipment.append("Foundry Gold finish")
+	if old_xp < HAZARD_XP and profile.xp >= HAZARD_XP:
+		equipment.append("Hazard Stripe finish")
 	return {"xp": int(profile.xp) - old_xp, "medals": unlocked, "equipment": equipment,
 		"mark": bool(old.get("mark", false)) or earned_mark}

@@ -935,7 +935,9 @@ func _begin_attempt() -> void:
 	if spec.time_limit > 0 and _result.preferences.overtime and _career.tier("overtime") > 0:
 		_attempt.extra_seconds = Shop.ITEMS.overtime.step
 		_update_readout(wall.detached_count)
-	if _result.preferences.coastal and _career.tier("coast") > 0:
+	if xp >= CareerProgress.HAZARD_XP and _result.preferences.hazard:
+		Materials.hazard(crane)
+	elif _result.preferences.coastal and _career.tier("coast") > 0:
 		Materials.coastal(crane)
 	elif xp >= CareerProgress.PAINT_XP and _result.preferences.foundry_gold:
 		crane.apply_foundry_finish()

@@ -69,6 +69,7 @@ func _ready() -> void:
 	_preferences.apply_graphics(get_viewport())
 	_world = World.new()
 	_world.low = _preferences.low
+	_world.hazard = _preferences.hazard and int(_save.career().xp) >= Progress.HAZARD_XP
 	_world.coastal = _preferences.coastal and _save.tier("coast") > 0
 	_world.reduced = _preferences.reduced
 	add_child(_world)

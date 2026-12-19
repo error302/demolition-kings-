@@ -25,6 +25,7 @@ const TEXT := {
 	"free.standard": "Standard finish",
 	"free.foundry": "Foundry Gold",
 	"free.coastal": "Coastal Works",
+	"free.hazard": "Hazard Stripe",
 }
 
 
