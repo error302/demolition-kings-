@@ -53,6 +53,7 @@ var _banner: MedalBanner
 var _board_was_paused := false
 var _chain_tier := 0
 var _combo := 0
+var _best_combo := 0
 var _latest_hit := 0
 var _perfect_swing := -1
 var _massive_at := 0
@@ -763,9 +764,10 @@ func _score_feedback(id: StringName, direct: bool) -> void:
 	if direct:
 		var now := Time.get_ticks_msec()
 		_combo = _combo + 1 if now - _latest_hit <= 2200 else 1
+		_best_combo = maxi(_best_combo, _combo)
 		_latest_hit = now
 		if _combo in [3, 5, 8, 12, 17, 25]:
-			_banner.announce("COMBO Ã—%d" % _combo, "Consecutive direct strikes", 3)
+			_banner.announce("COMBO ×%d" % _combo, "Consecutive direct strikes  ·  +%d coins" % ContractRules.combo_bonus(_combo), 3)
 		elif _attempt.swings != _perfect_swing and (ContractRules.precise(site, wall.direct_hits) \
 				or (site == 1 and id in [&"LeftSupport", &"RightSupport"])):
 			_perfect_swing = _attempt.swings
@@ -1026,7 +1028,7 @@ func _show_result() -> void:
 	var previous_rank := CareerProgress.rank(int(_career.career().xp))
 	var payment := _career.settle(_attempt.id, Catalog.SPECS[site].id, _attempt.stars,
 		{"progress": _attempt.progress, "swings": _attempt.swings, "cascade": wall.peak_cascade,
-		"elapsed": _attempt.elapsed,
+		"elapsed": _attempt.elapsed, "combo": _best_combo,
 		"clean": not wall.protected_damage and not _restricted_breach and not wall.salvage_damaged,
 		"precise": ContractRules.precise(site, wall.direct_hits)})
 	var status := int(payment.status)
@@ -1060,6 +1062,8 @@ func _show_result() -> void:
 			details = "CLEAN DEMOLITION · " + details
 		if int(receipt.get("daily_bonus", 0)) > 0:
 			details += "  ·  +%d Today's Job" % int(receipt.daily_bonus)
+		if int(receipt.get("combo_bonus", 0)) > 0:
+			details += "  ·  +%d Combo x%d" % [int(receipt.combo_bonus), _best_combo]
 		var objectives: Array[String] = [Shop.objective(spec.primary, spec.time_limit, _attempt.extra_seconds), spec.efficiency, spec.mastery_label]
 		var rows: Array[String] = spec.dozer_objectives() if wall.collecting else objectives
 		rows.append("Full clear · clean · inside par" if spec.mark_percent >= 100

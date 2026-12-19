@@ -49,6 +49,15 @@ static func stars(site: int, swings: int, mastery := true) -> int:
 	return 3 if mastery else 2
 
 
+## Coin bonus for the best direct-strike streak reached in one attempt.
+## A streak only pays from three hits up, and it is capped so a long chain
+## cannot out-earn the contract itself.
+static func combo_bonus(combo: int) -> int:
+	if combo < 3:
+		return 0
+	return mini(50, 5 * (combo - 2))
+
+
 static func reward(stars_earned: int, previous_best: int) -> int:
 	if stars_earned == 0:
 		return 0

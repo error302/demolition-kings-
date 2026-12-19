@@ -209,12 +209,15 @@ func settle(attempt_id: int, contract_id: String, stars: int, facts: Dictionary 
 	next.coins = coins() + award
 	var daily_bonus := DailyJob.evaluate(next.career, _data.get("best", {}), contract_id, stars, facts)
 	next.coins += daily_bonus
+	# A direct-strike streak pays a small bonus on a cleared contract only.
+	var combo_bonus := Rules.combo_bonus(int(facts.get("combo", 0))) if stars > 0 else 0
+	next.coins += combo_bonus
 	next.spent = 0
 	next.erase("bonus_since_receipt")
 	if new_best > 0:
 		next.best[contract_id] = new_best
 	next.receipt = {"attempt": attempt_id, "contract": contract_id, "stars": stars,
-		"earned": award, "daily_bonus": daily_bonus, "best": new_best,
+		"earned": award, "daily_bonus": daily_bonus, "combo_bonus": combo_bonus, "best": new_best,
 		"improved": new_best > old_best, "balance": next.coins}
 	next.receipt.merge(Progress.settle(next.career, next.best, contract_id, stars, old_best, facts))
 	if not _commit(next):
@@ -354,6 +357,8 @@ func _valid(item: Dictionary) -> bool:
 		if balance < 0:
 			return false
 	var contract_id: Variant = receipt.get("contract")
+	if receipt.has("combo_bonus") and not _integer(receipt.combo_bonus, 0, Rules.combo_bonus(100)):
+		return false
 	return Catalog.has_id(contract_id) and _integer(receipt.get("attempt"), 1, int(item.issued)) \
 		and _integer(receipt.get("stars"), 0, 3) and _integer(receipt.get("earned"), 0, Rules.reward(3, 0)) \
 		and _integer(receipt.get("best"), int(receipt.stars), 3) \
