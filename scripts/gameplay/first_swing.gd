@@ -215,6 +215,7 @@ func _ready() -> void:
 	limits_plate.content_margin_top = 6
 	limits_plate.content_margin_bottom = 6
 	_limits.add_theme_stylebox_override("normal", limits_plate)
+	_limits.minimum_size_changed.connect(_anchor_tnt_button, CONNECT_DEFERRED)
 	_coach = _label(overlay, "", 29)
 	_coach.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_coach.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -579,12 +580,14 @@ func _layout_hud() -> void:
 		_place(_pause, Vector2(start.x, start.y), Vector2(116, 110))
 		_place(_career_button, Vector2(start.x + 132, start.y), Vector2(146, 110))
 		_place(_limits, Vector2(start.x, start.y + 120), Vector2(313, 120))
-		_place(_tnt_button, Vector2(start.x, start.y + 250), Vector2(220, 96))
 	else:
 		_place(_pause, Vector2(end.x - 116, start.y), Vector2(116, 110))
 		_place(_career_button, Vector2(end.x - 278, start.y), Vector2(146, 110))
 		_place(_limits, Vector2(end.x - 313, start.y + 120), Vector2(313, 120))
-		_place(_tnt_button, Vector2(end.x - 220, start.y + 250), Vector2(220, 96))
+	# The limits plate grows with its line count, so the charge button hangs
+	# off the plate's real bottom edge instead of a fixed offset.
+	_tnt_button.size = Vector2(220, 96)
+	_anchor_tnt_button()
 	var coach_width := minf(920.0, end.x - start.x - (0.0 if portrait else 500.0))
 	_coach.text = "Swipe on the left to swing  ·  Drag the right to orbit  ·  Pinch to zoom" if left_handed \
 		else "Swipe on the right to swing  ·  Drag the left to orbit  ·  Pinch to zoom"
@@ -616,6 +619,20 @@ func _layout_hud() -> void:
 func _place(control: Control, point: Vector2, dimensions: Vector2) -> void:
 	control.position = point
 	control.size = dimensions
+
+
+## Keep the charge button just under the limits plate. The plate grows with
+## its line count (a timed job adds a clock line), so a fixed offset can
+## overlap it.
+func _anchor_tnt_button() -> void:
+	if not is_instance_valid(_tnt_button) or not is_instance_valid(_limits):
+		return
+	if not _tnt_button.visible:
+		return
+	var left_handed := _result.preferences.left_handed
+	var plate := _limits.get_global_rect()
+	var x := plate.position.x if left_handed else plate.end.x - _tnt_button.size.x
+	_tnt_button.position = Vector2(x, plate.end.y + 10.0)
 
 
 func _fit_objectives() -> void:
@@ -1193,6 +1210,7 @@ func _update_readout(_detached: int) -> void:
 		var remaining := ceili(maxf(0.0, spec.mastery_seconds - _attempt.elapsed))
 		counters.append("Mastery %ds" % remaining if remaining > 0 else "Mastery expired")
 	_limits.text = "\n".join(counters)
+	_anchor_tnt_button()
 	if spec.clearance_zone.has_area() and wall.detached_weight == wall.total_weight and not wall.clearance_ready:
 		objective = "Keep the marked approach clear of rubble"
 	if not spec.salvage_piece.is_empty() and not wall.recovered:
