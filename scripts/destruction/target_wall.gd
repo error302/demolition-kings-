@@ -86,6 +86,83 @@ func _ready() -> void:
 	debris.reserved_slots = loose_chunks.size()
 	for item in spec.protected_objects:
 		_add_protected(item)
+	_tint_structures(spec)
+
+
+## Give each separate structure its own facade colour so a level with two
+## houses reads as two houses instead of one long wall. Anchors whose boxes
+## touch or nearly touch (First Swing's four panels) stay one structure.
+func _tint_structures(spec: Resource) -> void:
+	var anchors: Array[Dictionary] = []
+	for piece in spec.pieces:
+		if not piece.supports.is_empty():
+			continue
+		var at: Vector3 = piece.position
+		var size: Vector3 = piece.size
+		anchors.append({"id": StringName(piece.id), "left": at.x - size.x * 0.5, "right": at.x + size.x * 0.5})
+	if anchors.size() < 2:
+		return
+	anchors.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.left < b.left)
+	# Cluster anchors whose boxes overlap or sit within 0.35 m of each other.
+	var cluster_of: Dictionary[StringName, int] = {}
+	var cluster := 0
+	var reach: float = anchors[0].right
+	cluster_of[anchors[0].id] = 0
+	for index in range(1, anchors.size()):
+		var entry: Dictionary = anchors[index]
+		if float(entry.left) - reach > 0.35:
+			cluster += 1
+			reach = float(entry.right)
+		else:
+			reach = maxf(reach, float(entry.right))
+		cluster_of[entry.id] = cluster
+	if cluster == 0:
+		return
+	# Structure 0 keeps its authored look; the rest get a cool, warm or green
+	# wash. Multipliers only, so the painted brickwork stays readable.
+	var washes: Array[Color] = [Color.WHITE, Color("#cfe2ff"), Color("#ffe6c2"), Color("#d4f2d8"), Color("#f0d8ff")]
+	var supports_of: Dictionary[StringName, Array] = {}
+	for piece in spec.pieces:
+		supports_of[StringName(piece.id)] = piece.supports
+	var root_of: Dictionary[StringName, StringName] = {}
+	for piece in spec.pieces:
+		var id := StringName(piece.id)
+		var cursor := id
+		var guard := 0
+		while not supports_of.get(cursor, []).is_empty() and guard < 64:
+			cursor = StringName(supports_of[cursor][0])
+			guard += 1
+		root_of[id] = cursor
+	for piece in spec.pieces:
+		var id := StringName(piece.id)
+		var root: StringName = root_of.get(id, id)
+		var index: int = cluster_of.get(root, 0)
+		if index == 0:
+			continue
+		var wash: Color = washes[index % washes.size()]
+		var body := _pieces.get(id) as Node3D
+		if body == null:
+			continue
+		# The box body carries the piece tint; the facade skin carries its own
+		# painted vertex colours. Wash both so the whole structure shifts.
+		var box_visual := body.get_child(1) as MeshInstance3D if body.get_child_count() > 1 else null
+		if box_visual and box_visual.material_override is StandardMaterial3D:
+			var box_material := (box_visual.material_override as StandardMaterial3D).duplicate() as StandardMaterial3D
+			box_material.albedo_color = (box_material.albedo_color * wash).clamp()
+			box_visual.material_override = box_material
+		var skin := body.get_node_or_null(^"FacadeSkin") as Node3D
+		if skin == null:
+			continue
+		for child in skin.find_children("*", "MeshInstance3D", true, false):
+			var visual := child as MeshInstance3D
+			if visual.mesh == null:
+				continue
+			for surface in visual.mesh.get_surface_count():
+				var material := visual.mesh.surface_get_material(surface)
+				if material is StandardMaterial3D:
+					var tinted := (material as StandardMaterial3D).duplicate() as StandardMaterial3D
+					tinted.albedo_color = wash
+					visual.set_surface_override_material(surface, tinted)
 
 
 func _add_brace(held: StringName, pin: StringName) -> void:
