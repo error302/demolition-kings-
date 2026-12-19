@@ -264,6 +264,8 @@ func _restriction_chips(spec: Spec, extra: int) -> void:
 		items.append(["salvage zone", Color("#65c993")])
 	if spec.restricted.has_area():
 		items.append(["restricted area", Color("#ff9f6b")])
+	if spec.tnt_charges > 0:
+		items.append(["TNT x%d" % spec.tnt_charges, GOLD])
 	if items.is_empty():
 		return
 	_chips = HFlowContainer.new()
